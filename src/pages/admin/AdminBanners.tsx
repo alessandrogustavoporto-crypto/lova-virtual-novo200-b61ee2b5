@@ -221,6 +221,40 @@ export default function AdminBanners() {
                         className="h-8 text-sm"
                       />
                     </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Página</Label>
+                      <Select
+                        value={(banner as any).page || "home"}
+                        onValueChange={(v) => handleUpdate(banner.id, { page: v, ...(v === "home" ? { brand: null } : {}) } as any)}
+                      >
+                        <SelectTrigger className="h-8 text-sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="home">Home</SelectItem>
+                          <SelectItem value="ofertas">Ofertas</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {((banner as any).page || "home") === "ofertas" && (
+                      <div className="space-y-1">
+                        <Label className="text-xs">Marca (opcional)</Label>
+                        <Select
+                          value={(banner as any).brand || "__all__"}
+                          onValueChange={(v) => handleUpdate(banner.id, { brand: v === "__all__" ? null : v } as any)}
+                        >
+                          <SelectTrigger className="h-8 text-sm">
+                            <SelectValue placeholder="Geral (todas as ofertas)" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="__all__">Geral (todas as ofertas)</SelectItem>
+                            {brands.map((b) => (
+                              <SelectItem key={b.id} value={b.name}>{b.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
