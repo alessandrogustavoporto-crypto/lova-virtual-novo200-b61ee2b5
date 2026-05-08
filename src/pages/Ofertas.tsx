@@ -58,6 +58,9 @@ const Ofertas = () => {
   return (
     <div className="container mx-auto px-4 py-6">
       <div className="mb-6">
+        <HeroBanner page="ofertas" brand={brandName} />
+      </div>
+      <div className="mb-6">
         <h1 className="text-2xl font-bold text-foreground">{title}</h1>
         <p className="text-sm text-muted-foreground">{subtitle}</p>
       </div>
