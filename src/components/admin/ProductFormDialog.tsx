@@ -260,6 +260,14 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
             <FormField control={form.control} name="anvisaCode" render={({ field }) => (
               <FormItem><FormLabel>Código ANVISA</FormLabel><FormControl><Input placeholder="Opcional" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField control={form.control} name="cost" render={({ field }) => (
+                <FormItem><FormLabel>Custo (R$)</FormLabel><FormControl><Input type="number" step="0.01" placeholder="Opcional" {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+              <FormField control={form.control} name="barcode" render={({ field }) => (
+                <FormItem><FormLabel>Código de Barras</FormLabel><FormControl><Input placeholder="EAN/UPC" {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+            </div>
             <FormField control={form.control} name="inStock" render={({ field }) => (
               <FormItem className="flex items-center gap-3">
                 <FormLabel>Em Estoque</FormLabel>
