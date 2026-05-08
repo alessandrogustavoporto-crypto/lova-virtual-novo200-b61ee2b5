@@ -17,36 +17,42 @@ export type Database = {
       banners: {
         Row: {
           active: boolean
+          brand: string | null
           created_at: string
           cta_text: string | null
           display_order: number
           id: string
           image_url: string
           link: string | null
+          page: string
           subtitle: string | null
           title: string | null
           updated_at: string
         }
         Insert: {
           active?: boolean
+          brand?: string | null
           created_at?: string
           cta_text?: string | null
           display_order?: number
           id?: string
           image_url: string
           link?: string | null
+          page?: string
           subtitle?: string | null
           title?: string | null
           updated_at?: string
         }
         Update: {
           active?: boolean
+          brand?: string | null
           created_at?: string
           cta_text?: string | null
           display_order?: number
           id?: string
           image_url?: string
           link?: string | null
+          page?: string
           subtitle?: string | null
           title?: string | null
           updated_at?: string
