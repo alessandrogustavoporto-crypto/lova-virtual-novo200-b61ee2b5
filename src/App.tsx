@@ -30,6 +30,7 @@ import AdminCustomers from "./pages/admin/AdminCustomers";
 import AdminMaintenance from "./pages/admin/AdminMaintenance";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminLogs from "./pages/admin/AdminLogs";
+import AdminFinanceiro from "./pages/admin/AdminFinanceiro";
 import Maintenance from "./pages/Maintenance";
 import { MaintenanceProvider, useMaintenance } from "@/contexts/MaintenanceContext";
 
