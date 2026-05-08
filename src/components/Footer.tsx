@@ -81,18 +81,6 @@ const Footer = () => (
             <li>✉️ muller@dentalmuller.net</li>
             <li>📍 Lauro de Freitas - BA</li>
           </ul>
-          <div className="mt-4">
-            <h5 className="mb-2 text-xs font-semibold text-foreground">Redes Sociais</h5>
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors"
-            >
-              <InstagramIcon />
-              <span>@dentalmuller</span>
-            </a>
-          </div>
         </div>
         <div>
           <h4 className="mb-3 text-sm font-semibold text-foreground">Formas de Pagamento</h4>
@@ -102,6 +90,18 @@ const Footer = () => (
             <EloBadge />
             <AmexBadge />
             <PixBadge />
+          </div>
+          <div className="mt-6">
+            <h5 className="mb-2 text-xs font-semibold text-foreground">Redes Sociais</h5>
+            <a
+              href="https://www.instagram.com/dentalmullerlf/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors"
+            >
+              <InstagramIcon />
+              <span>@dentalmuller</span>
+            </a>
           </div>
         </div>
       </div>
