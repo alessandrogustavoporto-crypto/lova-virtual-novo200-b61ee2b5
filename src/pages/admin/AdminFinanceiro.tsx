@@ -11,6 +11,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useOrders, orderStatusLabels, type OrderStatus } from "@/contexts/OrdersContext";
+import { useProducts } from "@/contexts/ProductsContext";
+import { Percent } from "lucide-react";
 
 const QUICK_RANGES = [
   { key: "today", label: "Hoje" },
@@ -27,6 +29,12 @@ const brl = (n: number) =>
 
 export default function AdminFinanceiro() {
   const { orders } = useOrders();
+  const { products } = useProducts();
+  const costByProduct = useMemo(() => {
+    const m = new Map<string, { name: string; cost: number }>();
+    products.forEach((p: any) => m.set(p.id, { name: p.name, cost: Number(p.cost) || 0 }));
+    return m;
+  }, [products]);
   const [from, setFrom] = useState<Date | undefined>();
   const [to, setTo] = useState<Date | undefined>();
   const [quick, setQuick] = useState<QuickRange>("month");
@@ -95,18 +103,34 @@ export default function AdminFinanceiro() {
   }, [validOrders]);
 
   const topProducts = useMemo(() => {
-    const map = new Map<string, { name: string; qty: number; total: number }>();
+    const map = new Map<string, { name: string; qty: number; total: number; cost: number; profit: number }>();
     validOrders.forEach((o) => {
       o.items.forEach((it) => {
         const key = it.productId || it.name;
-        const cur = map.get(key) || { name: it.name, qty: 0, total: 0 };
+        const c = (it.productId && costByProduct.get(it.productId)?.cost) || 0;
+        const cur = map.get(key) || { name: it.name, qty: 0, total: 0, cost: 0, profit: 0 };
+        const revenue = it.quantity * it.price;
+        const costTotal = it.quantity * c;
         cur.qty += it.quantity;
-        cur.total += it.quantity * it.price;
+        cur.total += revenue;
+        cur.cost += costTotal;
+        cur.profit += revenue - costTotal;
         map.set(key, cur);
       });
     });
     return Array.from(map.values()).sort((a, b) => b.qty - a.qty).slice(0, 10);
-  }, [validOrders]);
+  }, [validOrders, costByProduct]);
+
+  const totalCost = useMemo(() => {
+    let sum = 0;
+    validOrders.forEach((o) => o.items.forEach((it) => {
+      const c = (it.productId && costByProduct.get(it.productId)?.cost) || 0;
+      sum += it.quantity * c;
+    }));
+    return sum;
+  }, [validOrders, costByProduct]);
+  const totalProfit = totalRevenue - totalCost;
+  const marginPct = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0;
 
   const dailySales = useMemo(() => {
     const map = new Map<string, { date: string; orders: number; total: number }>();
@@ -124,6 +148,9 @@ export default function AdminFinanceiro() {
     { label: "Receita", value: brl(totalRevenue), icon: DollarSign, color: "text-success" },
     { label: "Pedidos", value: validOrders.length, icon: ShoppingCart, color: "text-primary" },
     { label: "Ticket Médio", value: brl(ticketMedio), icon: TrendingUp, color: "text-accent" },
+    { label: "Custo Total", value: brl(totalCost), icon: Package, color: "text-muted-foreground" },
+    { label: "Lucro Total", value: brl(totalProfit), icon: DollarSign, color: totalProfit >= 0 ? "text-success" : "text-destructive" },
+    { label: "Margem", value: `${marginPct.toFixed(1)}%`, icon: Percent, color: "text-accent" },
     { label: "Cancelamentos", value: cancelledOrders.length, icon: XCircle, color: "text-destructive" },
   ];
 
@@ -297,19 +324,28 @@ export default function AdminFinanceiro() {
                     <TableHead>Produto</TableHead>
                     <TableHead className="text-right">Qtd. Vendida</TableHead>
                     <TableHead className="text-right">Faturamento</TableHead>
+                    <TableHead className="text-right">Custo</TableHead>
+                    <TableHead className="text-right">Lucro</TableHead>
+                    <TableHead className="text-right">Margem</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {topProducts.length === 0 && (
-                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">Sem vendas no período</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">Sem vendas no período</TableCell></TableRow>
                   )}
-                  {topProducts.map((p) => (
-                    <TableRow key={p.name}>
-                      <TableCell>{p.name}</TableCell>
-                      <TableCell className="text-right">{p.qty}</TableCell>
-                      <TableCell className="text-right">{brl(p.total)}</TableCell>
-                    </TableRow>
-                  ))}
+                  {topProducts.map((p) => {
+                    const margin = p.total > 0 ? (p.profit / p.total) * 100 : 0;
+                    return (
+                      <TableRow key={p.name}>
+                        <TableCell>{p.name}</TableCell>
+                        <TableCell className="text-right">{p.qty}</TableCell>
+                        <TableCell className="text-right">{brl(p.total)}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{brl(p.cost)}</TableCell>
+                        <TableCell className={`text-right ${p.profit >= 0 ? "text-success" : "text-destructive"}`}>{brl(p.profit)}</TableCell>
+                        <TableCell className="text-right">{margin.toFixed(1)}%</TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </CardContent>
