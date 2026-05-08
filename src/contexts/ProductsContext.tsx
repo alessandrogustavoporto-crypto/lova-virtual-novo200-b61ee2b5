@@ -173,6 +173,8 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (data.category !== undefined) update.category = data.category;
     if (data.brand !== undefined) update.brand = data.brand;
     if (data.anvisaCode !== undefined) update.anvisa_code = data.anvisaCode || null;
+    if (data.cost !== undefined) (update as any).cost = data.cost ?? null;
+    if (data.barcode !== undefined) (update as any).barcode = data.barcode || null;
     if (data.inStock !== undefined) update.in_stock = data.inStock;
     if (data.images !== undefined) update.images = data.images;
     if (data.has_variations !== undefined) (update as any).has_variations = !!data.has_variations;
