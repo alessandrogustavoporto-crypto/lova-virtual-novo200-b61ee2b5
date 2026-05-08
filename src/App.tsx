@@ -54,6 +54,7 @@ const StoreRoutes = () => {
           <Route path="/minha-conta" element={<MyAccount />} />
           <Route path="/politica-privacidade" element={<PoliticaPrivacidade />} />
           <Route path="/ofertas" element={<Ofertas />} />
+          <Route path="/ofertas/:marca" element={<Ofertas />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>

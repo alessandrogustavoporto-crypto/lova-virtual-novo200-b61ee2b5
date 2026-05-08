@@ -1,10 +1,22 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
 import { useProducts } from "@/contexts/ProductsContext";
 import ProductCard from "@/components/ProductCard";
 
+const slugify = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
 const Ofertas = () => {
   const { products, loading } = useProducts();
+  const { marca } = useParams<{ marca?: string }>();
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
   const today = new Date().toISOString().split("T")[0];
@@ -12,9 +24,7 @@ const Ofertas = () => {
   const activePromos = useMemo(
     () =>
       products.filter(
-        (p) =>
-          p.promoPrice != null &&
-          (!p.promoExpiry || p.promoExpiry >= today),
+        (p) => p.promoPrice != null && (!p.promoExpiry || p.promoExpiry >= today),
       ),
     [products, today],
   );
@@ -23,6 +33,21 @@ const Ofertas = () => {
     const set = new Set(activePromos.map((p) => p.brand).filter(Boolean));
     return Array.from(set).sort();
   }, [activePromos]);
+
+  // Sync query with URL param
+  useEffect(() => {
+    if (marca) {
+      const match = brands.find((b) => slugify(b) === marca.toLowerCase());
+      setQuery(match ?? marca);
+    } else {
+      setQuery("");
+    }
+  }, [marca, brands]);
+
+  const selectBrand = (b: string | null) => {
+    if (!b) navigate("/ofertas");
+    else navigate(`/ofertas/${slugify(b)}`);
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -40,7 +65,11 @@ const Ofertas = () => {
       </div>
 
       <form
-        onSubmit={(e) => e.preventDefault()}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const match = brands.find((b) => b.toLowerCase() === query.trim().toLowerCase());
+          selectBrand(match ?? (query.trim() ? query.trim() : null));
+        }}
         className="mb-6 max-w-xl"
       >
         <div className="relative">
@@ -50,6 +79,10 @@ const Ofertas = () => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onBlur={() => {
+              const match = brands.find((b) => b.toLowerCase() === query.trim().toLowerCase());
+              if (match) selectBrand(match);
+            }}
             placeholder="Buscar marca..."
             className="w-full rounded-lg border bg-muted/50 py-2 pl-10 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
@@ -63,27 +96,28 @@ const Ofertas = () => {
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setQuery("")}
+              onClick={() => selectBrand(null)}
               className={`rounded-full border px-3 py-1 text-xs transition ${
-                query === "" ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"
+                !marca ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"
               }`}
             >
               Todas
             </button>
-            {brands.map((b) => (
-              <button
-                key={b}
-                type="button"
-                onClick={() => setQuery(b)}
-                className={`rounded-full border px-3 py-1 text-xs transition ${
-                  query.toLowerCase() === b.toLowerCase()
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-card hover:bg-muted"
-                }`}
-              >
-                {b}
-              </button>
-            ))}
+            {brands.map((b) => {
+              const active = marca && slugify(b) === marca.toLowerCase();
+              return (
+                <button
+                  key={b}
+                  type="button"
+                  onClick={() => selectBrand(b)}
+                  className={`rounded-full border px-3 py-1 text-xs transition ${
+                    active ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"
+                  }`}
+                >
+                  {b}
+                </button>
+              );
+            })}
           </div>
         )}
       </form>
