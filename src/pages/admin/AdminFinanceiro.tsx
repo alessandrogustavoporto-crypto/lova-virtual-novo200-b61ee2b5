@@ -103,18 +103,34 @@ export default function AdminFinanceiro() {
   }, [validOrders]);
 
   const topProducts = useMemo(() => {
-    const map = new Map<string, { name: string; qty: number; total: number }>();
+    const map = new Map<string, { name: string; qty: number; total: number; cost: number; profit: number }>();
     validOrders.forEach((o) => {
       o.items.forEach((it) => {
         const key = it.productId || it.name;
-        const cur = map.get(key) || { name: it.name, qty: 0, total: 0 };
+        const c = (it.productId && costByProduct.get(it.productId)?.cost) || 0;
+        const cur = map.get(key) || { name: it.name, qty: 0, total: 0, cost: 0, profit: 0 };
+        const revenue = it.quantity * it.price;
+        const costTotal = it.quantity * c;
         cur.qty += it.quantity;
-        cur.total += it.quantity * it.price;
+        cur.total += revenue;
+        cur.cost += costTotal;
+        cur.profit += revenue - costTotal;
         map.set(key, cur);
       });
     });
     return Array.from(map.values()).sort((a, b) => b.qty - a.qty).slice(0, 10);
-  }, [validOrders]);
+  }, [validOrders, costByProduct]);
+
+  const totalCost = useMemo(() => {
+    let sum = 0;
+    validOrders.forEach((o) => o.items.forEach((it) => {
+      const c = (it.productId && costByProduct.get(it.productId)?.cost) || 0;
+      sum += it.quantity * c;
+    }));
+    return sum;
+  }, [validOrders, costByProduct]);
+  const totalProfit = totalRevenue - totalCost;
+  const marginPct = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0;
 
   const dailySales = useMemo(() => {
     const map = new Map<string, { date: string; orders: number; total: number }>();
