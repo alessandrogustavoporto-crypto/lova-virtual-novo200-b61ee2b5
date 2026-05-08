@@ -92,34 +92,6 @@ const Ofertas = () => {
             ))}
           </datalist>
         </div>
-        {brands.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => selectBrand(null)}
-              className={`rounded-full border px-3 py-1 text-xs transition ${
-                !marca ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"
-              }`}
-            >
-              Todas
-            </button>
-            {brands.map((b) => {
-              const active = marca && slugify(b) === marca.toLowerCase();
-              return (
-                <button
-                  key={b}
-                  type="button"
-                  onClick={() => selectBrand(b)}
-                  className={`rounded-full border px-3 py-1 text-xs transition ${
-                    active ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"
-                  }`}
-                >
-                  {b}
-                </button>
-              );
-            })}
-          </div>
-        )}
       </form>
 
       {loading ? (
