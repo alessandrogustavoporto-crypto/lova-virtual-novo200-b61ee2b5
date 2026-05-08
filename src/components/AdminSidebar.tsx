@@ -1,4 +1,4 @@
-import { Package, ShoppingCart, BarChart3, ArrowLeft, ImageIcon, Tags, Award, Percent, LayoutGrid, Users, Wrench, UserCog, ScrollText } from "lucide-react";
+import { Package, ShoppingCart, BarChart3, ArrowLeft, ImageIcon, Tags, Award, Percent, LayoutGrid, Users, Wrench, UserCog, ScrollText, DollarSign } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, Link } from "react-router-dom";
 import {
@@ -18,6 +18,7 @@ const items = [
   { title: "Categorias", url: "/admin/categorias", icon: Tags },
   { title: "Clientes", url: "/admin/clientes", icon: Users },
   { title: "Dashboard", url: "/admin", icon: BarChart3 },
+  { title: "Financeiro", url: "/admin/financeiro", icon: DollarSign },
   { title: "Logs", url: "/admin/logs", icon: ScrollText },
   { title: "Manutenção", url: "/admin/manutencao", icon: Wrench },
   { title: "Marcas", url: "/admin/marcas", icon: Award },

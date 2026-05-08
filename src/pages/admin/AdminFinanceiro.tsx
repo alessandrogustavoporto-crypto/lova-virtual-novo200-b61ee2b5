@@ -1,0 +1,321 @@
+import { useMemo, useState } from "react";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { CalendarIcon } from "lucide-react";
+import { DollarSign, ShoppingCart, XCircle, TrendingUp, Users, Package } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
+import { useOrders, orderStatusLabels, type OrderStatus } from "@/contexts/OrdersContext";
+
+const QUICK_RANGES = [
+  { key: "today", label: "Hoje" },
+  { key: "week", label: "7 dias" },
+  { key: "month", label: "Este mês" },
+  { key: "year", label: "Este ano" },
+  { key: "all", label: "Tudo" },
+] as const;
+
+type QuickRange = typeof QUICK_RANGES[number]["key"];
+
+const brl = (n: number) =>
+  `R$ ${n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+export default function AdminFinanceiro() {
+  const { orders } = useOrders();
+  const [from, setFrom] = useState<Date | undefined>();
+  const [to, setTo] = useState<Date | undefined>();
+  const [quick, setQuick] = useState<QuickRange>("month");
+
+  const range = useMemo(() => {
+    if (from || to) return { from, to };
+    const now = new Date();
+    let start: Date | undefined;
+    switch (quick) {
+      case "today":
+        start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        break;
+      case "week":
+        start = new Date(now); start.setDate(now.getDate() - 7); break;
+      case "month":
+        start = new Date(now.getFullYear(), now.getMonth(), 1); break;
+      case "year":
+        start = new Date(now.getFullYear(), 0, 1); break;
+      default:
+        start = undefined;
+    }
+    return { from: start, to: undefined as Date | undefined };
+  }, [from, to, quick]);
+
+  const filtered = useMemo(() => {
+    return orders.filter((o) => {
+      const d = new Date(o.createdAt);
+      if (range.from && d < range.from) return false;
+      if (range.to) {
+        const end = new Date(range.to);
+        end.setHours(23, 59, 59, 999);
+        if (d > end) return false;
+      }
+      return true;
+    });
+  }, [orders, range]);
+
+  const isCancelled = (s: OrderStatus | string) => s === ("cancelado" as any);
+  const validOrders = filtered.filter((o) => !isCancelled(o.status));
+  const cancelledOrders = filtered.filter((o) => isCancelled(o.status));
+
+  const totalRevenue = validOrders.reduce((s, o) => s + o.total, 0);
+  const ticketMedio = validOrders.length ? totalRevenue / validOrders.length : 0;
+
+  const byStatus = useMemo(() => {
+    const map = new Map<string, { count: number; total: number }>();
+    filtered.forEach((o) => {
+      const cur = map.get(o.status) || { count: 0, total: 0 };
+      cur.count += 1;
+      cur.total += o.total;
+      map.set(o.status, cur);
+    });
+    return Array.from(map.entries()).sort((a, b) => b[1].total - a[1].total);
+  }, [filtered]);
+
+  const topCustomers = useMemo(() => {
+    const map = new Map<string, { name: string; email: string; orders: number; total: number }>();
+    validOrders.forEach((o) => {
+      const key = o.customerEmail || o.customerName;
+      const cur = map.get(key) || { name: o.customerName, email: o.customerEmail, orders: 0, total: 0 };
+      cur.orders += 1;
+      cur.total += o.total;
+      map.set(key, cur);
+    });
+    return Array.from(map.values()).sort((a, b) => b.total - a.total).slice(0, 10);
+  }, [validOrders]);
+
+  const topProducts = useMemo(() => {
+    const map = new Map<string, { name: string; qty: number; total: number }>();
+    validOrders.forEach((o) => {
+      o.items.forEach((it) => {
+        const key = it.productId || it.name;
+        const cur = map.get(key) || { name: it.name, qty: 0, total: 0 };
+        cur.qty += it.quantity;
+        cur.total += it.quantity * it.price;
+        map.set(key, cur);
+      });
+    });
+    return Array.from(map.values()).sort((a, b) => b.qty - a.qty).slice(0, 10);
+  }, [validOrders]);
+
+  const dailySales = useMemo(() => {
+    const map = new Map<string, { date: string; orders: number; total: number }>();
+    validOrders.forEach((o) => {
+      const d = format(new Date(o.createdAt), "yyyy-MM-dd");
+      const cur = map.get(d) || { date: d, orders: 0, total: 0 };
+      cur.orders += 1;
+      cur.total += o.total;
+      map.set(d, cur);
+    });
+    return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+  }, [validOrders]);
+
+  const cards = [
+    { label: "Receita", value: brl(totalRevenue), icon: DollarSign, color: "text-success" },
+    { label: "Pedidos", value: validOrders.length, icon: ShoppingCart, color: "text-primary" },
+    { label: "Ticket Médio", value: brl(ticketMedio), icon: TrendingUp, color: "text-accent" },
+    { label: "Cancelamentos", value: cancelledOrders.length, icon: XCircle, color: "text-destructive" },
+  ];
+
+  const clearCustom = () => { setFrom(undefined); setTo(undefined); };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-2xl font-bold text-foreground">Financeiro</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          {QUICK_RANGES.map((q) => (
+            <Button
+              key={q.key}
+              size="sm"
+              variant={!from && !to && quick === q.key ? "default" : "outline"}
+              onClick={() => { clearCustom(); setQuick(q.key); }}
+            >
+              {q.label}
+            </Button>
+          ))}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className={cn("justify-start text-left", !from && "text-muted-foreground")}>
+                <CalendarIcon className="mr-2 h-4 w-4" />
+                {from ? format(from, "dd/MM/yyyy", { locale: ptBR }) : "De"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar mode="single" selected={from} onSelect={setFrom} initialFocus className={cn("p-3 pointer-events-auto")} />
+            </PopoverContent>
+          </Popover>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className={cn("justify-start text-left", !to && "text-muted-foreground")}>
+                <CalendarIcon className="mr-2 h-4 w-4" />
+                {to ? format(to, "dd/MM/yyyy", { locale: ptBR }) : "Até"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar mode="single" selected={to} onSelect={setTo} initialFocus className={cn("p-3 pointer-events-auto")} />
+            </PopoverContent>
+          </Popover>
+          {(from || to) && (
+            <Button size="sm" variant="ghost" onClick={clearCustom}>Limpar</Button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((c) => (
+          <Card key={c.label}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">{c.label}</CardTitle>
+              <c.icon className={`h-5 w-5 ${c.color}`} />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{c.value}</div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Tabs defaultValue="overview" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+          <TabsTrigger value="report">Relatório de Vendas</TabsTrigger>
+          <TabsTrigger value="customers">Top Clientes</TabsTrigger>
+          <TabsTrigger value="products">Top Produtos</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview">
+          <Card>
+            <CardHeader><CardTitle className="text-base">Resumo por Status</CardTitle></CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Pedidos</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {byStatus.length === 0 && (
+                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">Sem dados no período</TableCell></TableRow>
+                  )}
+                  {byStatus.map(([status, v]) => (
+                    <TableRow key={status}>
+                      <TableCell>{(orderStatusLabels as any)[status] || status}</TableCell>
+                      <TableCell className="text-right">{v.count}</TableCell>
+                      <TableCell className="text-right">{brl(v.total)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="report">
+          <Card>
+            <CardHeader><CardTitle className="text-base">Vendas por Dia</CardTitle></CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead className="text-right">Pedidos</TableHead>
+                    <TableHead className="text-right">Faturamento</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {dailySales.length === 0 && (
+                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">Sem vendas no período</TableCell></TableRow>
+                  )}
+                  {dailySales.map((d) => (
+                    <TableRow key={d.date}>
+                      <TableCell>{format(new Date(d.date + "T00:00:00"), "dd/MM/yyyy", { locale: ptBR })}</TableCell>
+                      <TableCell className="text-right">{d.orders}</TableCell>
+                      <TableCell className="text-right">{brl(d.total)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="customers">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2"><Users className="h-4 w-4" /> Clientes que mais compram</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Cliente</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead className="text-right">Pedidos</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {topCustomers.length === 0 && (
+                    <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">Sem dados no período</TableCell></TableRow>
+                  )}
+                  {topCustomers.map((c) => (
+                    <TableRow key={c.email}>
+                      <TableCell>{c.name}</TableCell>
+                      <TableCell className="text-muted-foreground">{c.email}</TableCell>
+                      <TableCell className="text-right">{c.orders}</TableCell>
+                      <TableCell className="text-right">{brl(c.total)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="products">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2"><Package className="h-4 w-4" /> Produtos mais vendidos</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Produto</TableHead>
+                    <TableHead className="text-right">Qtd. Vendida</TableHead>
+                    <TableHead className="text-right">Faturamento</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {topProducts.length === 0 && (
+                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">Sem vendas no período</TableCell></TableRow>
+                  )}
+                  {topProducts.map((p) => (
+                    <TableRow key={p.name}>
+                      <TableCell>{p.name}</TableCell>
+                      <TableCell className="text-right">{p.qty}</TableCell>
+                      <TableCell className="text-right">{brl(p.total)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
