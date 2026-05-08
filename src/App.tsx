@@ -86,6 +86,7 @@ const App = () => (
                       <Route path="manutencao" element={<AdminMaintenance />} />
                       <Route path="usuarios" element={<AdminUsers />} />
                       <Route path="logs" element={<AdminLogs />} />
+                      <Route path="financeiro" element={<AdminFinanceiro />} />
                     </Route>
 
                     {/* Store routes - bloqueadas em manutenção */}
