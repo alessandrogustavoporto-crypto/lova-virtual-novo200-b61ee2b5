@@ -82,6 +82,8 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
         category: product.category,
         brand: product.brand,
         anvisaCode: product.anvisaCode ?? "",
+        cost: (product as any).cost ?? "",
+        barcode: (product as any).barcode ?? "",
         inStock: product.inStock,
       });
       setImages(product.images ?? []);
@@ -97,7 +99,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
     } else {
       form.reset({
         name: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
-        category: "consumo", brand: "", anvisaCode: "", inStock: true,
+        category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", inStock: true,
       });
       setImages([]);
       setHasVariations(false);
