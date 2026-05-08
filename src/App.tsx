@@ -17,6 +17,7 @@ import Cart from "./pages/Cart";
 import Auth from "./pages/Auth";
 import MyAccount from "./pages/MyAccount";
 import PoliticaPrivacidade from "./pages/PoliticaPrivacidade";
+import Ofertas from "./pages/Ofertas";
 import NotFound from "./pages/NotFound";
 import AdminLayout from "./layouts/AdminLayout";
 import Dashboard from "./pages/admin/Dashboard";
@@ -52,6 +53,7 @@ const StoreRoutes = () => {
           <Route path="/auth" element={<Auth />} />
           <Route path="/minha-conta" element={<MyAccount />} />
           <Route path="/politica-privacidade" element={<PoliticaPrivacidade />} />
+          <Route path="/ofertas" element={<Ofertas />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
