@@ -11,23 +11,42 @@ interface BannerSlide {
   subtitle: string | null;
   cta_text: string | null;
   link: string | null;
+  brand?: string | null;
 }
 
-const HeroBanner = () => {
+interface HeroBannerProps {
+  page?: string;
+  brand?: string | null;
+}
+
+const HeroBanner = ({ page = "home", brand = null }: HeroBannerProps) => {
   const [slides, setSlides] = useState<BannerSlide[]>([]);
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
-    const fetch = async () => {
+    const fetchBanners = async () => {
       const { data } = await supabase
         .from("banners")
-        .select("id, image_url, title, subtitle, cta_text, link")
+        .select("id, image_url, title, subtitle, cta_text, link, brand")
         .eq("active", true)
+        .eq("page", page)
         .order("display_order", { ascending: true });
-      if (data && data.length > 0) setSlides(data);
+      if (!data) {
+        setSlides([]);
+        return;
+      }
+      const filtered = page === "ofertas"
+        ? data.filter((b: any) =>
+            brand
+              ? (b.brand || "").toLowerCase() === brand.toLowerCase()
+              : !b.brand,
+          )
+        : data;
+      setSlides(filtered);
+      setCurrent(0);
     };
-    fetch();
-  }, []);
+    fetchBanners();
+  }, [page, brand]);
 
   useEffect(() => {
     if (slides.length <= 1) return;
@@ -41,7 +60,6 @@ const HeroBanner = () => {
 
   return (
     <div className="relative overflow-hidden rounded-xl">
-      {/* Background */}
       <div className={`relative ${!hasImage ? "hero-gradient" : ""}`}>
         {hasImage && (
           <img
@@ -51,7 +69,6 @@ const HeroBanner = () => {
           />
         )}
 
-        {/* Overlay with text */}
         {(slide.title || slide.subtitle || slide.cta_text) && (
           <div className={`${hasImage ? "absolute inset-0 bg-black/40" : ""} flex items-center`}>
             <div className="px-6 py-12 md:px-16 md:py-20 max-w-lg space-y-4">
@@ -76,7 +93,6 @@ const HeroBanner = () => {
           </div>
         )}
 
-        {/* If no image and no overlay needed, show content directly */}
         {!hasImage && !slide.title && !slide.subtitle && (
           <div className="px-6 py-12 md:px-16 md:py-20">
             <div className="hidden md:block text-8xl opacity-20">🦷</div>
@@ -84,7 +100,6 @@ const HeroBanner = () => {
         )}
       </div>
 
-      {/* Controls */}
       {slides.length > 1 && (
         <>
           <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2">
