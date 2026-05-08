@@ -154,6 +154,8 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
       category: data.category,
       brand: data.brand,
       anvisaCode: data.anvisaCode || undefined,
+      cost: data.cost !== "" && data.cost != null ? Number(data.cost) : undefined,
+      barcode: data.barcode || undefined,
       inStock: data.inStock,
       images: finalImages,
       has_variations: hasVariations,
