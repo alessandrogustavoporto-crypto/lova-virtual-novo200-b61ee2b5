@@ -5,17 +5,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, GripVertical, Upload, ImageIcon } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { logAdminAction } from "@/lib/adminLog";
 
-type Banner = Tables<"banners">;
+type Banner = Tables<"banners"> & { page?: string; brand?: string | null };
 
 export default function AdminBanners() {
   const [banners, setBanners] = useState<Banner[]>([]);
+  const [brands, setBrands] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [filterPage, setFilterPage] = useState<"all" | "home" | "ofertas">("all");
   const { toast } = useToast();
 
   const fetchBanners = async () => {
@@ -23,11 +26,16 @@ export default function AdminBanners() {
       .from("banners")
       .select("*")
       .order("display_order", { ascending: true });
-    if (data) setBanners(data);
+    if (data) setBanners(data as any);
     setLoading(false);
   };
 
-  useEffect(() => { fetchBanners(); }, []);
+  const fetchBrands = async () => {
+    const { data } = await supabase.from("brands" as any).select("id, name").eq("active", true).order("name");
+    if (data) setBrands(data as any);
+  };
+
+  useEffect(() => { fetchBanners(); fetchBrands(); }, []);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -136,6 +144,20 @@ export default function AdminBanners() {
         Adicione imagens em formato widescreen (recomendado: 1920x600). Sem limite de imagens. Arraste para reordenar.
       </p>
 
+      <div className="flex items-center gap-2">
+        <Label className="text-xs">Filtrar por página:</Label>
+        <Select value={filterPage} onValueChange={(v: any) => setFilterPage(v)}>
+          <SelectTrigger className="h-8 w-48 text-sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas</SelectItem>
+            <SelectItem value="home">Home</SelectItem>
+            <SelectItem value="ofertas">Ofertas</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
       {banners.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
@@ -146,7 +168,9 @@ export default function AdminBanners() {
         </Card>
       ) : (
         <div className="space-y-4">
-          {banners.map((banner, index) => (
+          {banners
+            .filter((b) => filterPage === "all" || (b.page || "home") === filterPage)
+            .map((banner, index) => (
             <Card key={banner.id} className="overflow-hidden">
               <div className="flex flex-col md:flex-row">
                 {/* Image preview */}
@@ -197,6 +221,40 @@ export default function AdminBanners() {
                         className="h-8 text-sm"
                       />
                     </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Página</Label>
+                      <Select
+                        value={(banner as any).page || "home"}
+                        onValueChange={(v) => handleUpdate(banner.id, { page: v, ...(v === "home" ? { brand: null } : {}) } as any)}
+                      >
+                        <SelectTrigger className="h-8 text-sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="home">Home</SelectItem>
+                          <SelectItem value="ofertas">Ofertas</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {((banner as any).page || "home") === "ofertas" && (
+                      <div className="space-y-1">
+                        <Label className="text-xs">Marca (opcional)</Label>
+                        <Select
+                          value={(banner as any).brand || "__all__"}
+                          onValueChange={(v) => handleUpdate(banner.id, { brand: v === "__all__" ? null : v } as any)}
+                        >
+                          <SelectTrigger className="h-8 text-sm">
+                            <SelectValue placeholder="Geral (todas as ofertas)" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="__all__">Geral (todas as ofertas)</SelectItem>
+                            {brands.map((b) => (
+                              <SelectItem key={b.id} value={b.name}>{b.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
