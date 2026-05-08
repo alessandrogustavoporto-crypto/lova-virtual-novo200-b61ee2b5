@@ -39,18 +39,16 @@ const MiniBanners = ({ position = "header" }: MiniBannersProps) => {
       "group block overflow-hidden rounded-lg border bg-card shadow-card transition-all hover:shadow-card-hover hover:-translate-y-1 aspect-[3/1]";
 
     if (banner.link) {
-      const isExternal = banner.link.startsWith("http");
-      if (isExternal) {
-        return (
-          <a key={banner.id} href={banner.link} target="_blank" rel="noopener noreferrer" className={wrapperClass}>
-            {img}
-          </a>
-        );
-      }
       return (
-        <Link key={banner.id} to={banner.link} className={wrapperClass}>
+        <a
+          key={banner.id}
+          href={banner.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={wrapperClass}
+        >
           {img}
-        </Link>
+        </a>
       );
     }
     return (
