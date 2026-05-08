@@ -144,6 +144,20 @@ export default function AdminBanners() {
         Adicione imagens em formato widescreen (recomendado: 1920x600). Sem limite de imagens. Arraste para reordenar.
       </p>
 
+      <div className="flex items-center gap-2">
+        <Label className="text-xs">Filtrar por página:</Label>
+        <Select value={filterPage} onValueChange={(v: any) => setFilterPage(v)}>
+          <SelectTrigger className="h-8 w-48 text-sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas</SelectItem>
+            <SelectItem value="home">Home</SelectItem>
+            <SelectItem value="ofertas">Ofertas</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
       {banners.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
@@ -154,7 +168,9 @@ export default function AdminBanners() {
         </Card>
       ) : (
         <div className="space-y-4">
-          {banners.map((banner, index) => (
+          {banners
+            .filter((b) => filterPage === "all" || (b.page || "home") === filterPage)
+            .map((banner, index) => (
             <Card key={banner.id} className="overflow-hidden">
               <div className="flex flex-col md:flex-row">
                 {/* Image preview */}
