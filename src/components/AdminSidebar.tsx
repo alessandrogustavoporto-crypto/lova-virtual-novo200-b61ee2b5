@@ -18,6 +18,7 @@ const items = [
   { title: "Categorias", url: "/admin/categorias", icon: Tags },
   { title: "Clientes", url: "/admin/clientes", icon: Users },
   { title: "Dashboard", url: "/admin", icon: BarChart3 },
+  { title: "Financeiro", url: "/admin/financeiro", icon: DollarSign },
   { title: "Logs", url: "/admin/logs", icon: ScrollText },
   { title: "Manutenção", url: "/admin/manutencao", icon: Wrench },
   { title: "Marcas", url: "/admin/marcas", icon: Award },
