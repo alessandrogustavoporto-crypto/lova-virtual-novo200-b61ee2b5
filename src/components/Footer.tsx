@@ -100,7 +100,7 @@ const Footer = () => (
               className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors"
             >
               <InstagramIcon />
-              <span>@dentalmuller</span>
+              <span>@dentalmullerlf</span>
             </a>
           </div>
         </div>
