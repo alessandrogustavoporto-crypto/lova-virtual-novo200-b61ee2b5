@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useProducts } from "@/contexts/ProductsContext";
 import ProductCard from "@/components/ProductCard";
 
@@ -11,13 +10,12 @@ const slugify = (s: string) =>
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+|--+$/g, "");
 
 const Ofertas = () => {
   const { products, loading } = useProducts();
   const { marca } = useParams<{ marca?: string }>();
-  const navigate = useNavigate();
-  const [query, setQuery] = useState("");
+  const [brandName, setBrandName] = useState<string | null>(null);
 
   const today = new Date().toISOString().split("T")[0];
 
@@ -34,71 +32,41 @@ const Ofertas = () => {
     return Array.from(set).sort();
   }, [activePromos]);
 
-  // Sync query with URL param
+  // Resolve brand from URL slug
   useEffect(() => {
     if (marca) {
       const match = brands.find((b) => slugify(b) === marca.toLowerCase());
-      setQuery(match ?? marca);
+      setBrandName(match ?? null);
     } else {
-      setQuery("");
+      setBrandName(null);
     }
   }, [marca, brands]);
 
-  const selectBrand = (b: string | null) => {
-    if (!b) navigate("/ofertas");
-    else navigate(`/ofertas/${slugify(b)}`);
-  };
-
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return activePromos;
-    return activePromos.filter((p) => p.brand?.toLowerCase().includes(q));
-  }, [activePromos, query]);
+    if (!brandName) return activePromos;
+    return activePromos.filter(
+      (p) => p.brand?.toLowerCase() === brandName.toLowerCase(),
+    );
+  }, [activePromos, brandName]);
+
+  const title = brandName ? `Ofertas ${brandName}` : "Ofertas";
+  const subtitle = brandName
+    ? `Veja as ofertas ativas da marca ${brandName}.`
+    : "Todas as ofertas ativas.";
 
   return (
     <div className="container mx-auto px-4 py-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Ofertas</h1>
-        <p className="text-sm text-muted-foreground">
-          Busque por marca e veja apenas as ofertas ativas.
-        </p>
+        <h1 className="text-2xl font-bold text-foreground">{title}</h1>
+        <p className="text-sm text-muted-foreground">{subtitle}</p>
       </div>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const match = brands.find((b) => b.toLowerCase() === query.trim().toLowerCase());
-          selectBrand(match ?? (query.trim() ? query.trim() : null));
-        }}
-        className="mb-6 max-w-xl"
-      >
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            list="ofertas-brands"
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onBlur={() => {
-              const match = brands.find((b) => b.toLowerCase() === query.trim().toLowerCase());
-              if (match) selectBrand(match);
-            }}
-            placeholder="Buscar marca..."
-            className="w-full rounded-lg border bg-muted/50 py-2 pl-10 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-          <datalist id="ofertas-brands">
-            {brands.map((b) => (
-              <option key={b} value={b} />
-            ))}
-          </datalist>
-        </div>
-      </form>
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Carregando...</p>
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nenhuma oferta ativa encontrada{query ? ` para "${query}"` : ""}.
+          Nenhuma oferta ativa encontrada
+          {brandName ? ` para a marca "${brandName}"` : ""}.
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
