@@ -27,22 +27,22 @@ const HeroBanner = ({ page = "home", brand = null }: HeroBannerProps) => {
     const fetchBanners = async () => {
       const { data } = await supabase
         .from("banners")
-        .select("id, image_url, title, subtitle, cta_text, link, brand")
+        .select("*")
         .eq("active", true)
-        .eq("page", page)
         .order("display_order", { ascending: true });
       if (!data) {
         setSlides([]);
         return;
       }
-      const filtered = page === "ofertas"
-        ? data.filter((b: any) =>
-            brand
-              ? (b.brand || "").toLowerCase() === brand.toLowerCase()
-              : !b.brand,
-          )
-        : data;
-      setSlides(filtered);
+      const filtered = data.filter((b: any) => {
+        const bPage = b.page || "home";
+        if (bPage !== page) return false;
+        if (page !== "ofertas") return true;
+        return brand
+          ? (b.brand || "").toLowerCase() === brand.toLowerCase()
+          : !b.brand;
+      });
+      setSlides(filtered as any);
       setCurrent(0);
     };
     fetchBanners();
