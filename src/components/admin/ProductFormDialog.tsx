@@ -24,6 +24,8 @@ const schema = z.object({
   category: z.string().min(1, "Categoria obrigatória"),
   brand: z.string().min(1, "Marca obrigatória").max(100),
   anvisaCode: z.string().max(50).optional(),
+  cost: z.coerce.number().nonnegative().optional().or(z.literal("")),
+  barcode: z.string().max(50).optional(),
   inStock: z.boolean(),
 });
 
@@ -65,7 +67,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
     resolver: zodResolver(schema),
     defaultValues: {
       name: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
-      category: "consumo", brand: "", anvisaCode: "", inStock: true,
+      category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", inStock: true,
     },
   });
 
@@ -80,6 +82,8 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
         category: product.category,
         brand: product.brand,
         anvisaCode: product.anvisaCode ?? "",
+        cost: (product as any).cost ?? "",
+        barcode: (product as any).barcode ?? "",
         inStock: product.inStock,
       });
       setImages(product.images ?? []);
@@ -95,7 +99,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
     } else {
       form.reset({
         name: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
-        category: "consumo", brand: "", anvisaCode: "", inStock: true,
+        category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", inStock: true,
       });
       setImages([]);
       setHasVariations(false);
@@ -150,6 +154,8 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
       category: data.category,
       brand: data.brand,
       anvisaCode: data.anvisaCode || undefined,
+      cost: data.cost !== "" && data.cost != null ? Number(data.cost) : undefined,
+      barcode: data.barcode || undefined,
       inStock: data.inStock,
       images: finalImages,
       has_variations: hasVariations,
@@ -254,6 +260,14 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
             <FormField control={form.control} name="anvisaCode" render={({ field }) => (
               <FormItem><FormLabel>Código ANVISA</FormLabel><FormControl><Input placeholder="Opcional" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField control={form.control} name="cost" render={({ field }) => (
+                <FormItem><FormLabel>Custo (R$)</FormLabel><FormControl><Input type="number" step="0.01" placeholder="Opcional" {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+              <FormField control={form.control} name="barcode" render={({ field }) => (
+                <FormItem><FormLabel>Código de Barras</FormLabel><FormControl><Input placeholder="EAN/UPC" {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+            </div>
             <FormField control={form.control} name="inStock" render={({ field }) => (
               <FormItem className="flex items-center gap-3">
                 <FormLabel>Em Estoque</FormLabel>
