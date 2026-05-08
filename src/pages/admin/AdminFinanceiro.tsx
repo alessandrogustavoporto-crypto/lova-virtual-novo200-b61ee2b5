@@ -199,15 +199,15 @@ export default function AdminFinanceiro() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
         {cards.map((c) => (
           <Card key={c.label}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{c.label}</CardTitle>
-              <c.icon className={`h-5 w-5 ${c.color}`} />
+            <CardHeader className="flex flex-row items-center justify-between pb-1 p-3">
+              <CardTitle className="text-[11px] font-medium text-muted-foreground">{c.label}</CardTitle>
+              <c.icon className={`h-3.5 w-3.5 ${c.color}`} />
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{c.value}</div>
+            <CardContent className="p-3 pt-0">
+              <div className="text-base font-bold">{c.value}</div>
             </CardContent>
           </Card>
         ))}
