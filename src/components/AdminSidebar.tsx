@@ -1,4 +1,4 @@
-import { Package, ShoppingCart, BarChart3, ArrowLeft, ImageIcon, Tags, Award, Percent, LayoutGrid, Users, Wrench, UserCog, ScrollText } from "lucide-react";
+import { Package, ShoppingCart, BarChart3, ArrowLeft, ImageIcon, Tags, Award, Percent, LayoutGrid, Users, Wrench, UserCog, ScrollText, DollarSign } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, Link } from "react-router-dom";
 import {
