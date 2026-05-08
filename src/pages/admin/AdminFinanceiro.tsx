@@ -324,19 +324,28 @@ export default function AdminFinanceiro() {
                     <TableHead>Produto</TableHead>
                     <TableHead className="text-right">Qtd. Vendida</TableHead>
                     <TableHead className="text-right">Faturamento</TableHead>
+                    <TableHead className="text-right">Custo</TableHead>
+                    <TableHead className="text-right">Lucro</TableHead>
+                    <TableHead className="text-right">Margem</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {topProducts.length === 0 && (
-                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">Sem vendas no período</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">Sem vendas no período</TableCell></TableRow>
                   )}
-                  {topProducts.map((p) => (
-                    <TableRow key={p.name}>
-                      <TableCell>{p.name}</TableCell>
-                      <TableCell className="text-right">{p.qty}</TableCell>
-                      <TableCell className="text-right">{brl(p.total)}</TableCell>
-                    </TableRow>
-                  ))}
+                  {topProducts.map((p) => {
+                    const margin = p.total > 0 ? (p.profit / p.total) * 100 : 0;
+                    return (
+                      <TableRow key={p.name}>
+                        <TableCell>{p.name}</TableCell>
+                        <TableCell className="text-right">{p.qty}</TableCell>
+                        <TableCell className="text-right">{brl(p.total)}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{brl(p.cost)}</TableCell>
+                        <TableCell className={`text-right ${p.profit >= 0 ? "text-success" : "text-destructive"}`}>{brl(p.profit)}</TableCell>
+                        <TableCell className="text-right">{margin.toFixed(1)}%</TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </CardContent>
