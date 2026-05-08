@@ -29,6 +29,12 @@ const brl = (n: number) =>
 
 export default function AdminFinanceiro() {
   const { orders } = useOrders();
+  const { products } = useProducts();
+  const costByProduct = useMemo(() => {
+    const m = new Map<string, { name: string; cost: number }>();
+    products.forEach((p: any) => m.set(p.id, { name: p.name, cost: Number(p.cost) || 0 }));
+    return m;
+  }, [products]);
   const [from, setFrom] = useState<Date | undefined>();
   const [to, setTo] = useState<Date | undefined>();
   const [quick, setQuick] = useState<QuickRange>("month");
