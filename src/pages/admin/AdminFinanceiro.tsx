@@ -148,6 +148,9 @@ export default function AdminFinanceiro() {
     { label: "Receita", value: brl(totalRevenue), icon: DollarSign, color: "text-success" },
     { label: "Pedidos", value: validOrders.length, icon: ShoppingCart, color: "text-primary" },
     { label: "Ticket Médio", value: brl(ticketMedio), icon: TrendingUp, color: "text-accent" },
+    { label: "Custo Total", value: brl(totalCost), icon: Package, color: "text-muted-foreground" },
+    { label: "Lucro Total", value: brl(totalProfit), icon: DollarSign, color: totalProfit >= 0 ? "text-success" : "text-destructive" },
+    { label: "Margem", value: `${marginPct.toFixed(1)}%`, icon: Percent, color: "text-accent" },
     { label: "Cancelamentos", value: cancelledOrders.length, icon: XCircle, color: "text-destructive" },
   ];
 
