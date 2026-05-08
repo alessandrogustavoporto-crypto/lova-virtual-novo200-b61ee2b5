@@ -11,6 +11,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useOrders, orderStatusLabels, type OrderStatus } from "@/contexts/OrdersContext";
+import { useProducts } from "@/contexts/ProductsContext";
+import { Percent } from "lucide-react";
 
 const QUICK_RANGES = [
   { key: "today", label: "Hoje" },
