@@ -15,8 +15,10 @@ type Banner = Tables<"banners"> & { page?: string; brand?: string | null };
 
 export default function AdminBanners() {
   const [banners, setBanners] = useState<Banner[]>([]);
+  const [brands, setBrands] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [filterPage, setFilterPage] = useState<"all" | "home" | "ofertas">("all");
   const { toast } = useToast();
 
   const fetchBanners = async () => {
@@ -24,11 +26,16 @@ export default function AdminBanners() {
       .from("banners")
       .select("*")
       .order("display_order", { ascending: true });
-    if (data) setBanners(data);
+    if (data) setBanners(data as any);
     setLoading(false);
   };
 
-  useEffect(() => { fetchBanners(); }, []);
+  const fetchBrands = async () => {
+    const { data } = await supabase.from("brands" as any).select("id, name").eq("active", true).order("name");
+    if (data) setBrands(data as any);
+  };
+
+  useEffect(() => { fetchBanners(); fetchBrands(); }, []);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
