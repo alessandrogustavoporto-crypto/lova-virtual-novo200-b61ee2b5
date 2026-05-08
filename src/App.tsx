@@ -51,6 +51,7 @@ const StoreRoutes = () => {
           <Route path="/carrinho" element={<Cart />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/minha-conta" element={<MyAccount />} />
+          <Route path="/politica-privacidade" element={<PoliticaPrivacidade />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
