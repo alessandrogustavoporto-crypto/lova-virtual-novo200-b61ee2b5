@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -38,16 +39,18 @@ const MiniBanners = ({ position = "header" }: MiniBannersProps) => {
       "group block overflow-hidden rounded-lg border bg-card shadow-card transition-all hover:shadow-card-hover hover:-translate-y-1 aspect-[3/1]";
 
     if (banner.link) {
+      const isExternal = /^https?:\/\//i.test(banner.link);
+      if (isExternal) {
+        return (
+          <a key={banner.id} href={banner.link} className={wrapperClass}>
+            {img}
+          </a>
+        );
+      }
       return (
-        <a
-          key={banner.id}
-          href={banner.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={wrapperClass}
-        >
+        <Link key={banner.id} to={banner.link} className={wrapperClass}>
           {img}
-        </a>
+        </Link>
       );
     }
     return (
