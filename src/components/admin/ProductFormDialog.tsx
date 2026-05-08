@@ -24,6 +24,8 @@ const schema = z.object({
   category: z.string().min(1, "Categoria obrigatória"),
   brand: z.string().min(1, "Marca obrigatória").max(100),
   anvisaCode: z.string().max(50).optional(),
+  cost: z.coerce.number().nonnegative().optional().or(z.literal("")),
+  barcode: z.string().max(50).optional(),
   inStock: z.boolean(),
 });
 
