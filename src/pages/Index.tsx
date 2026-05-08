@@ -107,7 +107,8 @@ const Index = () => {
       result = result.filter(
         (p) =>
           p.name.toLowerCase().includes(searchQuery) ||
-          p.brand.toLowerCase().includes(searchQuery)
+          p.brand.toLowerCase().includes(searchQuery) ||
+          ((p as any).barcode ?? "").toString().toLowerCase().includes(searchQuery)
       );
     }
     return result;
