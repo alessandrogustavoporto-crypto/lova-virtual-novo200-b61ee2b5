@@ -150,6 +150,8 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       category: product.category,
       brand: product.brand,
       anvisa_code: product.anvisaCode || null,
+      cost: product.cost ?? null,
+      barcode: product.barcode || null,
       in_stock: product.inStock,
       images: product.images,
       has_variations: !!product.has_variations,
