@@ -181,6 +181,10 @@ export default function PDV() {
   const total = Math.max(0, subtotal - discountValue);
 
   async function finalize() {
+    if (!selectedCustomer) {
+      toast({ title: "Cliente obrigatório", description: "Selecione um cliente para finalizar a venda.", variant: "destructive" });
+      return;
+    }
     if (cart.length === 0) {
       toast({ title: "Carrinho vazio", description: "Adicione produtos para finalizar.", variant: "destructive" });
       return;
@@ -528,10 +532,11 @@ export default function PDV() {
 
               <Button
                 onClick={finalize}
-                disabled={submitting || cart.length === 0}
+                disabled={submitting || cart.length === 0 || !selectedCustomer}
                 className="w-full h-12 text-base font-semibold hero-gradient text-primary-foreground border-0 hover:opacity-90"
+                title={!selectedCustomer ? "Selecione um cliente para finalizar" : undefined}
               >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : (<><CheckCircle2 className="h-5 w-5 mr-2" /> Finalizar Venda</>)}
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : (<><CheckCircle2 className="h-5 w-5 mr-2" /> {selectedCustomer ? "Finalizar Venda" : "Selecione um cliente"}</>)}
               </Button>
             </div>
           </Card>
