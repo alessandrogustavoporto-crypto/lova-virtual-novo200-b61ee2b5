@@ -214,6 +214,7 @@ export default function PDV() {
       setCart([]);
       setSelectedCustomer(null);
       setPayment("dinheiro");
+      setDiscountInput("");
     } catch (e: any) {
       toast({ title: "Erro ao finalizar", description: e?.message || "Tente novamente", variant: "destructive" });
     } finally {
