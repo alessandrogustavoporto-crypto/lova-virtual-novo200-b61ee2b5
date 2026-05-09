@@ -42,7 +42,7 @@ const AmexBadge = () => (
 );
 
 const Footer = () => (
-  <footer className="mt-16 border-t bg-card">
+  <footer className="mt-2 border-t bg-card">
     <div className="container mx-auto px-4 py-10">
       <div className="grid gap-8 md:grid-cols-5">
         <div>
