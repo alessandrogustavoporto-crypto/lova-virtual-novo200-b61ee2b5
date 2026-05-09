@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Loader2, Search, ShoppingCart, Plus, Minus, Trash2, ArrowLeft, CheckCircle2, User } from "lucide-react";
+import { Loader2, Search, ShoppingCart, Plus, Minus, Trash2, ArrowLeft, CheckCircle2, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -24,6 +24,14 @@ interface PDVCartItem {
   quantity: number;
 }
 
+interface CustomerLite {
+  id: string;
+  name: string;
+  email: string;
+  cpf_cnpj: string | null;
+  phone: string | null;
+}
+
 type PaymentMethod = "dinheiro" | "pix" | "credito" | "debito";
 const paymentLabels: Record<PaymentMethod, string> = {
   dinheiro: "Dinheiro",
@@ -45,10 +53,15 @@ export default function PDV() {
   const [allowed, setAllowed] = useState(false);
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<PDVCartItem[]>([]);
-  const [customerName, setCustomerName] = useState("Consumidor");
-  const [customerEmail, setCustomerEmail] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("dinheiro");
   const [submitting, setSubmitting] = useState(false);
+
+  // Customer search
+  const [customers, setCustomers] = useState<CustomerLite[]>([]);
+  const [customerQuery, setCustomerQuery] = useState("");
+  const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<CustomerLite | null>(null);
+  const customerWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     (async () => {
@@ -61,8 +74,39 @@ export default function PDV() {
       if (!isAdmin) { navigate("/admin"); return; }
       setAllowed(true);
       setAuthChecking(false);
+
+      const { data: cust } = await supabase
+        .from("customers")
+        .select("id, name, email, cpf_cnpj, phone")
+        .order("name", { ascending: true });
+      if (cust) setCustomers(cust as CustomerLite[]);
     })();
   }, [navigate]);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      if (customerWrapRef.current && !customerWrapRef.current.contains(e.target as Node)) {
+        setShowCustomerDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  const filteredCustomers = useMemo(() => {
+    const q = customerQuery.trim().toLowerCase();
+    if (!q) return customers.slice(0, 8);
+    const onlyDigits = q.replace(/\D/g, "");
+    return customers.filter((c) => {
+      const cpf = (c.cpf_cnpj || "").replace(/\D/g, "");
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q) ||
+        (onlyDigits && cpf.includes(onlyDigits))
+      );
+    }).slice(0, 10);
+  }, [customers, customerQuery]);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -108,6 +152,15 @@ export default function PDV() {
     setCart((prev) => prev.filter((i) => i.key !== key));
   }
 
+  function pickCustomer(c: CustomerLite) {
+    setSelectedCustomer(c);
+    setCustomerQuery("");
+    setShowCustomerDropdown(false);
+  }
+  function clearCustomer() {
+    setSelectedCustomer(null);
+  }
+
   const total = cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
   const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
 
@@ -121,8 +174,9 @@ export default function PDV() {
       const { data: order, error: orderErr } = await supabase
         .from("orders")
         .insert({
-          customer_name: customerName.trim() || "Consumidor",
-          customer_email: customerEmail.trim() || "pdv@balcao.local",
+          customer_id: selectedCustomer?.id ?? null,
+          customer_name: selectedCustomer?.name || "Consumidor",
+          customer_email: selectedCustomer?.email || "pdv@balcao.local",
           total,
           status: "pago",
         } as any)
@@ -147,8 +201,7 @@ export default function PDV() {
         description: `Pedido #${order.id.slice(0, 8)} • ${brl(total)} • ${paymentLabels[payment]}`,
       });
       setCart([]);
-      setCustomerName("Consumidor");
-      setCustomerEmail("");
+      setSelectedCustomer(null);
       setPayment("dinheiro");
     } catch (e: any) {
       toast({ title: "Erro ao finalizar", description: e?.message || "Tente novamente", variant: "destructive" });
@@ -193,13 +246,66 @@ export default function PDV() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-4 p-4 md:p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_520px] gap-4 p-4 md:p-6">
         {/* Products */}
         <section className="space-y-4">
+          {/* Customer search */}
+          <div ref={customerWrapRef} className="relative">
+            {selectedCustomer ? (
+              <div className="flex items-center gap-3 p-3 rounded-md border bg-primary/5 border-primary/30">
+                <div className="h-9 w-9 rounded-full bg-primary/15 flex items-center justify-center">
+                  <User className="h-4 w-4 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold truncate">{selectedCustomer.name}</div>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {selectedCustomer.email}
+                    {selectedCustomer.cpf_cnpj ? ` • ${selectedCustomer.cpf_cnpj}` : ""}
+                  </div>
+                </div>
+                <Button variant="ghost" size="sm" onClick={clearCustomer} className="text-muted-foreground">
+                  <X className="h-4 w-4 mr-1" /> Trocar
+                </Button>
+              </div>
+            ) : (
+              <>
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  value={customerQuery}
+                  onChange={(e) => { setCustomerQuery(e.target.value); setShowCustomerDropdown(true); }}
+                  onFocus={() => setShowCustomerDropdown(true)}
+                  placeholder="Buscar cliente por nome, e-mail ou CPF/CNPJ…"
+                  className="pl-10 h-12 text-base"
+                />
+                {showCustomerDropdown && (
+                  <div className="absolute left-0 right-0 top-full mt-1 z-40 rounded-md border bg-popover shadow-lg max-h-72 overflow-auto">
+                    {filteredCustomers.length === 0 ? (
+                      <div className="p-4 text-sm text-muted-foreground text-center">Nenhum cliente encontrado.</div>
+                    ) : (
+                      filteredCustomers.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => pickCustomer(c)}
+                          className="w-full text-left px-3 py-2 hover:bg-accent transition-colors border-b last:border-b-0"
+                        >
+                          <div className="text-sm font-medium">{c.name}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {c.email}{c.cpf_cnpj ? ` • ${c.cpf_cnpj}` : ""}
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Product search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por nome, marca, código ANVISA ou código de barras…"
@@ -261,13 +367,13 @@ export default function PDV() {
           )}
         </section>
 
-        {/* Cart panel */}
+        {/* Cart panel - bigger */}
         <aside className="lg:sticky lg:top-20 lg:self-start">
-          <Card className="flex flex-col max-h-[calc(100vh-7rem)] shadow-lg border-primary/10">
+          <Card className="flex flex-col h-[calc(100vh-7rem)] shadow-lg border-primary/10">
             <div className="p-4 border-b bg-muted/30">
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold flex items-center gap-2">
-                  <ShoppingCart className="h-4 w-4 text-primary" /> Comanda
+                <h2 className="font-semibold flex items-center gap-2 text-lg">
+                  <ShoppingCart className="h-5 w-5 text-primary" /> Comanda
                 </h2>
                 {cart.length > 0 && (
                   <Button variant="ghost" size="sm" onClick={() => setCart([])} className="h-7 text-xs text-muted-foreground">
@@ -275,27 +381,32 @@ export default function PDV() {
                   </Button>
                 )}
               </div>
+              {selectedCustomer && (
+                <div className="mt-2 text-xs text-muted-foreground truncate">
+                  Cliente: <span className="font-medium text-foreground">{selectedCustomer.name}</span>
+                </div>
+              )}
             </div>
 
-            <ScrollArea className="flex-1 max-h-[40vh]">
+            <ScrollArea className="flex-1">
               <div className="p-4 space-y-2">
                 {cart.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-8">Nenhum item adicionado.</p>
+                  <p className="text-sm text-muted-foreground text-center py-12">Nenhum item adicionado.</p>
                 ) : (
                   cart.map((i) => (
-                    <div key={i.key} className="flex items-start gap-2 p-2 rounded border bg-card">
+                    <div key={i.key} className="flex items-start gap-3 p-3 rounded-md border bg-card">
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium line-clamp-2">{i.name}</div>
                         {i.variationName && <div className="text-xs text-muted-foreground">{i.variationName}</div>}
-                        <div className="text-xs text-muted-foreground mt-0.5">{brl(i.unitPrice)} × {i.quantity}</div>
+                        <div className="text-xs text-muted-foreground mt-1">{brl(i.unitPrice)} × {i.quantity}</div>
                       </div>
-                      <div className="flex flex-col items-end gap-1">
+                      <div className="flex flex-col items-end gap-1.5">
                         <div className="text-sm font-semibold text-primary">{brl(i.unitPrice * i.quantity)}</div>
                         <div className="flex items-center gap-1">
-                          <Button size="icon" variant="outline" className="h-6 w-6" onClick={() => changeQty(i.key, -1)}><Minus className="h-3 w-3" /></Button>
-                          <span className="text-xs w-5 text-center">{i.quantity}</span>
-                          <Button size="icon" variant="outline" className="h-6 w-6" onClick={() => changeQty(i.key, 1)}><Plus className="h-3 w-3" /></Button>
-                          <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive" onClick={() => removeItem(i.key)}><Trash2 className="h-3 w-3" /></Button>
+                          <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => changeQty(i.key, -1)}><Minus className="h-3 w-3" /></Button>
+                          <span className="text-sm w-6 text-center font-medium">{i.quantity}</span>
+                          <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => changeQty(i.key, 1)}><Plus className="h-3 w-3" /></Button>
+                          <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => removeItem(i.key)}><Trash2 className="h-3 w-3" /></Button>
                         </div>
                       </div>
                     </div>
@@ -305,32 +416,14 @@ export default function PDV() {
             </ScrollArea>
 
             <div className="p-4 border-t space-y-3 bg-muted/20">
-              <div className="space-y-2">
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Cliente"
-                    className="pl-10 h-9"
-                  />
-                </div>
-                <Input
-                  type="email"
-                  value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
-                  placeholder="E-mail (opcional)"
-                  className="h-9"
-                />
-                <Select value={payment} onValueChange={(v) => setPayment(v as PaymentMethod)}>
-                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(paymentLabels).map(([k, l]) => (
-                      <SelectItem key={k} value={k}>{l}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <Select value={payment} onValueChange={(v) => setPayment(v as PaymentMethod)}>
+                <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(paymentLabels).map(([k, l]) => (
+                    <SelectItem key={k} value={k}>{l}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
               <Separator />
               <div className="flex items-center justify-between text-lg">
