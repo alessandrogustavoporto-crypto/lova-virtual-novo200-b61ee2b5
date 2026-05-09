@@ -139,12 +139,29 @@ export async function buildOrderPdf(order: Order): Promise<jsPDF> {
 
   // Total
   const finalY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+  const discount = order.discount ?? 0;
+  let totalsY = finalY;
+  if (discount > 0) {
+    const subtotal = order.total + discount;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.text(
+      `Subtotal: R$ ${subtotal.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+      pageWidth - margin, totalsY, { align: "right" }
+    );
+    totalsY += 5;
+    doc.text(
+      `Desconto: - R$ ${discount.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+      pageWidth - margin, totalsY, { align: "right" }
+    );
+    totalsY += 6;
+  }
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
   doc.text(
     `Total: R$ ${order.total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
     pageWidth - margin,
-    finalY,
+    totalsY,
     { align: "right" }
   );
 
