@@ -201,6 +201,7 @@ export default function PDV() {
           status: "pago",
           source: "pdv",
           payment_method: paymentLabels[payment],
+          discount: discountValue,
         } as any)
         .select()
         .single();
