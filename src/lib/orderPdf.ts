@@ -148,10 +148,16 @@ export async function buildOrderPdf(order: Order): Promise<jsPDF> {
     { align: "right" }
   );
 
-  // Status
+  // Status + origem + meio de pagamento
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
+  const sourceLabel = order.source === "pdv" ? "PDV (Balcão)" : order.source === "site" ? "Site" : (order.source || "Site");
+  const paymentLabel = order.paymentMethod
+    ? order.paymentMethod.charAt(0).toUpperCase() + order.paymentMethod.slice(1)
+    : "—";
   doc.text(`Status do pedido: ${order.status}`, margin, finalY);
+  doc.text(`Origem: ${sourceLabel}`, margin, finalY + 5);
+  doc.text(`Meio de pagamento: ${paymentLabel}`, margin, finalY + 10);
 
   // Footer
   const pageHeight = doc.internal.pageSize.getHeight();
