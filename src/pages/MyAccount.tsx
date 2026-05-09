@@ -75,6 +75,7 @@ const statusColors: Record<OrderStatus, string> = {
   em_separacao: "bg-purple-100 text-purple-800 border-purple-300",
   enviado: "bg-cyan-100 text-cyan-800 border-cyan-300",
   entregue: "bg-green-100 text-green-800 border-green-300",
+  cancelado: "bg-red-100 text-red-800 border-red-300",
 };
 
 type SectionKey = "pedidos" | "acompanhamento" | "dados";
