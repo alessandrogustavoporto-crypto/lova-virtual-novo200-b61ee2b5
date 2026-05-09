@@ -163,8 +163,15 @@ export default function PDV() {
     setSelectedCustomer(null);
   }
 
-  const total = cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const subtotal = cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
   const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+  const discountValue = (() => {
+    const n = parseFloat(discountInput.replace(",", ".")) || 0;
+    if (n <= 0) return 0;
+    if (discountType === "percent") return Math.min(subtotal, subtotal * (n / 100));
+    return Math.min(subtotal, n);
+  })();
+  const total = Math.max(0, subtotal - discountValue);
 
   async function finalize() {
     if (cart.length === 0) {
