@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { getFallbackCancelledOrderIds, setFallbackOrderCancellation } from "@/lib/orderCancellation";
 
 export type OrderStatus = "pendente" | "pago" | "em_separacao" | "enviado" | "entregue" | "cancelado";
 
