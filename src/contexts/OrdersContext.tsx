@@ -32,6 +32,7 @@ export interface Order {
   createdAt: string;
   source?: string | null;
   paymentMethod?: string | null;
+  discount?: number;
 }
 
 interface OrdersContextType {
