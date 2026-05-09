@@ -265,7 +265,7 @@ export default function PDV() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_520px] gap-4 p-4 md:p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_640px] gap-4 p-4 md:p-6">
         {/* Products */}
         <section className="space-y-4">
           {/* Customer search */}
