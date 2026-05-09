@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Printer, Download } from "lucide-react";
+import { Printer, Download, MessageCircle } from "lucide-react";
 import { downloadOrderPdf, printOrderPdf } from "@/lib/orderPdf";
 import { logAdminAction } from "@/lib/adminLog";
 
@@ -149,6 +149,34 @@ export default function AdminOrders() {
                   }}
                 >
                   <Download className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 px-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
+                  title={order.customerPhone ? `Enviar WhatsApp para ${order.customerPhone}` : "Cliente sem telefone cadastrado"}
+                  disabled={!order.customerPhone}
+                  onClick={() => {
+                    if (!order.customerPhone) {
+                      toast.error("Cliente não possui telefone cadastrado");
+                      return;
+                    }
+                    const digits = order.customerPhone.replace(/\D/g, "");
+                    const phone = digits.startsWith("55") ? digits : `55${digits}`;
+                    const itemsText = order.items
+                      .map((it) => `• ${it.quantity}x ${it.name}${it.variationName ? ` (${it.variationName})` : ""}`)
+                      .join("\n");
+                    const total = order.total.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+                    const msg =
+                      `Olá ${order.customerName}, tudo bem?\n\n` +
+                      `Recebemos o seu pedido *${order.id}* na Dental Müller.\n\n` +
+                      `*Itens:*\n${itemsText}\n\n` +
+                      `*Total:* R$ ${total}\n\n` +
+                      `Qualquer dúvida estamos à disposição!`;
+                    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+                  }}
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
                 </Button>
                 <Select value={order.status} onValueChange={(v) => handleStatusChange(order.id, v as OrderStatus)}>
                   <SelectTrigger className="w-[130px] h-8 text-xs">

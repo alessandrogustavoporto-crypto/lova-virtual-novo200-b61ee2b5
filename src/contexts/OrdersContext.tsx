@@ -25,6 +25,7 @@ export interface Order {
   id: string;
   customerName: string;
   customerEmail: string;
+  customerPhone?: string | null;
   items: OrderItem[];
   total: number;
   status: OrderStatus;
@@ -50,10 +51,24 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       .order("created_at", { ascending: false });
 
     if (!error && ordersData) {
+      // Buscar telefones dos clientes em lote
+      const customerIds = Array.from(
+        new Set((ordersData as any[]).map((o) => o.customer_id).filter(Boolean))
+      );
+      const phoneMap = new Map<string, string | null>();
+      if (customerIds.length > 0) {
+        const { data: customersData } = await supabase
+          .from("customers")
+          .select("id, phone")
+          .in("id", customerIds);
+        (customersData || []).forEach((c: any) => phoneMap.set(c.id, c.phone));
+      }
+
       const mapped: Order[] = ordersData.map((o: any) => ({
         id: o.id,
         customerName: o.customer_name,
         customerEmail: o.customer_email,
+        customerPhone: o.customer_id ? phoneMap.get(o.customer_id) ?? null : null,
         total: Number(o.total),
         status: o.status as OrderStatus,
         createdAt: o.created_at,
