@@ -437,7 +437,40 @@ export default function PDV() {
                 </SelectContent>
               </Select>
 
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground">Desconto</label>
+                <div className="flex gap-2">
+                  <Select value={discountType} onValueChange={(v) => setDiscountType(v as "valor" | "percent")}>
+                    <SelectTrigger className="h-10 w-28"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="valor">R$</SelectItem>
+                      <SelectItem value="percent">%</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    placeholder={discountType === "percent" ? "0%" : "0,00"}
+                    value={discountInput}
+                    onChange={(e) => setDiscountInput(e.target.value)}
+                    className="h-10 flex-1"
+                  />
+                </div>
+              </div>
+
               <Separator />
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <span>Subtotal</span>
+                <span>{brl(subtotal)}</span>
+              </div>
+              {discountValue > 0 && (
+                <div className="flex items-center justify-between text-sm text-destructive">
+                  <span>Desconto{discountType === "percent" ? ` (${discountInput}%)` : ""}</span>
+                  <span>- {brl(discountValue)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between text-lg">
                 <span className="font-semibold">Total</span>
                 <span className="font-bold text-primary text-2xl">{brl(total)}</span>
