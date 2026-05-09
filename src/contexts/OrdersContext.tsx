@@ -64,15 +64,13 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         (customersData || []).forEach((c: any) => phoneMap.set(c.id, c.phone));
       }
 
-      const cancelledOrderIds = await getFallbackCancelledOrderIds((ordersData as any[]).map((o) => o.id));
-
       const mapped: Order[] = ordersData.map((o: any) => ({
         id: o.id,
         customerName: o.customer_name,
         customerEmail: o.customer_email,
         customerPhone: o.customer_id ? phoneMap.get(o.customer_id) ?? null : null,
         total: Number(o.total),
-        status: cancelledOrderIds.has(o.id) ? "cancelado" : (o.status as OrderStatus),
+        status: o.status as OrderStatus,
         createdAt: o.created_at,
         items: (o.order_items || []).map((item: any) => ({
           productId: item.product_id,
