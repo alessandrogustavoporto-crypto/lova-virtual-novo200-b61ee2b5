@@ -354,6 +354,87 @@ export default function AdminFinanceiro() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        <TabsContent value="cancellations">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <XCircle className="h-4 w-4 text-destructive" /> Relatório de Cancelamentos
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Card>
+                  <CardHeader className="pb-1 p-3">
+                    <CardTitle className="text-[11px] font-medium text-muted-foreground">Pedidos cancelados</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-3 pt-0">
+                    <div className="text-base font-bold">{cancelledOrders.length}</div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-1 p-3">
+                    <CardTitle className="text-[11px] font-medium text-muted-foreground">Valor total cancelado</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-3 pt-0">
+                    <div className="text-base font-bold text-destructive">
+                      {brl(cancelledOrders.reduce((s, o) => s + o.total, 0))}
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-1 p-3">
+                    <CardTitle className="text-[11px] font-medium text-muted-foreground">Ticket médio cancelado</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-3 pt-0">
+                    <div className="text-base font-bold">
+                      {brl(cancelledOrders.length ? cancelledOrders.reduce((s, o) => s + o.total, 0) / cancelledOrders.length : 0)}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Pedido</TableHead>
+                    <TableHead>Cliente</TableHead>
+                    <TableHead>Data</TableHead>
+                    <TableHead className="text-right">Itens</TableHead>
+                    <TableHead className="text-right">Valor</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {cancelledOrders.length === 0 && (
+                    <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">Nenhum cancelamento no período</TableCell></TableRow>
+                  )}
+                  {cancelledOrders.map((o) => (
+                    <TableRow key={o.id}>
+                      <TableCell className="font-mono text-xs">{o.id.slice(0, 8)}</TableCell>
+                      <TableCell>
+                        <div>{o.customerName}</div>
+                        <div className="text-[11px] text-muted-foreground">{o.customerEmail}</div>
+                      </TableCell>
+                      <TableCell>{format(new Date(o.createdAt), "dd/MM/yyyy HH:mm", { locale: ptBR })}</TableCell>
+                      <TableCell className="text-right">{o.items.reduce((s, it) => s + it.quantity, 0)}</TableCell>
+                      <TableCell className="text-right text-destructive">{brl(o.total)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+                {cancelledOrders.length > 0 && (
+                  <TableBody>
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-right font-bold">Total</TableCell>
+                      <TableCell className="text-right font-bold text-destructive">
+                        {brl(cancelledOrders.reduce((s, o) => s + o.total, 0))}
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                )}
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
       </Tabs>
     </div>
   );
