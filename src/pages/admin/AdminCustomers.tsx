@@ -43,6 +43,9 @@ const AdminCustomers = () => {
   const [editing, setEditing] = useState<Customer | null>(null);
   const [form, setForm] = useState<Partial<Customer>>({});
   const [saving, setSaving] = useState(false);
+  const [typeFilter, setTypeFilter] = useState<"all" | "pf" | "pj">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "blocked">("all");
+  const [stateFilter, setStateFilter] = useState<string>("all");
 
   const load = async () => {
     setLoading(true);
