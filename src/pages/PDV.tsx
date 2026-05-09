@@ -113,14 +113,21 @@ export default function PDV() {
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = products.filter((p) => p.inStock);
-    if (!q) return list.slice(0, 60);
+    if (!q) return list;
     return list.filter((p) =>
       p.name.toLowerCase().includes(q) ||
       p.brand?.toLowerCase().includes(q) ||
       (p as any).barcode?.toLowerCase?.().includes(q) ||
       p.anvisaCode?.toLowerCase?.().includes(q)
-    ).slice(0, 80);
+    );
   }, [products, search]);
+
+  const PRODUCTS_PER_PAGE = 10;
+  const [productPage, setProductPage] = useState(1);
+  const totalProductPages = Math.max(1, Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE));
+  useEffect(() => { setProductPage(1); }, [search]);
+  useEffect(() => { if (productPage > totalProductPages) setProductPage(1); }, [productPage, totalProductPages]);
+  const pagedProducts = filteredProducts.slice((productPage - 1) * PRODUCTS_PER_PAGE, productPage * PRODUCTS_PER_PAGE);
 
   function addToCart(product: Product, variation?: ProductVariation | null) {
     const unitPrice = getEffectivePrice(product, variation);
