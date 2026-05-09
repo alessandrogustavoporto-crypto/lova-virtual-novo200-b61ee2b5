@@ -54,6 +54,8 @@ export default function PDV() {
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<PDVCartItem[]>([]);
   const [payment, setPayment] = useState<PaymentMethod>("dinheiro");
+  const [discountType, setDiscountType] = useState<"valor" | "percent">("valor");
+  const [discountInput, setDiscountInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   // Customer search
