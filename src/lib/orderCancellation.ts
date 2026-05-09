@@ -1,5 +1,4 @@
 import { supabase } from "@/integrations/supabase/client";
-import { logAdminAction } from "@/lib/adminLog";
 
 const CANCEL_ACTION = "cancel_order";
 const RESTORE_ACTION = "restore_order";
@@ -36,7 +35,12 @@ export async function getFallbackCancelledOrderIds(orderIds: string[]): Promise<
 }
 
 export async function setFallbackOrderCancellation(orderId: string, cancelled: boolean): Promise<void> {
-  await logAdminAction({
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Usuário administrador não autenticado");
+
+  const { error } = await (supabase as any).from("admin_logs").insert({
+    user_id: user.id,
+    user_email: user.email ?? "desconhecido",
     action: cancelled ? CANCEL_ACTION : RESTORE_ACTION,
     entity: "pedido",
     entity_id: orderId,
@@ -44,4 +48,6 @@ export async function setFallbackOrderCancellation(orderId: string, cancelled: b
       ? `Pedido ${orderId} marcado como cancelado`
       : `Cancelamento do pedido ${orderId} removido`,
   });
+
+  if (error) throw error;
 }
