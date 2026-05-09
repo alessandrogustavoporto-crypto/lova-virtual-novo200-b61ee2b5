@@ -54,6 +54,8 @@ export default function PDV() {
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<PDVCartItem[]>([]);
   const [payment, setPayment] = useState<PaymentMethod>("dinheiro");
+  const [discountType, setDiscountType] = useState<"valor" | "percent">("valor");
+  const [discountInput, setDiscountInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   // Customer search
@@ -161,8 +163,15 @@ export default function PDV() {
     setSelectedCustomer(null);
   }
 
-  const total = cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const subtotal = cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
   const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+  const discountValue = (() => {
+    const n = parseFloat(discountInput.replace(",", ".")) || 0;
+    if (n <= 0) return 0;
+    if (discountType === "percent") return Math.min(subtotal, subtotal * (n / 100));
+    return Math.min(subtotal, n);
+  })();
+  const total = Math.max(0, subtotal - discountValue);
 
   async function finalize() {
     if (cart.length === 0) {
@@ -205,6 +214,7 @@ export default function PDV() {
       setCart([]);
       setSelectedCustomer(null);
       setPayment("dinheiro");
+      setDiscountInput("");
     } catch (e: any) {
       toast({ title: "Erro ao finalizar", description: e?.message || "Tente novamente", variant: "destructive" });
     } finally {
@@ -427,7 +437,40 @@ export default function PDV() {
                 </SelectContent>
               </Select>
 
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground">Desconto</label>
+                <div className="flex gap-2">
+                  <Select value={discountType} onValueChange={(v) => setDiscountType(v as "valor" | "percent")}>
+                    <SelectTrigger className="h-10 w-28"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="valor">R$</SelectItem>
+                      <SelectItem value="percent">%</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    placeholder={discountType === "percent" ? "0%" : "0,00"}
+                    value={discountInput}
+                    onChange={(e) => setDiscountInput(e.target.value)}
+                    className="h-10 flex-1"
+                  />
+                </div>
+              </div>
+
               <Separator />
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <span>Subtotal</span>
+                <span>{brl(subtotal)}</span>
+              </div>
+              {discountValue > 0 && (
+                <div className="flex items-center justify-between text-sm text-destructive">
+                  <span>Desconto{discountType === "percent" ? ` (${discountInput}%)` : ""}</span>
+                  <span>- {brl(discountValue)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between text-lg">
                 <span className="font-semibold">Total</span>
                 <span className="font-bold text-primary text-2xl">{brl(total)}</span>
