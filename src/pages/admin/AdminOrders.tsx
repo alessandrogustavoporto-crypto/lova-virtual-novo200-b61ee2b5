@@ -30,15 +30,19 @@ export default function AdminOrders() {
   const [dateTo, setDateTo] = useState<string>("");
   const [page, setPage] = useState(1);
 
-  const handleStatusChange = (orderId: string, status: OrderStatus) => {
-    updateOrderStatus(orderId, status);
-    logAdminAction({
-      action: "status_change",
-      entity: "pedido",
-      entity_id: orderId,
-      description: `Alterou status do pedido ${orderId} para "${orderStatusLabels[status]}"`,
-    });
-    toast.success(`Pedido ${orderId} atualizado para "${orderStatusLabels[status]}"`);
+  const handleStatusChange = async (orderId: string, status: OrderStatus) => {
+    try {
+      await updateOrderStatus(orderId, status);
+      logAdminAction({
+        action: "status_change",
+        entity: "pedido",
+        entity_id: orderId,
+        description: `Alterou status do pedido ${orderId} para "${orderStatusLabels[status]}"`,
+      });
+      toast.success(`Pedido ${orderId} atualizado para "${orderStatusLabels[status]}"`);
+    } catch (e: any) {
+      toast.error(`Falha ao atualizar status: ${e?.message || "erro desconhecido"}`);
+    }
   };
 
   const filtered = useMemo(() => {
