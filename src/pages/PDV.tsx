@@ -113,14 +113,21 @@ export default function PDV() {
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = products.filter((p) => p.inStock);
-    if (!q) return list.slice(0, 60);
+    if (!q) return list;
     return list.filter((p) =>
       p.name.toLowerCase().includes(q) ||
       p.brand?.toLowerCase().includes(q) ||
       (p as any).barcode?.toLowerCase?.().includes(q) ||
       p.anvisaCode?.toLowerCase?.().includes(q)
-    ).slice(0, 80);
+    );
   }, [products, search]);
+
+  const PRODUCTS_PER_PAGE = 10;
+  const [productPage, setProductPage] = useState(1);
+  const totalProductPages = Math.max(1, Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE));
+  useEffect(() => { setProductPage(1); }, [search]);
+  useEffect(() => { if (productPage > totalProductPages) setProductPage(1); }, [productPage, totalProductPages]);
+  const pagedProducts = filteredProducts.slice((productPage - 1) * PRODUCTS_PER_PAGE, productPage * PRODUCTS_PER_PAGE);
 
   function addToCart(product: Product, variation?: ProductVariation | null) {
     const unitPrice = getEffectivePrice(product, variation);
@@ -330,52 +337,88 @@ export default function PDV() {
           ) : filteredProducts.length === 0 ? (
             <Card className="p-12 text-center text-muted-foreground">Nenhum produto encontrado.</Card>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
-              {filteredProducts.map((p) => {
-                const hasVar = p.has_variations && (p.variations?.length ?? 0) > 0;
-                const price = getEffectivePrice(p);
-                return (
-                  <Card
-                    key={p.id}
-                    className="group cursor-pointer overflow-hidden hover:shadow-md hover:border-primary/40 transition-all"
-                    onClick={() => !hasVar && addToCart(p)}
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+                {pagedProducts.map((p) => {
+                  const hasVar = p.has_variations && (p.variations?.length ?? 0) > 0;
+                  const price = getEffectivePrice(p);
+                  return (
+                    <Card
+                      key={p.id}
+                      className="group cursor-pointer overflow-hidden hover:shadow-md hover:border-primary/40 transition-all"
+                      onClick={() => !hasVar && addToCart(p)}
+                    >
+                      <div className="aspect-square bg-muted/30 overflow-hidden">
+                        {p.images?.[0] ? (
+                          <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                        ) : (
+                          <div className="h-full w-full flex items-center justify-center text-muted-foreground text-xs">sem imagem</div>
+                        )}
+                      </div>
+                      <div className="p-2 space-y-1">
+                        <div className="text-xs font-medium line-clamp-2 min-h-[2.25rem]">{p.name}</div>
+                        <div className="text-sm font-bold text-primary">{brl(price)}</div>
+                        {hasVar ? (
+                          <Select onValueChange={(vId) => {
+                            const v = p.variations?.find((x) => x.id === vId);
+                            if (v) addToCart(p, v);
+                          }}>
+                            <SelectTrigger className="h-7 text-xs" onClick={(e) => e.stopPropagation()}>
+                              <SelectValue placeholder="Variação..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {p.variations!.filter((v) => v.in_stock).map((v) => (
+                                <SelectItem key={v.id} value={v.id} className="text-xs">
+                                  {v.name} — {brl(getEffectivePrice(p, v))}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          <Button size="sm" variant="secondary" className="w-full h-7 text-xs">
+                            <Plus className="h-3 w-3 mr-1" /> Adicionar
+                          </Button>
+                        )}
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              {totalProductPages > 1 && (
+                <div className="flex items-center justify-center gap-1 flex-wrap pt-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 px-3"
+                    disabled={productPage === 1}
+                    onClick={() => setProductPage((p) => Math.max(1, p - 1))}
                   >
-                    <div className="aspect-square bg-muted/30 overflow-hidden">
-                      {p.images?.[0] ? (
-                        <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
-                      ) : (
-                        <div className="h-full w-full flex items-center justify-center text-muted-foreground text-xs">sem imagem</div>
-                      )}
-                    </div>
-                    <div className="p-2 space-y-1">
-                      <div className="text-xs font-medium line-clamp-2 min-h-[2.25rem]">{p.name}</div>
-                      <div className="text-sm font-bold text-primary">{brl(price)}</div>
-                      {hasVar ? (
-                        <Select onValueChange={(vId) => {
-                          const v = p.variations?.find((x) => x.id === vId);
-                          if (v) addToCart(p, v);
-                        }}>
-                          <SelectTrigger className="h-7 text-xs" onClick={(e) => e.stopPropagation()}>
-                            <SelectValue placeholder="Variação..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {p.variations!.filter((v) => v.in_stock).map((v) => (
-                              <SelectItem key={v.id} value={v.id} className="text-xs">
-                                {v.name} — {brl(getEffectivePrice(p, v))}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <Button size="sm" variant="secondary" className="w-full h-7 text-xs">
-                          <Plus className="h-3 w-3 mr-1" /> Adicionar
-                        </Button>
-                      )}
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
+                    Anterior
+                  </Button>
+                  {Array.from({ length: totalProductPages }, (_, i) => i + 1).map((n) => (
+                    <Button
+                      key={n}
+                      size="sm"
+                      variant={n === productPage ? "default" : "outline"}
+                      className="h-8 w-8 p-0"
+                      onClick={() => setProductPage(n)}
+                    >
+                      {n}
+                    </Button>
+                  ))}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 px-3"
+                    disabled={productPage === totalProductPages}
+                    onClick={() => setProductPage((p) => Math.min(totalProductPages, p + 1))}
+                  >
+                    Próxima
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </section>
 
