@@ -1,0 +1,354 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Loader2, Search, ShoppingCart, Plus, Minus, Trash2, ArrowLeft, CheckCircle2, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useProducts, type Product, type ProductVariation } from "@/contexts/ProductsContext";
+import { getEffectivePrice } from "@/data/products";
+import dentalMullerLogo from "@/assets/dental-muller-logo.png";
+
+interface PDVCartItem {
+  key: string;
+  productId: string;
+  name: string;
+  variationId: string | null;
+  variationName: string | null;
+  unitPrice: number;
+  quantity: number;
+}
+
+type PaymentMethod = "dinheiro" | "pix" | "credito" | "debito";
+const paymentLabels: Record<PaymentMethod, string> = {
+  dinheiro: "Dinheiro",
+  pix: "PIX",
+  credito: "Cartão de Crédito",
+  debito: "Cartão de Débito",
+};
+
+function brl(v: number) {
+  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+export default function PDV() {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const { products, loading: loadingProducts } = useProducts();
+
+  const [authChecking, setAuthChecking] = useState(true);
+  const [allowed, setAllowed] = useState(false);
+  const [search, setSearch] = useState("");
+  const [cart, setCart] = useState<PDVCartItem[]>([]);
+  const [customerName, setCustomerName] = useState("Consumidor");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [payment, setPayment] = useState<PaymentMethod>("dinheiro");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) { navigate("/admin"); return; }
+      const { data: isAdmin } = await (supabase as any).rpc("has_role", {
+        _user_id: session.user.id,
+        _role: "admin",
+      });
+      if (!isAdmin) { navigate("/admin"); return; }
+      setAllowed(true);
+      setAuthChecking(false);
+    })();
+  }, [navigate]);
+
+  const filteredProducts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = products.filter((p) => p.inStock);
+    if (!q) return list.slice(0, 60);
+    return list.filter((p) =>
+      p.name.toLowerCase().includes(q) ||
+      p.brand?.toLowerCase().includes(q) ||
+      (p as any).barcode?.toLowerCase?.().includes(q) ||
+      p.anvisaCode?.toLowerCase?.().includes(q)
+    ).slice(0, 80);
+  }, [products, search]);
+
+  function addToCart(product: Product, variation?: ProductVariation | null) {
+    const unitPrice = getEffectivePrice(product, variation);
+    const variationId = variation?.id ?? null;
+    const variationName = variation?.name ?? null;
+    const key = `${product.id}::${variationId ?? "_"}`;
+    setCart((prev) => {
+      const idx = prev.findIndex((i) => i.key === key);
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = { ...next[idx], quantity: next[idx].quantity + 1 };
+        return next;
+      }
+      return [...prev, {
+        key, productId: product.id, name: product.name,
+        variationId, variationName, unitPrice, quantity: 1,
+      }];
+    });
+  }
+
+  function changeQty(key: string, delta: number) {
+    setCart((prev) =>
+      prev.flatMap((i) => {
+        if (i.key !== key) return [i];
+        const q = i.quantity + delta;
+        return q <= 0 ? [] : [{ ...i, quantity: q }];
+      })
+    );
+  }
+  function removeItem(key: string) {
+    setCart((prev) => prev.filter((i) => i.key !== key));
+  }
+
+  const total = cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+
+  async function finalize() {
+    if (cart.length === 0) {
+      toast({ title: "Carrinho vazio", description: "Adicione produtos para finalizar.", variant: "destructive" });
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { data: order, error: orderErr } = await supabase
+        .from("orders")
+        .insert({
+          customer_name: customerName.trim() || "Consumidor",
+          customer_email: customerEmail.trim() || "pdv@balcao.local",
+          total,
+          status: "pago",
+        } as any)
+        .select()
+        .single();
+      if (orderErr || !order) throw orderErr || new Error("Falha ao criar pedido");
+
+      const items = cart.map((i) => ({
+        order_id: order.id,
+        product_id: i.productId,
+        product_name: i.name,
+        quantity: i.quantity,
+        unit_price: i.unitPrice,
+        variation_id: i.variationId,
+        variation_name: i.variationName,
+      }));
+      const { error: itemsErr } = await supabase.from("order_items").insert(items as any);
+      if (itemsErr) throw itemsErr;
+
+      toast({
+        title: "Venda registrada!",
+        description: `Pedido #${order.id.slice(0, 8)} • ${brl(total)} • ${paymentLabels[payment]}`,
+      });
+      setCart([]);
+      setCustomerName("Consumidor");
+      setCustomerEmail("");
+      setPayment("dinheiro");
+    } catch (e: any) {
+      toast({ title: "Erro ao finalizar", description: e?.message || "Tente novamente", variant: "destructive" });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (authChecking || !allowed) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
+      {/* Top bar */}
+      <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/70">
+        <div className="flex h-16 items-center gap-4 px-4 md:px-6">
+          <Link to="/admin" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Admin</span>
+          </Link>
+          <Separator orientation="vertical" className="h-8" />
+          <div className="flex items-center gap-3">
+            <img src={dentalMullerLogo} alt="Dental Muller" className="h-9 w-auto" />
+            <div className="hidden md:block">
+              <div className="text-base font-bold leading-tight text-foreground">PDV</div>
+              <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Ponto de Venda</div>
+            </div>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <Badge variant="secondary" className="hidden sm:inline-flex">
+              <ShoppingCart className="mr-1 h-3 w-3" />
+              {totalItems} {totalItems === 1 ? "item" : "itens"}
+            </Badge>
+            <Badge className="hero-gradient text-primary-foreground border-0 text-sm px-3 py-1">
+              {brl(total)}
+            </Badge>
+          </div>
+        </div>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-4 p-4 md:p-6">
+        {/* Products */}
+        <section className="space-y-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              autoFocus
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por nome, marca, código ANVISA ou código de barras…"
+              className="pl-10 h-12 text-base"
+            />
+          </div>
+
+          {loadingProducts ? (
+            <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+          ) : filteredProducts.length === 0 ? (
+            <Card className="p-12 text-center text-muted-foreground">Nenhum produto encontrado.</Card>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+              {filteredProducts.map((p) => {
+                const hasVar = p.has_variations && (p.variations?.length ?? 0) > 0;
+                const price = getEffectivePrice(p);
+                return (
+                  <Card
+                    key={p.id}
+                    className="group cursor-pointer overflow-hidden hover:shadow-md hover:border-primary/40 transition-all"
+                    onClick={() => !hasVar && addToCart(p)}
+                  >
+                    <div className="aspect-square bg-muted/30 overflow-hidden">
+                      {p.images?.[0] ? (
+                        <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                      ) : (
+                        <div className="h-full w-full flex items-center justify-center text-muted-foreground text-xs">sem imagem</div>
+                      )}
+                    </div>
+                    <div className="p-2 space-y-1">
+                      <div className="text-xs font-medium line-clamp-2 min-h-[2.25rem]">{p.name}</div>
+                      <div className="text-sm font-bold text-primary">{brl(price)}</div>
+                      {hasVar ? (
+                        <Select onValueChange={(vId) => {
+                          const v = p.variations?.find((x) => x.id === vId);
+                          if (v) addToCart(p, v);
+                        }}>
+                          <SelectTrigger className="h-7 text-xs" onClick={(e) => e.stopPropagation()}>
+                            <SelectValue placeholder="Variação..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {p.variations!.filter((v) => v.in_stock).map((v) => (
+                              <SelectItem key={v.id} value={v.id} className="text-xs">
+                                {v.name} — {brl(getEffectivePrice(p, v))}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Button size="sm" variant="secondary" className="w-full h-7 text-xs">
+                          <Plus className="h-3 w-3 mr-1" /> Adicionar
+                        </Button>
+                      )}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Cart panel */}
+        <aside className="lg:sticky lg:top-20 lg:self-start">
+          <Card className="flex flex-col max-h-[calc(100vh-7rem)] shadow-lg border-primary/10">
+            <div className="p-4 border-b bg-muted/30">
+              <div className="flex items-center justify-between">
+                <h2 className="font-semibold flex items-center gap-2">
+                  <ShoppingCart className="h-4 w-4 text-primary" /> Comanda
+                </h2>
+                {cart.length > 0 && (
+                  <Button variant="ghost" size="sm" onClick={() => setCart([])} className="h-7 text-xs text-muted-foreground">
+                    Limpar
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <ScrollArea className="flex-1 max-h-[40vh]">
+              <div className="p-4 space-y-2">
+                {cart.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">Nenhum item adicionado.</p>
+                ) : (
+                  cart.map((i) => (
+                    <div key={i.key} className="flex items-start gap-2 p-2 rounded border bg-card">
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium line-clamp-2">{i.name}</div>
+                        {i.variationName && <div className="text-xs text-muted-foreground">{i.variationName}</div>}
+                        <div className="text-xs text-muted-foreground mt-0.5">{brl(i.unitPrice)} × {i.quantity}</div>
+                      </div>
+                      <div className="flex flex-col items-end gap-1">
+                        <div className="text-sm font-semibold text-primary">{brl(i.unitPrice * i.quantity)}</div>
+                        <div className="flex items-center gap-1">
+                          <Button size="icon" variant="outline" className="h-6 w-6" onClick={() => changeQty(i.key, -1)}><Minus className="h-3 w-3" /></Button>
+                          <span className="text-xs w-5 text-center">{i.quantity}</span>
+                          <Button size="icon" variant="outline" className="h-6 w-6" onClick={() => changeQty(i.key, 1)}><Plus className="h-3 w-3" /></Button>
+                          <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive" onClick={() => removeItem(i.key)}><Trash2 className="h-3 w-3" /></Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </ScrollArea>
+
+            <div className="p-4 border-t space-y-3 bg-muted/20">
+              <div className="space-y-2">
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Cliente"
+                    className="pl-10 h-9"
+                  />
+                </div>
+                <Input
+                  type="email"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="E-mail (opcional)"
+                  className="h-9"
+                />
+                <Select value={payment} onValueChange={(v) => setPayment(v as PaymentMethod)}>
+                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(paymentLabels).map(([k, l]) => (
+                      <SelectItem key={k} value={k}>{l}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <Separator />
+              <div className="flex items-center justify-between text-lg">
+                <span className="font-semibold">Total</span>
+                <span className="font-bold text-primary text-2xl">{brl(total)}</span>
+              </div>
+
+              <Button
+                onClick={finalize}
+                disabled={submitting || cart.length === 0}
+                className="w-full h-12 text-base font-semibold hero-gradient text-primary-foreground border-0 hover:opacity-90"
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : (<><CheckCircle2 className="h-5 w-5 mr-2" /> Finalizar Venda</>)}
+              </Button>
+            </div>
+          </Card>
+        </aside>
+      </div>
+    </div>
+  );
+}
