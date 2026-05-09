@@ -179,6 +179,8 @@ export default function PDV() {
           customer_email: selectedCustomer?.email || "pdv@balcao.local",
           total,
           status: "pago",
+          source: "pdv",
+          payment_method: paymentLabels[payment],
         } as any)
         .select()
         .single();
