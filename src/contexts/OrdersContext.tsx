@@ -30,6 +30,8 @@ export interface Order {
   total: number;
   status: OrderStatus;
   createdAt: string;
+  source?: string | null;
+  paymentMethod?: string | null;
 }
 
 interface OrdersContextType {
@@ -72,6 +74,8 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         total: Number(o.total),
         status: o.status as OrderStatus,
         createdAt: o.created_at,
+        source: o.source ?? null,
+        paymentMethod: o.payment_method ?? null,
         items: (o.order_items || []).map((item: any) => ({
           productId: item.product_id,
           name: item.product_name,

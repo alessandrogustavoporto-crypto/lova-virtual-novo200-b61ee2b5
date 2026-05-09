@@ -120,6 +120,11 @@ export default function AdminOrders() {
               <div>
                 <CardTitle className="text-sm">{order.id} — {order.customerName}</CardTitle>
                 <p className="text-xs text-muted-foreground">{order.customerEmail}</p>
+                {order.source === "pdv" && (
+                  <Badge variant="secondary" className="mt-1 text-[10px]">
+                    PDV{order.paymentMethod ? ` - ${order.paymentMethod}` : ""}
+                  </Badge>
+                )}
                 <p className="text-[10px] text-muted-foreground">
                   {new Date(order.createdAt).toLocaleDateString("pt-BR", {
                     day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
