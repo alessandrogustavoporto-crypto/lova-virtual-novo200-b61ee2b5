@@ -69,7 +69,7 @@ const Footer = () => (
         <div>
           <h4 className="mb-3 text-sm font-semibold text-foreground">Institucional</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/" className="hover:text-primary transition-colors">Sobre nós</Link></li>
+            <li><Link to="/sobre-nos" className="hover:text-primary transition-colors">Sobre nós</Link></li>
             <li><Link to="/politica-privacidade" className="hover:text-primary transition-colors">Política de Privacidade</Link></li>
             <li><Link to="/trocas-devolucoes" className="hover:text-primary transition-colors">Trocas e Devoluções</Link></li>
           </ul>
