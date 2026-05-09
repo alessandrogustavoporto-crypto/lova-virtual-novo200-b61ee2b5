@@ -334,6 +334,7 @@ export type Database = {
           customer_email: string
           customer_id: string | null
           customer_name: string
+          discount: number
           id: string
           payment_method: string | null
           source: string | null
@@ -346,6 +347,7 @@ export type Database = {
           customer_email: string
           customer_id?: string | null
           customer_name: string
+          discount?: number
           id?: string
           payment_method?: string | null
           source?: string | null
@@ -358,6 +360,7 @@ export type Database = {
           customer_email?: string
           customer_id?: string | null
           customer_name?: string
+          discount?: number
           id?: string
           payment_method?: string | null
           source?: string | null
