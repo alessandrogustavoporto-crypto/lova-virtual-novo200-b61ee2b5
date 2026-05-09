@@ -132,16 +132,8 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const updateOrderStatus = useCallback(async (id: string, status: OrderStatus) => {
     const { error } = await supabase.from("orders").update({ status }).eq("id", id);
     if (error) {
-      if (status === "cancelado" && /invalid input value for enum/i.test(error.message)) {
-        await setFallbackOrderCancellation(id, true);
-        await fetchOrders();
-        return;
-      }
       console.error("[updateOrderStatus] erro:", error);
       throw error;
-    }
-    if (status !== "cancelado") {
-      await setFallbackOrderCancellation(id, false);
     }
     await fetchOrders();
   }, [fetchOrders]);
