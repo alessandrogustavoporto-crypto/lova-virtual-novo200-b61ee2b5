@@ -820,6 +820,7 @@ function OrderTracking({
     em_separacao: 1,
     enviado: 2,
     entregue: 3,
+    cancelado: 0,
   };
   const reached = stageIndex[order.status];
 
