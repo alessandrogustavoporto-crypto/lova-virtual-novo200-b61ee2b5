@@ -230,7 +230,17 @@ export default function AdminOrders() {
                   ))}
                 </TableBody>
               </Table>
-              <div className="mt-2 text-right">
+              <div className="mt-2 text-right space-y-0.5">
+                {(order.discount ?? 0) > 0 && (
+                  <>
+                    <div className="text-xs text-muted-foreground">
+                      Subtotal: R$ {(order.total + (order.discount ?? 0)).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                    </div>
+                    <div className="text-xs text-destructive">
+                      Desconto: - R$ {(order.discount ?? 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                    </div>
+                  </>
+                )}
                 <span className="text-sm font-bold text-foreground">
                   Total: R$ {order.total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
                 </span>
