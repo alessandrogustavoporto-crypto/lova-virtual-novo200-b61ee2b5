@@ -132,7 +132,11 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const updateOrderStatus = useCallback(async (id: string, status: OrderStatus) => {
     const { error } = await supabase.from("orders").update({ status }).eq("id", id);
-    if (!error) await fetchOrders();
+    if (error) {
+      console.error("[updateOrderStatus] erro:", error);
+      throw error;
+    }
+    await fetchOrders();
   }, [fetchOrders]);
 
   return (
