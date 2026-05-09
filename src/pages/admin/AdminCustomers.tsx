@@ -21,6 +21,13 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Pencil, Lock, Unlock, Search } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import { logAdminAction } from "@/lib/adminLog";
 
@@ -36,6 +43,9 @@ const AdminCustomers = () => {
   const [editing, setEditing] = useState<Customer | null>(null);
   const [form, setForm] = useState<Partial<Customer>>({});
   const [saving, setSaving] = useState(false);
+  const [typeFilter, setTypeFilter] = useState<"all" | "pf" | "pj">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "blocked">("all");
+  const [stateFilter, setStateFilter] = useState<string>("all");
 
   const load = async () => {
     setLoading(true);
@@ -103,14 +113,33 @@ const AdminCustomers = () => {
 
   const filtered = customers.filter((c) => {
     const q = search.toLowerCase().trim();
-    if (!q) return true;
-    return (
-      c.name?.toLowerCase().includes(q) ||
-      c.email?.toLowerCase().includes(q) ||
-      c.cpf_cnpj?.toLowerCase().includes(q) ||
-      c.address_city?.toLowerCase().includes(q)
-    );
+    if (q) {
+      const matches =
+        c.name?.toLowerCase().includes(q) ||
+        c.email?.toLowerCase().includes(q) ||
+        c.cpf_cnpj?.toLowerCase().includes(q) ||
+        c.address_city?.toLowerCase().includes(q);
+      if (!matches) return false;
+    }
+    if (typeFilter !== "all") {
+      const digits = (c.cpf_cnpj ?? "").replace(/\D/g, "");
+      const isPj = digits.length === 14;
+      if (typeFilter === "pj" && !isPj) return false;
+      if (typeFilter === "pf" && digits.length !== 11) return false;
+    }
+    if (statusFilter === "active" && c.blocked) return false;
+    if (statusFilter === "blocked" && !c.blocked) return false;
+    if (stateFilter !== "all" && (c.address_state ?? "").toUpperCase() !== stateFilter) return false;
+    return true;
   });
+
+  const states = Array.from(
+    new Set(
+      customers
+        .map((c) => (c.address_state ?? "").toUpperCase().trim())
+        .filter((s) => s.length === 2),
+    ),
+  ).sort();
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -122,7 +151,7 @@ const AdminCustomers = () => {
   // Reset to page 1 when search changes
   useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, typeFilter, statusFilter, stateFilter]);
 
   return (
     <div className="space-y-6">
@@ -133,14 +162,44 @@ const AdminCustomers = () => {
         </p>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Buscar cliente..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9"
-        />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative max-w-sm flex-1 min-w-[220px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Buscar cliente..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+
+        <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
+          <SelectTrigger className="w-[140px]"><SelectValue placeholder="Tipo" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos os tipos</SelectItem>
+            <SelectItem value="pf">Pessoa Física</SelectItem>
+            <SelectItem value="pj">Pessoa Jurídica</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
+          <SelectTrigger className="w-[140px]"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos os status</SelectItem>
+            <SelectItem value="active">Ativos</SelectItem>
+            <SelectItem value="blocked">Bloqueados</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select value={stateFilter} onValueChange={setStateFilter}>
+          <SelectTrigger className="w-[140px]"><SelectValue placeholder="Estado" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos os estados</SelectItem>
+            {states.map((s) => (
+              <SelectItem key={s} value={s}>{s}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="rounded-lg border bg-card text-xs">
