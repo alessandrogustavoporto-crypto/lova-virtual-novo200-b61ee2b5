@@ -181,6 +181,10 @@ export default function PDV() {
   const total = Math.max(0, subtotal - discountValue);
 
   async function finalize() {
+    if (!selectedCustomer) {
+      toast({ title: "Cliente obrigatório", description: "Selecione um cliente para finalizar a venda.", variant: "destructive" });
+      return;
+    }
     if (cart.length === 0) {
       toast({ title: "Carrinho vazio", description: "Adicione produtos para finalizar.", variant: "destructive" });
       return;
