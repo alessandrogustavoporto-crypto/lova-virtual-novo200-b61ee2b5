@@ -54,7 +54,7 @@ const Footer = () => (
             decoding="async"
           />
           <p className="text-sm text-muted-foreground">
-            Materiais odontológicos de qualidade para dentistas e clínicas em toda a Bahia.
+            Materiais odontológicos de qualidade para dentistas e clínicas em todo o Brasil.
           </p>
         </div>
         <div>
