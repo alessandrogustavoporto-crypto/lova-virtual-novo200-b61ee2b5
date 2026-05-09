@@ -265,7 +265,7 @@ export default function PDV() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_520px] gap-4 p-4 md:p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_640px] gap-4 p-4 md:p-6">
         {/* Products */}
         <section className="space-y-4">
           {/* Customer search */}
@@ -474,35 +474,39 @@ export default function PDV() {
             </ScrollArea>
 
             <div className="p-4 border-t space-y-3 bg-muted/20">
-              <Select value={payment} onValueChange={(v) => setPayment(v as PaymentMethod)}>
-                <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {Object.entries(paymentLabels).map(([k, l]) => (
-                    <SelectItem key={k} value={k}>{l}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Desconto</label>
-                <div className="flex gap-2">
-                  <Select value={discountType} onValueChange={(v) => setDiscountType(v as "valor" | "percent")}>
-                    <SelectTrigger className="h-10 w-28"><SelectValue /></SelectTrigger>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">Forma de pagamento</label>
+                  <Select value={payment} onValueChange={(v) => setPayment(v as PaymentMethod)}>
+                    <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="valor">R$</SelectItem>
-                      <SelectItem value="percent">%</SelectItem>
+                      {Object.entries(paymentLabels).map(([k, l]) => (
+                        <SelectItem key={k} value={k}>{l}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
-                  <Input
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="0.01"
-                    placeholder={discountType === "percent" ? "0%" : "0,00"}
-                    value={discountInput}
-                    onChange={(e) => setDiscountInput(e.target.value)}
-                    className="h-10 flex-1"
-                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">Desconto</label>
+                  <div className="flex gap-1.5">
+                    <Select value={discountType} onValueChange={(v) => setDiscountType(v as "valor" | "percent")}>
+                      <SelectTrigger className="h-10 w-16 px-2"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="valor">R$</SelectItem>
+                        <SelectItem value="percent">%</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Input
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.01"
+                      placeholder={discountType === "percent" ? "0%" : "0,00"}
+                      value={discountInput}
+                      onChange={(e) => setDiscountInput(e.target.value)}
+                      className="h-10 flex-1"
+                    />
+                  </div>
                 </div>
               </div>
 
