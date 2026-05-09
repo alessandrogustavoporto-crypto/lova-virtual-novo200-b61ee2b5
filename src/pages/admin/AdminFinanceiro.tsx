@@ -221,6 +221,7 @@ export default function AdminFinanceiro() {
           <TabsTrigger value="report">Relatório de Vendas</TabsTrigger>
           <TabsTrigger value="customers">Top Clientes</TabsTrigger>
           <TabsTrigger value="products">Top Produtos</TabsTrigger>
+          <TabsTrigger value="cancellations">Cancelamentos</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
