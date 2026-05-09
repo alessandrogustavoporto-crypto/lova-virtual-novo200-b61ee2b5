@@ -253,8 +253,12 @@ const Index = () => {
             )}
           </>
         )}
-        {showPromos && <MiniBanners position="footer" />}
       </section>
+      {showPromos && (
+        <div className="-mb-6">
+          <MiniBanners position="footer" />
+        </div>
+      )}
     </main>
   );
 };
