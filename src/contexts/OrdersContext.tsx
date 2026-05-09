@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import { getFallbackCancelledOrderIds, setFallbackOrderCancellation } from "@/lib/orderCancellation";
 
 export type OrderStatus = "pendente" | "pago" | "em_separacao" | "enviado" | "entregue" | "cancelado";
 
@@ -65,13 +65,15 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         (customersData || []).forEach((c: any) => phoneMap.set(c.id, c.phone));
       }
 
+      const cancelledOrderIds = await getFallbackCancelledOrderIds((ordersData as any[]).map((o) => o.id));
+
       const mapped: Order[] = ordersData.map((o: any) => ({
         id: o.id,
         customerName: o.customer_name,
         customerEmail: o.customer_email,
         customerPhone: o.customer_id ? phoneMap.get(o.customer_id) ?? null : null,
         total: Number(o.total),
-        status: o.status as OrderStatus,
+        status: cancelledOrderIds.has(o.id) ? "cancelado" : (o.status as OrderStatus),
         createdAt: o.created_at,
         items: (o.order_items || []).map((item: any) => ({
           productId: item.product_id,
@@ -133,8 +135,16 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const updateOrderStatus = useCallback(async (id: string, status: OrderStatus) => {
     const { error } = await supabase.from("orders").update({ status }).eq("id", id);
     if (error) {
+      if (status === "cancelado" && /invalid input value for enum/i.test(error.message)) {
+        await setFallbackOrderCancellation(id, true);
+        await fetchOrders();
+        return;
+      }
       console.error("[updateOrderStatus] erro:", error);
       throw error;
+    }
+    if (status !== "cancelado") {
+      await setFallbackOrderCancellation(id, false);
     }
     await fetchOrders();
   }, [fetchOrders]);
