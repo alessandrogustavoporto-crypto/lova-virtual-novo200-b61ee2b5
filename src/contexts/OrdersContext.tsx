@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect, use
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
-export type OrderStatus = "pendente" | "pago" | "em_separacao" | "enviado" | "entregue";
+export type OrderStatus = "pendente" | "pago" | "em_separacao" | "enviado" | "entregue" | "cancelado";
 
 export const orderStatusLabels: Record<OrderStatus, string> = {
   pendente: "Pendente",
@@ -10,6 +10,7 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   em_separacao: "Em Separação",
   enviado: "Enviado",
   entregue: "Entregue",
+  cancelado: "Cancelado",
 };
 
 export interface OrderItem {
