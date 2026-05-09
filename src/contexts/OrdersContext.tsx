@@ -25,6 +25,7 @@ export interface Order {
   id: string;
   customerName: string;
   customerEmail: string;
+  customerPhone?: string | null;
   items: OrderItem[];
   total: number;
   status: OrderStatus;
