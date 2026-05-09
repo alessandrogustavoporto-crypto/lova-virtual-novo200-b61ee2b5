@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Printer, Download } from "lucide-react";
+import { Printer, Download, MessageCircle } from "lucide-react";
 import { downloadOrderPdf, printOrderPdf } from "@/lib/orderPdf";
 import { logAdminAction } from "@/lib/adminLog";
 
