@@ -30,6 +30,8 @@ export interface Order {
   total: number;
   status: OrderStatus;
   createdAt: string;
+  source?: string | null;
+  paymentMethod?: string | null;
 }
 
 interface OrdersContextType {
