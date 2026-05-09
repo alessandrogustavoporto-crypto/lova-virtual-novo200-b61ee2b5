@@ -449,21 +449,24 @@ export default function PDV() {
                   <p className="text-sm text-muted-foreground text-center py-12">Nenhum item adicionado.</p>
                 ) : (
                   cart.map((i) => (
-                    <div key={i.key} className="flex items-start gap-3 p-3 rounded-md border bg-card">
+                    <div key={i.key} className="flex items-center gap-2 p-2.5 rounded-md border bg-card">
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium line-clamp-2">{i.name}</div>
-                        {i.variationName && <div className="text-xs text-muted-foreground">{i.variationName}</div>}
-                        <div className="text-xs text-muted-foreground mt-1">{brl(i.unitPrice)} × {i.quantity}</div>
+                        {i.variationName && <div className="text-[11px] text-muted-foreground">{i.variationName}</div>}
                       </div>
-                      <div className="flex flex-col items-end gap-1.5">
-                        <div className="text-sm font-semibold text-primary">{brl(i.unitPrice * i.quantity)}</div>
-                        <div className="flex items-center gap-1">
-                          <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => changeQty(i.key, -1)}><Minus className="h-3 w-3" /></Button>
-                          <span className="text-sm w-6 text-center font-medium">{i.quantity}</span>
-                          <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => changeQty(i.key, 1)}><Plus className="h-3 w-3" /></Button>
-                          <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => removeItem(i.key)}><Trash2 className="h-3 w-3" /></Button>
-                        </div>
-                      </div>
+                      <Input
+                        type="number"
+                        min={1}
+                        value={i.quantity}
+                        onChange={(e) => {
+                          const v = parseInt(e.target.value, 10);
+                          if (!isNaN(v) && v > 0) setCart((prev) => prev.map((it) => it.key === i.key ? { ...it, quantity: v } : it));
+                        }}
+                        className="h-8 w-14 text-center text-sm px-1"
+                      />
+                      <div className="text-xs text-muted-foreground w-20 text-right tabular-nums">{brl(i.unitPrice)}</div>
+                      <div className="text-sm font-semibold text-primary w-24 text-right tabular-nums">{brl(i.unitPrice * i.quantity)}</div>
+                      <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive shrink-0" onClick={() => removeItem(i.key)}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   ))
                 )}
