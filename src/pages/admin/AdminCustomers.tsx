@@ -113,14 +113,33 @@ const AdminCustomers = () => {
 
   const filtered = customers.filter((c) => {
     const q = search.toLowerCase().trim();
-    if (!q) return true;
-    return (
-      c.name?.toLowerCase().includes(q) ||
-      c.email?.toLowerCase().includes(q) ||
-      c.cpf_cnpj?.toLowerCase().includes(q) ||
-      c.address_city?.toLowerCase().includes(q)
-    );
+    if (q) {
+      const matches =
+        c.name?.toLowerCase().includes(q) ||
+        c.email?.toLowerCase().includes(q) ||
+        c.cpf_cnpj?.toLowerCase().includes(q) ||
+        c.address_city?.toLowerCase().includes(q);
+      if (!matches) return false;
+    }
+    if (typeFilter !== "all") {
+      const digits = (c.cpf_cnpj ?? "").replace(/\D/g, "");
+      const isPj = digits.length === 14;
+      if (typeFilter === "pj" && !isPj) return false;
+      if (typeFilter === "pf" && digits.length !== 11) return false;
+    }
+    if (statusFilter === "active" && c.blocked) return false;
+    if (statusFilter === "blocked" && !c.blocked) return false;
+    if (stateFilter !== "all" && (c.address_state ?? "").toUpperCase() !== stateFilter) return false;
+    return true;
   });
+
+  const states = Array.from(
+    new Set(
+      customers
+        .map((c) => (c.address_state ?? "").toUpperCase().trim())
+        .filter((s) => s.length === 2),
+    ),
+  ).sort();
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
