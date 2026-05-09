@@ -73,7 +73,9 @@ export default function AdminFinanceiro() {
   }, [orders, range]);
 
   const isCancelled = (s: OrderStatus | string) => s === ("cancelado" as any);
-  const validOrders = filtered.filter((o) => !isCancelled(o.status));
+  const isPending = (s: OrderStatus | string) => s === ("pendente" as any);
+  // Só considera no financeiro pedidos efetivamente pagos (exclui pendentes e cancelados)
+  const validOrders = filtered.filter((o) => !isCancelled(o.status) && !isPending(o.status));
   const cancelledOrders = filtered.filter((o) => isCancelled(o.status));
 
   const totalRevenue = validOrders.reduce((s, o) => s + o.total, 0);
