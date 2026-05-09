@@ -487,6 +487,7 @@ export type Database = {
         | "em_separacao"
         | "enviado"
         | "entregue"
+        | "cancelado"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -614,7 +615,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      order_status: ["pendente", "pago", "em_separacao", "enviado", "entregue"],
+      order_status: [
+        "pendente",
+        "pago",
+        "em_separacao",
+        "enviado",
+        "entregue",
+        "cancelado",
+      ],
     },
   },
 } as const

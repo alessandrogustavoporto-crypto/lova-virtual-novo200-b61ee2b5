@@ -18,6 +18,7 @@ const statusColors: Record<OrderStatus, string> = {
   em_separacao: "bg-accent/20 text-accent border-accent/40",
   enviado: "bg-secondary text-secondary-foreground",
   entregue: "bg-success/20 text-success border-success/40",
+  cancelado: "bg-destructive/20 text-destructive border-destructive/40",
 };
 
 const PAGE_SIZE = 6;
