@@ -362,6 +362,10 @@ function SignupForm({ onSignup, onSuccess, onEmailAlreadyExists }: {
             <Label>Complemento</Label>
             <Input value={addressComplement} onChange={e => setAddressComplement(e.target.value)} placeholder="Apto, Sala, Bloco..." />
           </div>
+          <div className="space-y-2">
+            <Label>Bairro</Label>
+            <Input value={addressNeighborhood} onChange={e => setAddressNeighborhood(e.target.value)} placeholder="Centro" />
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label>Cidade</Label>
