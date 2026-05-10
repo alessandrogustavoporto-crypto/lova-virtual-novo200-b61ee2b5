@@ -156,6 +156,7 @@ function SignupForm({ onSignup, onSuccess, onEmailAlreadyExists }: {
     setCepLoading(false);
     if (!result) { toast.error("CEP não encontrado"); return; }
     if (result.street) setAddressStreet(result.street);
+    if (result.neighborhood) setAddressNeighborhood(result.neighborhood);
     if (result.city) setAddressCity(result.city);
     if (result.state) setAddressState(result.state);
   };
