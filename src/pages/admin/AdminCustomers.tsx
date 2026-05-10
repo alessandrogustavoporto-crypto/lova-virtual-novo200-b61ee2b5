@@ -110,6 +110,7 @@ const AdminCustomers = () => {
         cro: form.cro,
         address_street: form.address_street,
         address_complement: form.address_complement,
+        address_neighborhood: (form as any).address_neighborhood,
         address_city: form.address_city,
         address_state: form.address_state,
         address_zip: form.address_zip,
