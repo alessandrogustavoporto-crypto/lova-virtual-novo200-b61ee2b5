@@ -173,9 +173,20 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
 
     if (isEditing) {
       await updateProduct(product.id, payload);
+      logAdminAction({
+        action: "update",
+        entity: "produto",
+        entity_id: product.id,
+        description: `Atualizou produto "${data.name}"`,
+      });
       toast.success("Produto atualizado!");
     } else {
       await addProduct(payload);
+      logAdminAction({
+        action: "create",
+        entity: "produto",
+        description: `Adicionou produto "${data.name}"`,
+      });
       toast.success("Produto adicionado!");
     }
     onOpenChange(false);
