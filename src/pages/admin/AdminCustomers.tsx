@@ -509,6 +509,10 @@ const AdminCustomers = () => {
               <Input value={newForm.address_complement ?? ""} onChange={(e) => setNewForm({ ...newForm, address_complement: e.target.value })} />
             </div>
             <div>
+              <Label>Bairro</Label>
+              <Input value={(newForm as any).address_neighborhood ?? ""} onChange={(e) => setNewForm({ ...(newForm as any), address_neighborhood: e.target.value })} />
+            </div>
+            <div>
               <Label>Cidade</Label>
               <Input value={newForm.address_city ?? ""} onChange={(e) => setNewForm({ ...newForm, address_city: e.target.value })} />
             </div>
