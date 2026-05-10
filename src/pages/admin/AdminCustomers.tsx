@@ -158,11 +158,16 @@ const AdminCustomers = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Clientes</h1>
-        <p className="text-muted-foreground text-sm">
-          Gerencie os clientes cadastrados na loja
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Clientes</h1>
+          <p className="text-muted-foreground text-sm">
+            Gerencie os clientes cadastrados na loja
+          </p>
+        </div>
+        <Button onClick={() => { setNewForm({}); setCreating(true); }}>
+          <Plus className="h-4 w-4" /> Adicionar Cliente
+        </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
