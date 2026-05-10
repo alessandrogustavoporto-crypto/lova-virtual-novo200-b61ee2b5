@@ -219,7 +219,7 @@ function SignupForm({ onSignup, onSuccess, onEmailAlreadyExists }: {
       cpfCnpj: cleanDoc,
       cro,
       phone: cleanPhone,
-      addressStreet, addressComplement, addressCity, addressState,
+      addressStreet, addressComplement, addressNeighborhood, addressCity, addressState,
       addressZip: cleanZip,
     });
     setLoading(false);
