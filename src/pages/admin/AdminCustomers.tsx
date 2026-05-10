@@ -420,6 +420,97 @@ const AdminCustomers = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={creating} onOpenChange={setCreating}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Adicionar Cliente</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-2">
+            <div className="md:col-span-2">
+              <Label>Nome / Razão Social *</Label>
+              <Input value={newForm.name ?? ""} onChange={(e) => setNewForm({ ...newForm, name: e.target.value })} />
+            </div>
+            <div>
+              <Label>Email *</Label>
+              <Input type="email" value={newForm.email ?? ""} onChange={(e) => setNewForm({ ...newForm, email: e.target.value })} />
+            </div>
+            <div>
+              <Label>Telefone</Label>
+              <Input value={newForm.phone ?? ""} onChange={(e) => setNewForm({ ...newForm, phone: e.target.value.replace(/\D/g, "") })} />
+            </div>
+            <div>
+              <Label>CPF / CNPJ</Label>
+              <Input value={newForm.cpf_cnpj ?? ""} onChange={(e) => setNewForm({ ...newForm, cpf_cnpj: e.target.value.replace(/\D/g, "").slice(0, 14) })} />
+            </div>
+            <div>
+              <Label>CRO</Label>
+              <Input value={newForm.cro ?? ""} onChange={(e) => setNewForm({ ...newForm, cro: e.target.value })} />
+            </div>
+            <div className="md:col-span-2">
+              <Label>Endereço</Label>
+              <Input value={newForm.address_street ?? ""} onChange={(e) => setNewForm({ ...newForm, address_street: e.target.value })} />
+            </div>
+            <div className="md:col-span-2">
+              <Label>Complemento</Label>
+              <Input value={newForm.address_complement ?? ""} onChange={(e) => setNewForm({ ...newForm, address_complement: e.target.value })} />
+            </div>
+            <div>
+              <Label>Cidade</Label>
+              <Input value={newForm.address_city ?? ""} onChange={(e) => setNewForm({ ...newForm, address_city: e.target.value })} />
+            </div>
+            <div>
+              <Label>Estado</Label>
+              <Input value={newForm.address_state ?? ""} maxLength={2} onChange={(e) => setNewForm({ ...newForm, address_state: e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase() })} />
+            </div>
+            <div>
+              <Label>CEP</Label>
+              <Input value={newForm.address_zip ?? ""} onChange={(e) => setNewForm({ ...newForm, address_zip: e.target.value.replace(/\D/g, "").slice(0, 8) })} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreating(false)}>Cancelar</Button>
+            <Button
+              disabled={creatingSaving}
+              onClick={async () => {
+                if (!newForm.name?.trim() || !newForm.email?.trim()) {
+                  toast.error("Nome e email são obrigatórios");
+                  return;
+                }
+                setCreatingSaving(true);
+                const { data, error } = await supabase
+                  .from("customers")
+                  .insert({
+                    name: newForm.name!.trim(),
+                    email: newForm.email!.trim(),
+                    phone: newForm.phone ?? null,
+                    cpf_cnpj: newForm.cpf_cnpj ?? null,
+                    cro: newForm.cro ?? null,
+                    address_street: newForm.address_street ?? null,
+                    address_complement: newForm.address_complement ?? null,
+                    address_city: newForm.address_city ?? null,
+                    address_state: newForm.address_state ?? null,
+                    address_zip: newForm.address_zip ?? null,
+                  })
+                  .select()
+                  .single();
+                setCreatingSaving(false);
+                if (error) {
+                  toast.error("Erro ao adicionar: " + error.message);
+                  return;
+                }
+                logAdminAction({ action: "create", entity: "cliente", entity_id: data?.id, description: `Cliente criado: ${data?.name}` });
+                toast.success("Cliente adicionado");
+                setCreating(false);
+                setNewForm({});
+                load();
+              }}
+            >
+              {creatingSaving ? "Salvando..." : "Adicionar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
