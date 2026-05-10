@@ -1,4 +1,4 @@
-import { Package, ShoppingCart, BarChart3, ArrowLeft, ImageIcon, Tags, Award, Percent, LayoutGrid, Users, Wrench, UserCog, ScrollText, DollarSign, Store } from "lucide-react";
+import { Package, ShoppingCart, BarChart3, ArrowLeft, ImageIcon, Tags, Award, Percent, LayoutGrid, Users, Wrench, UserCog, ScrollText, DollarSign, Store, ShieldCheck } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, Link } from "react-router-dom";
 import {
@@ -12,27 +12,33 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useAdminAccess } from "@/lib/adminAccess";
 
 const items = [
-  { title: "Banners", url: "/admin/banners", icon: ImageIcon },
-  { title: "Categorias", url: "/admin/categorias", icon: Tags },
-  { title: "Clientes", url: "/admin/clientes", icon: Users },
-  { title: "Dashboard", url: "/admin", icon: BarChart3 },
-  { title: "Financeiro", url: "/admin/financeiro", icon: DollarSign },
-  { title: "Logs", url: "/admin/logs", icon: ScrollText },
-  { title: "Manutenção", url: "/admin/manutencao", icon: Wrench },
-  { title: "Marcas", url: "/admin/marcas", icon: Award },
-  { title: "Mini Banners", url: "/admin/mini-banners", icon: LayoutGrid },
-  { title: "Pedidos", url: "/admin/pedidos", icon: ShoppingCart },
-  { title: "Produtos", url: "/admin/produtos", icon: Package },
-  { title: "Promoções Ativas", url: "/admin/promocoes", icon: Percent },
-  { title: "Usuários", url: "/admin/usuarios", icon: UserCog },
+  { title: "Banners", url: "/admin/banners", icon: ImageIcon, key: "banners" },
+  { title: "Categorias", url: "/admin/categorias", icon: Tags, key: "categorias" },
+  { title: "Clientes", url: "/admin/clientes", icon: Users, key: "clientes" },
+  { title: "Dashboard", url: "/admin", icon: BarChart3, key: "dashboard" },
+  { title: "Financeiro", url: "/admin/financeiro", icon: DollarSign, key: "financeiro" },
+  { title: "Logs", url: "/admin/logs", icon: ScrollText, key: "logs" },
+  { title: "Manutenção", url: "/admin/manutencao", icon: Wrench, key: "manutencao" },
+  { title: "Marcas", url: "/admin/marcas", icon: Award, key: "marcas" },
+  { title: "Mini Banners", url: "/admin/mini-banners", icon: LayoutGrid, key: "mini-banners" },
+  { title: "Pedidos", url: "/admin/pedidos", icon: ShoppingCart, key: "pedidos" },
+  { title: "Permissões", url: "/admin/permissoes", icon: ShieldCheck, key: "permissoes" },
+  { title: "Produtos", url: "/admin/produtos", icon: Package, key: "produtos" },
+  { title: "Promoções Ativas", url: "/admin/promocoes", icon: Percent, key: "promocoes" },
+  { title: "Usuários", url: "/admin/usuarios", icon: UserCog, key: "usuarios" },
 ];
 
 export function AdminSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const location = useLocation();
+  const { allowed, loading } = useAdminAccess();
+
+  const visibleItems = loading ? items : items.filter((i) => allowed.has(i.key));
+  const showPdv = loading || allowed.has("pdv");
 
   return (
     <Sidebar collapsible="icon">
@@ -43,7 +49,7 @@ export function AdminSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
+              {visibleItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={location.pathname === item.url}>
                     <NavLink to={item.url} end activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium">
@@ -53,14 +59,16 @@ export function AdminSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <Link to="/pdv" target="_blank" rel="noopener noreferrer" className="bg-primary/10 text-primary hover:bg-primary/20 font-semibold">
-                    <Store className="mr-2 h-4 w-4" />
-                    {!collapsed && <span>Abrir PDV</span>}
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {showPdv && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <Link to="/pdv" target="_blank" rel="noopener noreferrer" className="bg-primary/10 text-primary hover:bg-primary/20 font-semibold">
+                      <Store className="mr-2 h-4 w-4" />
+                      {!collapsed && <span>Abrir PDV</span>}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
                   <Link to="/" className="text-muted-foreground hover:text-foreground">
