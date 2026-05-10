@@ -335,6 +335,22 @@ export default function AdminUsers() {
                 placeholder="••••••"
               />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="new-level">Nível de acesso</Label>
+              <Select value={newLevel} onValueChange={(v) => setNewLevel(v as AdminLevel)}>
+                <SelectTrigger id="new-level" className="capitalize">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ADMIN_LEVELS.map((l) => (
+                    <SelectItem key={l} value={l} className="capitalize">{l}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Configure as abas de cada nível em <b>Permissões</b>.
+              </p>
+            </div>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setCreateOpen(false)}>
