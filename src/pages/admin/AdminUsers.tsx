@@ -31,12 +31,21 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { logAdminAction } from "@/lib/adminLog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ADMIN_LEVELS, type AdminLevel } from "@/lib/adminAccess";
 
 type AdminRow = {
   id: string;
   user_id: string;
   email: string | null;
   created_at: string;
+  admin_level: AdminLevel | null;
 };
 
 export default function AdminUsers() {
