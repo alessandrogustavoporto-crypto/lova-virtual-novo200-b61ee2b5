@@ -544,6 +544,7 @@ const AdminCustomers = () => {
                     address_city: newForm.address_city ?? null,
                     address_state: newForm.address_state ?? null,
                     address_zip: newForm.address_zip ?? null,
+                    address_neighborhood: (newForm as any).address_neighborhood ?? null,
                   })
                   .select()
                   .single();
