@@ -158,6 +158,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       phone: data.phone || null,
       address_street: data.addressStreet || null,
       address_complement: data.addressComplement || null,
+      address_neighborhood: data.addressNeighborhood || null,
       address_city: data.addressCity || null,
       address_state: data.addressState || null,
       address_zip: data.addressZip || null,
