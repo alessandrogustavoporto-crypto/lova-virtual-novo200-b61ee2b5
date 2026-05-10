@@ -404,6 +404,15 @@ const AdminCustomers = () => {
               />
             </div>
             <div>
+              <Label>Bairro</Label>
+              <Input
+                value={(form as any).address_neighborhood ?? ""}
+                onChange={(e) =>
+                  setForm({ ...(form as any), address_neighborhood: e.target.value })
+                }
+              />
+            </div>
+            <div>
               <Label>Cidade</Label>
               <Input
                 value={form.address_city ?? ""}
