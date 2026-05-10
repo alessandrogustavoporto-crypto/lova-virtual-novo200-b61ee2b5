@@ -46,6 +46,32 @@ const AdminCustomers = () => {
   const [creating, setCreating] = useState(false);
   const [newForm, setNewForm] = useState<Partial<Customer>>({});
   const [creatingSaving, setCreatingSaving] = useState(false);
+  const [cepLoading, setCepLoading] = useState(false);
+
+  const fetchCep = async (cep: string) => {
+    if (cep.length !== 8) return;
+    setCepLoading(true);
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+      const data = await res.json();
+      if (data?.erro) {
+        toast.error("CEP não encontrado");
+        return;
+      }
+      setNewForm((f) => ({
+        ...f,
+        address_zip: cep,
+        address_street: [data.logradouro, data.bairro].filter(Boolean).join(" - ") || f.address_street,
+        address_complement: data.complemento || f.address_complement,
+        address_city: data.localidade || f.address_city,
+        address_state: (data.uf || f.address_state || "").toUpperCase(),
+      }));
+    } catch {
+      toast.error("Erro ao buscar CEP");
+    } finally {
+      setCepLoading(false);
+    }
+  };
   const [typeFilter, setTypeFilter] = useState<"all" | "pf" | "pj">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "blocked">("all");
   const [stateFilter, setStateFilter] = useState<string>("all");
