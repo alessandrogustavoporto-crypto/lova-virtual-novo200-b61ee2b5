@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { ImagePlus, X, Plus, Trash2 } from "lucide-react";
 import type { Product } from "@/contexts/ProductsContext";
 import { supabase } from "@/integrations/supabase/client";
+import { logAdminAction } from "@/lib/adminLog";
 
 const schema = z.object({
   name: z.string().min(1, "Nome obrigatório").max(200),
