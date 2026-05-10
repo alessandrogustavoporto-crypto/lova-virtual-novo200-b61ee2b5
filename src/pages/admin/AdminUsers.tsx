@@ -239,6 +239,7 @@ export default function AdminUsers() {
             <TableHeader>
               <TableRow>
                 <TableHead>E-mail</TableHead>
+                <TableHead className="w-40">Nível</TableHead>
                 <TableHead>Criado em</TableHead>
                 <TableHead className="w-32 text-right">Ações</TableHead>
               </TableRow>
@@ -246,7 +247,7 @@ export default function AdminUsers() {
             <TableBody>
               {rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={3} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
                     Nenhum administrador encontrado.
                     <br />
                     <span className="text-xs">
@@ -258,6 +259,7 @@ export default function AdminUsers() {
               ) : (
                 rows.map((r) => {
                   const isSelf = r.user_id === selfId;
+                  const lvl = (r.admin_level ?? "master") as AdminLevel;
                   return (
                     <TableRow key={r.id}>
                       <TableCell>
@@ -265,6 +267,18 @@ export default function AdminUsers() {
                         {isSelf && (
                           <span className="ml-2 text-xs text-muted-foreground">(você)</span>
                         )}
+                      </TableCell>
+                      <TableCell>
+                        <Select value={lvl} onValueChange={(v) => updateLevel(r, v as AdminLevel)}>
+                          <SelectTrigger className="h-8 capitalize">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ADMIN_LEVELS.map((l) => (
+                              <SelectItem key={l} value={l} className="capitalize">{l}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </TableCell>
                       <TableCell>
                         {new Date(r.created_at).toLocaleDateString("pt-BR")}
