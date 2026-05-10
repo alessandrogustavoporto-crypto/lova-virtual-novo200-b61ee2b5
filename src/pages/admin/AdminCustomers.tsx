@@ -490,8 +490,20 @@ const AdminCustomers = () => {
               <Input value={newForm.address_state ?? ""} maxLength={2} onChange={(e) => setNewForm({ ...newForm, address_state: e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase() })} />
             </div>
             <div>
-              <Label>CEP</Label>
-              <Input value={newForm.address_zip ?? ""} onChange={(e) => setNewForm({ ...newForm, address_zip: e.target.value.replace(/\D/g, "").slice(0, 8) })} />
+              <Label>CEP {cepLoading && <span className="text-xs text-muted-foreground">(buscando...)</span>}</Label>
+              <Input
+                value={newForm.address_zip ?? ""}
+                placeholder="Digite o CEP para preencher"
+                onChange={(e) => {
+                  const v = e.target.value.replace(/\D/g, "").slice(0, 8);
+                  setNewForm({ ...newForm, address_zip: v });
+                  if (v.length === 8) fetchCep(v);
+                }}
+                onBlur={(e) => {
+                  const v = e.target.value.replace(/\D/g, "");
+                  if (v.length === 8) fetchCep(v);
+                }}
+              />
             </div>
           </div>
           <DialogFooter>
