@@ -61,7 +61,8 @@ const AdminCustomers = () => {
       setNewForm((f) => ({
         ...f,
         address_zip: cep,
-        address_street: [data.logradouro, data.bairro].filter(Boolean).join(" - ") || f.address_street,
+        address_street: data.logradouro || f.address_street,
+        address_neighborhood: data.bairro || (f as any).address_neighborhood,
         address_complement: data.complemento || f.address_complement,
         address_city: data.localidade || f.address_city,
         address_state: (data.uf || f.address_state || "").toUpperCase(),
@@ -109,6 +110,7 @@ const AdminCustomers = () => {
         cro: form.cro,
         address_street: form.address_street,
         address_complement: form.address_complement,
+        address_neighborhood: (form as any).address_neighborhood,
         address_city: form.address_city,
         address_state: form.address_state,
         address_zip: form.address_zip,
@@ -402,6 +404,15 @@ const AdminCustomers = () => {
               />
             </div>
             <div>
+              <Label>Bairro</Label>
+              <Input
+                value={(form as any).address_neighborhood ?? ""}
+                onChange={(e) =>
+                  setForm({ ...(form as any), address_neighborhood: e.target.value })
+                }
+              />
+            </div>
+            <div>
               <Label>Cidade</Label>
               <Input
                 value={form.address_city ?? ""}
@@ -498,6 +509,10 @@ const AdminCustomers = () => {
               <Input value={newForm.address_complement ?? ""} onChange={(e) => setNewForm({ ...newForm, address_complement: e.target.value })} />
             </div>
             <div>
+              <Label>Bairro</Label>
+              <Input value={(newForm as any).address_neighborhood ?? ""} onChange={(e) => setNewForm({ ...(newForm as any), address_neighborhood: e.target.value })} />
+            </div>
+            <div>
               <Label>Cidade</Label>
               <Input value={newForm.address_city ?? ""} onChange={(e) => setNewForm({ ...newForm, address_city: e.target.value })} />
             </div>
@@ -529,6 +544,7 @@ const AdminCustomers = () => {
                     address_city: newForm.address_city ?? null,
                     address_state: newForm.address_state ?? null,
                     address_zip: newForm.address_zip ?? null,
+                    address_neighborhood: (newForm as any).address_neighborhood ?? null,
                   })
                   .select()
                   .single();

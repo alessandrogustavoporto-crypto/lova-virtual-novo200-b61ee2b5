@@ -125,7 +125,7 @@ function LoginForm({ onLogin, onSuccess, prefillEmail }: { onLogin: (e: string, 
 function SignupForm({ onSignup, onSuccess, onEmailAlreadyExists }: {
   onSignup: (email: string, password: string, data: {
     name: string; cpfCnpj: string; cro: string; phone?: string;
-    addressStreet?: string; addressComplement?: string; addressCity?: string; addressState?: string; addressZip?: string;
+    addressStreet?: string; addressComplement?: string; addressNeighborhood?: string; addressCity?: string; addressState?: string; addressZip?: string;
   }) => Promise<{ error: string | null }>;
   onSuccess: () => void;
   onEmailAlreadyExists?: (email: string) => void;
@@ -139,6 +139,7 @@ function SignupForm({ onSignup, onSuccess, onEmailAlreadyExists }: {
   const [phone, setPhone] = useState("");
   const [addressStreet, setAddressStreet] = useState("");
   const [addressComplement, setAddressComplement] = useState("");
+  const [addressNeighborhood, setAddressNeighborhood] = useState("");
   const [addressCity, setAddressCity] = useState("");
   const [addressState, setAddressState] = useState("");
   const [addressZip, setAddressZip] = useState("");
@@ -155,6 +156,7 @@ function SignupForm({ onSignup, onSuccess, onEmailAlreadyExists }: {
     setCepLoading(false);
     if (!result) { toast.error("CEP não encontrado"); return; }
     if (result.street) setAddressStreet(result.street);
+    if (result.neighborhood) setAddressNeighborhood(result.neighborhood);
     if (result.city) setAddressCity(result.city);
     if (result.state) setAddressState(result.state);
   };
@@ -217,7 +219,7 @@ function SignupForm({ onSignup, onSuccess, onEmailAlreadyExists }: {
       cpfCnpj: cleanDoc,
       cro,
       phone: cleanPhone,
-      addressStreet, addressComplement, addressCity, addressState,
+      addressStreet, addressComplement, addressNeighborhood, addressCity, addressState,
       addressZip: cleanZip,
     });
     setLoading(false);
@@ -359,6 +361,10 @@ function SignupForm({ onSignup, onSuccess, onEmailAlreadyExists }: {
           <div className="space-y-2">
             <Label>Complemento</Label>
             <Input value={addressComplement} onChange={e => setAddressComplement(e.target.value)} placeholder="Apto, Sala, Bloco..." />
+          </div>
+          <div className="space-y-2">
+            <Label>Bairro</Label>
+            <Input value={addressNeighborhood} onChange={e => setAddressNeighborhood(e.target.value)} placeholder="Centro" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
