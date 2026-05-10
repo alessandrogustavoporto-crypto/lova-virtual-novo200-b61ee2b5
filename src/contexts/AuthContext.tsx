@@ -10,6 +10,7 @@ interface SignUpData {
   phone?: string;
   addressStreet?: string;
   addressComplement?: string;
+  addressNeighborhood?: string;
   addressCity?: string;
   addressState?: string;
   addressZip?: string;
