@@ -57,8 +57,23 @@ export default function AdminUsers() {
   const [createOpen, setCreateOpen] = useState(false);
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [newLevel, setNewLevel] = useState<AdminLevel>("vendedor");
 
   const [deleting, setDeleting] = useState<AdminRow | null>(null);
+
+  const updateLevel = async (row: AdminRow, level: AdminLevel) => {
+    const { error } = await (supabase as any)
+      .from("user_roles")
+      .update({ admin_level: level })
+      .eq("id", row.id);
+    if (error) {
+      toast({ title: "Erro ao alterar nível", description: error.message, variant: "destructive" });
+      return;
+    }
+    logAdminAction({ action: "update", entity: "admin_user", entity_id: row.id, description: `Nível alterado para ${level}: ${row.email ?? row.user_id}` });
+    toast({ title: "Nível atualizado", description: `${row.email ?? "Usuário"} agora é ${level}.` });
+    load();
+  };
 
   const load = async () => {
     setLoading(true);
@@ -67,7 +82,7 @@ export default function AdminUsers() {
 
     const { data, error } = await (supabase as any)
       .from("user_roles")
-      .select("id, user_id, email, created_at")
+      .select("id, user_id, email, created_at, admin_level")
       .eq("role", "admin")
       .order("created_at", { ascending: true });
 
