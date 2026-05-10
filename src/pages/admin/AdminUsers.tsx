@@ -163,7 +163,22 @@ export default function AdminUsers() {
       return;
     }
 
-    logAdminAction({ action: "create", entity: "admin_user", entity_id: signUpData?.user?.id ?? null, description: `Novo admin criado: ${email}` });
+    logAdminAction({ action: "create", entity: "admin_user", entity_id: signUpData?.user?.id ?? null, description: `Novo admin criado: ${email} (${newLevel})` });
+
+    // Tenta gravar o nível assim que o trigger criar a linha em user_roles.
+    if (signUpData?.user?.id) {
+      for (let i = 0; i < 5; i++) {
+        const { data: updated } = await (supabase as any)
+          .from("user_roles")
+          .update({ admin_level: newLevel })
+          .eq("user_id", signUpData.user.id)
+          .eq("role", "admin")
+          .select("id");
+        if (updated && updated.length > 0) break;
+        await new Promise((r) => setTimeout(r, 400));
+      }
+    }
+
     toast({
       title: "Admin criado",
       description: "Usuário já pode acessar o painel admin com o e-mail e senha cadastrados.",
@@ -171,6 +186,7 @@ export default function AdminUsers() {
     setCreateOpen(false);
     setNewEmail("");
     setNewPassword("");
+    setNewLevel("vendedor");
     load();
   };
 
