@@ -474,6 +474,22 @@ const AdminCustomers = () => {
               <Input value={newForm.cro ?? ""} onChange={(e) => setNewForm({ ...newForm, cro: e.target.value })} />
             </div>
             <div className="md:col-span-2">
+              <Label>CEP {cepLoading && <span className="text-xs text-muted-foreground">(buscando...)</span>}</Label>
+              <Input
+                value={newForm.address_zip ?? ""}
+                placeholder="Digite o CEP para preencher endereço"
+                onChange={(e) => {
+                  const v = e.target.value.replace(/\D/g, "").slice(0, 8);
+                  setNewForm({ ...newForm, address_zip: v });
+                  if (v.length === 8) fetchCep(v);
+                }}
+                onBlur={(e) => {
+                  const v = e.target.value.replace(/\D/g, "");
+                  if (v.length === 8) fetchCep(v);
+                }}
+              />
+            </div>
+            <div className="md:col-span-2">
               <Label>Endereço</Label>
               <Input value={newForm.address_street ?? ""} onChange={(e) => setNewForm({ ...newForm, address_street: e.target.value })} />
             </div>
@@ -488,22 +504,6 @@ const AdminCustomers = () => {
             <div>
               <Label>Estado</Label>
               <Input value={newForm.address_state ?? ""} maxLength={2} onChange={(e) => setNewForm({ ...newForm, address_state: e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase() })} />
-            </div>
-            <div>
-              <Label>CEP {cepLoading && <span className="text-xs text-muted-foreground">(buscando...)</span>}</Label>
-              <Input
-                value={newForm.address_zip ?? ""}
-                placeholder="Digite o CEP para preencher"
-                onChange={(e) => {
-                  const v = e.target.value.replace(/\D/g, "").slice(0, 8);
-                  setNewForm({ ...newForm, address_zip: v });
-                  if (v.length === 8) fetchCep(v);
-                }}
-                onBlur={(e) => {
-                  const v = e.target.value.replace(/\D/g, "");
-                  if (v.length === 8) fetchCep(v);
-                }}
-              />
             </div>
           </div>
           <DialogFooter>
