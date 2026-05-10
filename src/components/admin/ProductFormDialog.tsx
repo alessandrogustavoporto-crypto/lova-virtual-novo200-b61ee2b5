@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { ImagePlus, X, Plus, Trash2 } from "lucide-react";
 import type { Product } from "@/contexts/ProductsContext";
 import { supabase } from "@/integrations/supabase/client";
+import { logAdminAction } from "@/lib/adminLog";
 
 const schema = z.object({
   name: z.string().min(1, "Nome obrigatório").max(200),
@@ -172,9 +173,20 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
 
     if (isEditing) {
       await updateProduct(product.id, payload);
+      logAdminAction({
+        action: "update",
+        entity: "produto",
+        entity_id: product.id,
+        description: `Atualizou produto "${data.name}"`,
+      });
       toast.success("Produto atualizado!");
     } else {
       await addProduct(payload);
+      logAdminAction({
+        action: "create",
+        entity: "produto",
+        description: `Adicionou produto "${data.name}"`,
+      });
       toast.success("Produto adicionado!");
     }
     onOpenChange(false);
