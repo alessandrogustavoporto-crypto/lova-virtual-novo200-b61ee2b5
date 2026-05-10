@@ -61,7 +61,8 @@ const AdminCustomers = () => {
       setNewForm((f) => ({
         ...f,
         address_zip: cep,
-        address_street: [data.logradouro, data.bairro].filter(Boolean).join(" - ") || f.address_street,
+        address_street: data.logradouro || f.address_street,
+        address_neighborhood: data.bairro || (f as any).address_neighborhood,
         address_complement: data.complemento || f.address_complement,
         address_city: data.localidade || f.address_city,
         address_state: (data.uf || f.address_state || "").toUpperCase(),
