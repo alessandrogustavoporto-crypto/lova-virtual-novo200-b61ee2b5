@@ -125,7 +125,7 @@ function LoginForm({ onLogin, onSuccess, prefillEmail }: { onLogin: (e: string, 
 function SignupForm({ onSignup, onSuccess, onEmailAlreadyExists }: {
   onSignup: (email: string, password: string, data: {
     name: string; cpfCnpj: string; cro: string; phone?: string;
-    addressStreet?: string; addressComplement?: string; addressCity?: string; addressState?: string; addressZip?: string;
+    addressStreet?: string; addressComplement?: string; addressNeighborhood?: string; addressCity?: string; addressState?: string; addressZip?: string;
   }) => Promise<{ error: string | null }>;
   onSuccess: () => void;
   onEmailAlreadyExists?: (email: string) => void;
