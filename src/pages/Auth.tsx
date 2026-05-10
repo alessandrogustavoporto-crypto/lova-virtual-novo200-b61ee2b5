@@ -139,6 +139,7 @@ function SignupForm({ onSignup, onSuccess, onEmailAlreadyExists }: {
   const [phone, setPhone] = useState("");
   const [addressStreet, setAddressStreet] = useState("");
   const [addressComplement, setAddressComplement] = useState("");
+  const [addressNeighborhood, setAddressNeighborhood] = useState("");
   const [addressCity, setAddressCity] = useState("");
   const [addressState, setAddressState] = useState("");
   const [addressZip, setAddressZip] = useState("");
