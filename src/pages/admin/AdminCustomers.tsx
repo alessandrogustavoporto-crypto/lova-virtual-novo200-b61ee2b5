@@ -46,6 +46,32 @@ const AdminCustomers = () => {
   const [creating, setCreating] = useState(false);
   const [newForm, setNewForm] = useState<Partial<Customer>>({});
   const [creatingSaving, setCreatingSaving] = useState(false);
+  const [cepLoading, setCepLoading] = useState(false);
+
+  const fetchCep = async (cep: string) => {
+    if (cep.length !== 8) return;
+    setCepLoading(true);
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+      const data = await res.json();
+      if (data?.erro) {
+        toast.error("CEP não encontrado");
+        return;
+      }
+      setNewForm((f) => ({
+        ...f,
+        address_zip: cep,
+        address_street: [data.logradouro, data.bairro].filter(Boolean).join(" - ") || f.address_street,
+        address_complement: data.complemento || f.address_complement,
+        address_city: data.localidade || f.address_city,
+        address_state: (data.uf || f.address_state || "").toUpperCase(),
+      }));
+    } catch {
+      toast.error("Erro ao buscar CEP");
+    } finally {
+      setCepLoading(false);
+    }
+  };
   const [typeFilter, setTypeFilter] = useState<"all" | "pf" | "pj">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "blocked">("all");
   const [stateFilter, setStateFilter] = useState<string>("all");
@@ -464,8 +490,20 @@ const AdminCustomers = () => {
               <Input value={newForm.address_state ?? ""} maxLength={2} onChange={(e) => setNewForm({ ...newForm, address_state: e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase() })} />
             </div>
             <div>
-              <Label>CEP</Label>
-              <Input value={newForm.address_zip ?? ""} onChange={(e) => setNewForm({ ...newForm, address_zip: e.target.value.replace(/\D/g, "").slice(0, 8) })} />
+              <Label>CEP {cepLoading && <span className="text-xs text-muted-foreground">(buscando...)</span>}</Label>
+              <Input
+                value={newForm.address_zip ?? ""}
+                placeholder="Digite o CEP para preencher"
+                onChange={(e) => {
+                  const v = e.target.value.replace(/\D/g, "").slice(0, 8);
+                  setNewForm({ ...newForm, address_zip: v });
+                  if (v.length === 8) fetchCep(v);
+                }}
+                onBlur={(e) => {
+                  const v = e.target.value.replace(/\D/g, "");
+                  if (v.length === 8) fetchCep(v);
+                }}
+              />
             </div>
           </div>
           <DialogFooter>
