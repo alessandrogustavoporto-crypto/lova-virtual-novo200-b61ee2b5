@@ -20,7 +20,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Pencil, Lock, Unlock, Search } from "lucide-react";
+import { Pencil, Lock, Unlock, Search, Plus } from "lucide-react";
 import {
   Select,
   SelectContent,
