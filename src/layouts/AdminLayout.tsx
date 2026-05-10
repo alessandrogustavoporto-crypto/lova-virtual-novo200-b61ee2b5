@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/AdminSidebar";
+import { useAdminAccess, ADMIN_TABS } from "@/lib/adminAccess";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -144,6 +145,62 @@ export default function AdminLayout() {
   if (!logged) return <AdminLogin onLogin={() => setLogged(true)} />;
 
   return (
+    <AdminLayoutInner
+      currentEmail={currentEmail}
+      onLogout={async () => { await supabase.auth.signOut(); setLogged(false); }}
+    />
+  );
+}
+
+// Ordem da sidebar (alfabética) usada para escolher a primeira aba acessível
+const SIDEBAR_ORDER: { key: string; path: string }[] = [
+  { key: "banners", path: "/admin/banners" },
+  { key: "categorias", path: "/admin/categorias" },
+  { key: "clientes", path: "/admin/clientes" },
+  { key: "dashboard", path: "/admin" },
+  { key: "financeiro", path: "/admin/financeiro" },
+  { key: "logs", path: "/admin/logs" },
+  { key: "manutencao", path: "/admin/manutencao" },
+  { key: "marcas", path: "/admin/marcas" },
+  { key: "mini-banners", path: "/admin/mini-banners" },
+  { key: "pedidos", path: "/admin/pedidos" },
+  { key: "permissoes", path: "/admin/permissoes" },
+  { key: "produtos", path: "/admin/produtos" },
+  { key: "promocoes", path: "/admin/promocoes" },
+  { key: "usuarios", path: "/admin/usuarios" },
+];
+
+function pathToKey(pathname: string): string | null {
+  if (pathname === "/admin" || pathname === "/admin/") return "dashboard";
+  const m = pathname.match(/^\/admin\/([^/]+)/);
+  return m ? m[1] : null;
+}
+
+function AdminLayoutInner({ currentEmail, onLogout }: { currentEmail: string; onLogout: () => void }) {
+  const { allowed, loading: accessLoading } = useAdminAccess();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (accessLoading) return;
+    const currentKey = pathToKey(location.pathname);
+    if (!currentKey) return;
+    if (allowed.has(currentKey)) return;
+    const firstAllowed = SIDEBAR_ORDER.find((i) => allowed.has(i.key));
+    if (firstAllowed) {
+      navigate(firstAllowed.path, { replace: true });
+    }
+  }, [accessLoading, allowed, location.pathname, navigate]);
+
+  if (accessLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
         <AdminSidebar />
@@ -160,7 +217,7 @@ export default function AdminLayout() {
                   </span>
                 </div>
               )}
-              <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={async () => { await supabase.auth.signOut(); setLogged(false); }}>
+              <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onLogout}>
                 Sair
               </Button>
             </div>
