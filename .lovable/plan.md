@@ -1,46 +1,42 @@
-# Importar produtos Lysanda do Dental Cremer
+# Corrigir armazenamento de imagens de produtos
 
-Objetivo: trazer os 132 produtos da marca **Lysanda** (do site dentalcremer.com.br) para o catálogo do Pro-Dental, com nome, descrição, preço (PIX), preço promocional quando houver, e **imagens hospedadas no nosso próprio storage**.
+Hoje as imagens cadastradas pelo formulário do admin estão sendo salvas como **base64 dentro da tabela `products`**, o que incha o banco e deixa a loja lenta. As imagens da Lysanda (importadas via script) já estão corretas no Storage. Vamos padronizar tudo.
 
-## Etapas
+## O que será feito
 
-1. **Coleta (scraping)**
-   - Percorrer todas as páginas da busca `term=lysanda` (6 páginas × 24 = 132 itens).
-   - Para cada produto capturar: nome, descrição curta, preço PIX, preço "de" (quando houver), categoria sugerida e URL da imagem principal.
-   - Resultado salvo em `/mnt/documents/lysanda_produtos.csv` (para você revisar antes de subir).
+### 1. Criar bucket dedicado `product-images`
+- Bucket público (igual ao `mini-banners`).
+- Policies de leitura pública e escrita liberada (mesmo padrão dos outros buckets do projeto).
+- Migration idempotente.
 
-2. **Download das imagens**
-   - Baixar a imagem principal de cada produto do CDN do Dental Cremer.
-   - Subir para um bucket público novo `product-images` no nosso storage (Lovable Cloud).
-   - Cada imagem fica em `product-images/lysanda/<slug>.jpg` e gera uma URL pública fixa nossa (independente do site origem).
-   - Migration cria o bucket + policies (leitura pública, escrita restrita).
+### 2. Corrigir o formulário do admin (`ProductFormDialog`)
+- Trocar a leitura como base64 por **upload real no Storage**.
+- Cada imagem vai para `product-images/<slug-do-produto>-<timestamp>.<ext>`.
+- O campo `images` no banco passa a guardar apenas a **URL pública** (string curta).
+- Preview continua funcionando igual (usa a URL retornada).
+- Remoção de imagem ao editar: apaga também o arquivo no Storage.
 
-3. **Importação no banco**
-   - Inserir os produtos na tabela `products` com:
-     - `brand = 'Lysanda'`
-     - `category` mapeada (cera, moldagem, profilaxia, ortodontia, esterilização, etc. — usar as categorias existentes)
-     - `price` = preço PIX "cheio" (sem desconto), ou usar PIX direto + `promo_price` quando houver "De/Por"
-     - `images` = `[URL pública do nosso storage]`
-     - `in_stock = true`, `visible = true`
-   - Antes de inserir, garantir que a marca **Lysanda** existe na tabela `brands` (insere se faltar).
+### 3. Migrar imagens base64 já existentes (FGM e quaisquer outras)
+- Script que percorre todos os produtos e, para cada imagem que começa com `data:image/...;base64,...`:
+  1. Decodifica o base64
+  2. Faz upload no bucket `product-images`
+  3. Substitui a entrada no array `images` pela URL pública
+- Atualiza a linha do produto com o novo array.
+- Idempotente: imagens que já são URL são ignoradas.
 
-4. **Revisão no admin**
-   - Você abre `/admin/produtos`, confere preços/categorias e ajusta o que quiser.
-
-## Decisões que preciso confirmar
-
-- **Preço**: uso o **preço PIX** mostrado no site como `price` (e ignoro o "De"), ou prefere registrar o "De" como `price` e o PIX como `promo_price` (mostra desconto na loja)?
-- **Categoria**: posso mapear automaticamente (ex.: "Cera 7" → categoria *cera/moldagem*) usando as categorias que já existem no seu admin. Se nenhuma encaixar, marco como `consumo` e você reclassifica.
-- **Imagens**: aprovo baixar e re-hospedar no nosso storage (recomendado, evita link quebrado depois).
+### 4. Verificação
+- Conferir no banco que nenhum produto ainda tem `data:image` no campo `images`.
+- Abrir a loja e o admin para confirmar que as imagens carregam.
 
 ## Detalhes técnicos
 
-- Scraping feito via `browser` tool, paginando `?term=lysanda&page=N`.
-- Imagens baixadas com `curl` para `/tmp/` e enviadas via `supabase--storage_upload`.
-- Bucket criado por migration:
-  ```text
-  product-images (public=true)
-  policies: SELECT público; INSERT/UPDATE/DELETE liberado (igual aos outros buckets do projeto)
+- Bucket criado via migration:
+  ```sql
+  insert into storage.buckets (id, name, public)
+  values ('product-images','product-images', true)
+  on conflict (id) do nothing;
   ```
-- Inserção dos produtos via `supabase--insert` em lote.
-- Logs admin não são registrados (importação direta no banco, não passa pelo form).
+  + policies SELECT/INSERT/UPDATE/DELETE no padrão dos outros buckets.
+- Upload no form via `supabase.storage.from('product-images').upload(...)` + `getPublicUrl`.
+- Migração das imagens FGM rodada por script local (Node) usando a service role key — não envolve edge function nem altera schema além do bucket.
+- Nenhuma mudança nos componentes da loja (`ProductCard`, `ProductDetail`) é necessária — eles já renderizam qualquer string em `images` como `src`.
