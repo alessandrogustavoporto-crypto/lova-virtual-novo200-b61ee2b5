@@ -8,6 +8,7 @@ import { Plus, Pencil, Trash2, Search, Eye, EyeOff } from "lucide-react";
 import type { Product } from "@/contexts/ProductsContext";
 import ProductFormDialog from "@/components/admin/ProductFormDialog";
 import { supabase } from "@/integrations/supabase/client";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { logAdminAction } from "@/lib/adminLog";
 import {
   AlertDialog,
@@ -26,34 +27,40 @@ const PAGE_SIZE = 12;
 export default function AdminProducts() {
   const { products, deleteProduct } = useProducts();
   const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
+  const [categoryList, setCategoryList] = useState<{ key: string; label: string }[]>([]);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    supabase.from("categories").select("key, label").then(({ data }) => {
+    supabase.from("categories").select("key, label").order("display_order").then(({ data }) => {
       if (data) {
         const map: Record<string, string> = {};
         data.forEach((c) => { map[c.key] = c.label; });
         setCategoryMap(map);
+        setCategoryList(data);
       }
     });
   }, []);
 
-  const filtered = products.filter(
-    (p) =>
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.brand.toLowerCase().includes(search.toLowerCase()) ||
-      ((p as any).barcode ?? "").toString().toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = products.filter((p) => {
+    const q = search.toLowerCase();
+    const matchesSearch =
+      p.name.toLowerCase().includes(q) ||
+      p.brand.toLowerCase().includes(q) ||
+      ((p as any).barcode ?? "").toString().toLowerCase().includes(q);
+    const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  useEffect(() => { setPage(1); }, [search]);
+  useEffect(() => { setPage(1); }, [search, categoryFilter]);
 
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
@@ -116,14 +123,32 @@ export default function AdminProducts() {
         </Button>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder="Buscar por nome, marca ou código de barras..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9"
-        />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative w-full max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Buscar por nome, marca ou código de barras..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+          <SelectTrigger className="w-56">
+            <SelectValue placeholder="Todas as categorias" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas as categorias</SelectItem>
+            {categoryList.map((c) => (
+              <SelectItem key={c.key} value={c.key}>{c.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {categoryFilter !== "all" && (
+          <Button variant="ghost" size="sm" onClick={() => setCategoryFilter("all")}>
+            Limpar
+          </Button>
+        )}
       </div>
 
       <div className="rounded-lg border bg-card text-xs">
