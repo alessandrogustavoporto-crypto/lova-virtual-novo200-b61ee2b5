@@ -108,19 +108,56 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
     }
   }, [product, open]);
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const slugify = (s: string) =>
+    s.toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "")
+      .slice(0, 60) || "produto";
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
-    Array.from(files).forEach((file) => {
-      if (file.size > 5 * 1024 * 1024) { toast.error("Imagem muito grande (máx 5MB)"); return; }
-      const reader = new FileReader();
-      reader.onload = () => setImages((prev) => [...prev, reader.result as string]);
-      reader.readAsDataURL(file);
-    });
+    const list = Array.from(files);
     e.target.value = "";
+    setUploadingImage(true);
+    try {
+      for (const file of list) {
+        if (file.size > 5 * 1024 * 1024) {
+          toast.error(`"${file.name}" muito grande (máx 5MB)`);
+          continue;
+        }
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+        const base = slugify(form.getValues("name") || "produto");
+        const path = `produtos/${base}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("mini-banners")
+          .upload(path, file, { contentType: file.type, upsert: false });
+        if (upErr) {
+          toast.error(`Falha ao enviar "${file.name}": ${upErr.message}`);
+          continue;
+        }
+        const { data: urlData } = supabase.storage.from("mini-banners").getPublicUrl(path);
+        setImages((prev) => [...prev, urlData.publicUrl]);
+      }
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
-  const removeImage = (index: number) => setImages((prev) => prev.filter((_, i) => i !== index));
+  const removeImage = (index: number) => {
+    setImages((prev) => {
+      const url = prev[index];
+      // Remove arquivo do storage se for nosso (mini-banners/produtos/)
+      const match = url?.match(/\/mini-banners\/(produtos\/[^?]+)/);
+      if (match) {
+        supabase.storage.from("mini-banners").remove([match[1]]).catch(() => {});
+      }
+      return prev.filter((_, i) => i !== index);
+    });
+  };
 
   const addVariationRow = () =>
     setVariations((prev) => [...prev, { name: "", price: "", in_stock: true }]);
@@ -212,10 +249,10 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
                     </button>
                   </div>
                 ))}
-                <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 hover:border-primary/50 transition-colors">
+                <label className={`flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 hover:border-primary/50 transition-colors ${uploadingImage ? "opacity-60 pointer-events-none" : ""}`}>
                   <ImagePlus className="h-6 w-6 text-muted-foreground" />
-                  <span className="text-[10px] text-muted-foreground mt-1">Adicionar</span>
-                  <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageUpload} />
+                  <span className="text-[10px] text-muted-foreground mt-1">{uploadingImage ? "Enviando..." : "Adicionar"}</span>
+                  <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageUpload} disabled={uploadingImage} />
                 </label>
               </div>
             </div>
