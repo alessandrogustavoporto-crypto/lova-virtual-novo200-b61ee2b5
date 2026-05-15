@@ -27,34 +27,40 @@ const PAGE_SIZE = 12;
 export default function AdminProducts() {
   const { products, deleteProduct } = useProducts();
   const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
+  const [categoryList, setCategoryList] = useState<{ key: string; label: string }[]>([]);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    supabase.from("categories").select("key, label").then(({ data }) => {
+    supabase.from("categories").select("key, label").order("display_order").then(({ data }) => {
       if (data) {
         const map: Record<string, string> = {};
         data.forEach((c) => { map[c.key] = c.label; });
         setCategoryMap(map);
+        setCategoryList(data);
       }
     });
   }, []);
 
-  const filtered = products.filter(
-    (p) =>
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.brand.toLowerCase().includes(search.toLowerCase()) ||
-      ((p as any).barcode ?? "").toString().toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = products.filter((p) => {
+    const q = search.toLowerCase();
+    const matchesSearch =
+      p.name.toLowerCase().includes(q) ||
+      p.brand.toLowerCase().includes(q) ||
+      ((p as any).barcode ?? "").toString().toLowerCase().includes(q);
+    const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  useEffect(() => { setPage(1); }, [search]);
+  useEffect(() => { setPage(1); }, [search, categoryFilter]);
 
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
