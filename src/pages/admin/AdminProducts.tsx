@@ -8,6 +8,7 @@ import { Plus, Pencil, Trash2, Search, Eye, EyeOff } from "lucide-react";
 import type { Product } from "@/contexts/ProductsContext";
 import ProductFormDialog from "@/components/admin/ProductFormDialog";
 import { supabase } from "@/integrations/supabase/client";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { logAdminAction } from "@/lib/adminLog";
 import {
   AlertDialog,
