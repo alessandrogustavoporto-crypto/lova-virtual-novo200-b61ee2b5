@@ -1,71 +1,46 @@
-# Plano: Apontar app para Supabase externo
+# Importar produtos Lysanda do Dental Cremer
 
-## Dados recebidos
-- **URL**: `https://twmgmucyokzjufeuqcux.supabase.co`
-- **Project ref**: `twmgmucyokzjufeuqcux`
-- **anon key**: recebida ✅
+Objetivo: trazer os 132 produtos da marca **Lysanda** (do site dentalcremer.com.br) para o catálogo do Pro-Dental, com nome, descrição, preço (PIX), preço promocional quando houver, e **imagens hospedadas no nosso próprio storage**.
 
-## ⚠️ Avisos críticos (leia antes de aprovar)
+## Etapas
 
-1. **Lovable Cloud não pode ser desativado** — ele continuará "órfão" no projeto, mas o app passará a usar seu Supabase externo.
-2. **Tipos TypeScript não serão mais auto-sincronizados.** Toda vez que mudar o schema no seu Supabase, você precisa rodar localmente:
-   ```
-   npx supabase gen types typescript --project-id twmgmucyokzjufeuqcux > src/integrations/supabase/types.ts
-   ```
-3. **Ferramentas Lovable de banco param de funcionar** com o novo Supabase: migration tool, painel Cloud → Users/Tables, secrets de edge functions, deploy de edge functions, linter — nada disso vai mais alcançar seu projeto externo. Você gerencia tudo pelo dashboard do Supabase.
-4. **Edge functions atuais (se houver) ficam no Cloud antigo** e não vão ser chamadas pelo app novo. Se precisar delas, terá que recriar manualmente no seu Supabase.
-5. **Realtime, Storage (banners/mini-banners) e Auth** precisam estar configurados no seu Supabase novo.
+1. **Coleta (scraping)**
+   - Percorrer todas as páginas da busca `term=lysanda` (6 páginas × 24 = 132 itens).
+   - Para cada produto capturar: nome, descrição curta, preço PIX, preço "de" (quando houver), categoria sugerida e URL da imagem principal.
+   - Resultado salvo em `/mnt/documents/lysanda_produtos.csv` (para você revisar antes de subir).
 
-## Pré-requisitos do seu lado (assumidos como prontos)
+2. **Download das imagens**
+   - Baixar a imagem principal de cada produto do CDN do Dental Cremer.
+   - Subir para um bucket público novo `product-images` no nosso storage (Lovable Cloud).
+   - Cada imagem fica em `product-images/lysanda/<slug>.jpg` e gera uma URL pública fixa nossa (independente do site origem).
+   - Migration cria o bucket + policies (leitura pública, escrita restrita).
 
-- [x] Schema criado (scripts `migration/01` a `08` rodados no SQL Editor)
-- [x] Buckets `banners` e `mini-banners` criados como públicos
-- [x] Tabela `user_roles` + ENUM `app_role` + função `has_role()` (do `migration/admin_auth_setup.sql`)
-- [x] Realtime habilitado para `maintenance_settings` e `orders`
-- [x] **Site URL** e **Redirect URLs** configurados em Authentication → URL Configuration
+3. **Importação no banco**
+   - Inserir os produtos na tabela `products` com:
+     - `brand = 'Lysanda'`
+     - `category` mapeada (cera, moldagem, profilaxia, ortodontia, esterilização, etc. — usar as categorias existentes)
+     - `price` = preço PIX "cheio" (sem desconto), ou usar PIX direto + `promo_price` quando houver "De/Por"
+     - `images` = `[URL pública do nosso storage]`
+     - `in_stock = true`, `visible = true`
+   - Antes de inserir, garantir que a marca **Lysanda** existe na tabela `brands` (insere se faltar).
 
-> Se algum desses estiver faltando, o app vai dar erro depois do switch. Confirme antes de aprovar.
+4. **Revisão no admin**
+   - Você abre `/admin/produtos`, confere preços/categorias e ajusta o que quiser.
 
-## O que vou fazer
+## Decisões que preciso confirmar
 
-### 1. Editar `.env`
-Trocar as 3 variáveis para apontar pro novo projeto:
-```
-VITE_SUPABASE_PROJECT_ID="twmgmucyokzjufeuqcux"
-VITE_SUPABASE_PUBLISHABLE_KEY="<sua anon key>"
-VITE_SUPABASE_URL="https://twmgmucyokzjufeuqcux.supabase.co"
-```
-
-### 2. Editar `src/integrations/supabase/client.ts`
-Substituir as variáveis `import.meta.env` por **valores hardcoded**, porque a Lovable sobrescreve esse arquivo automaticamente apontando pro Cloud. Hardcoding evita que ele seja restaurado.
-
-### 3. Substituir `src/integrations/supabase/types.ts`
-Vou colocar um placeholder mínimo (`Database = any`) com instruções no topo do arquivo. Você gera os tipos reais rodando o comando `supabase gen types` (item 2 dos avisos).
-
-### 4. Atualizar `supabase/config.toml`
-Trocar `project_id` para `twmgmucyokzjufeuqcux`.
-
-### 5. Criar admin (se ainda não existir)
-- Você cria o usuário em **Authentication → Users → Add user** (com `email_confirm: true`)
-- Me passa o `user_id` gerado
-- Eu te passo o SQL pra inserir em `user_roles` com `role='admin'` (você roda no SQL Editor)
-
-## Testes obrigatórios pós-switch
-
-- [ ] Página inicial carrega produtos (ou lista vazia se não populou)
-- [ ] Cadastro de usuário novo funciona
-- [ ] Login funciona
-- [ ] Login admin acessa `/admin`
-- [ ] Adicionar item ao carrinho persiste
-- [ ] Banners e mini-banners aparecem (se cadastrados)
-- [ ] Modo manutenção liga/desliga em tempo real
+- **Preço**: uso o **preço PIX** mostrado no site como `price` (e ignoro o "De"), ou prefere registrar o "De" como `price` e o PIX como `promo_price` (mostra desconto na loja)?
+- **Categoria**: posso mapear automaticamente (ex.: "Cera 7" → categoria *cera/moldagem*) usando as categorias que já existem no seu admin. Se nenhuma encaixar, marco como `consumo` e você reclassifica.
+- **Imagens**: aprovo baixar e re-hospedar no nosso storage (recomendado, evita link quebrado depois).
 
 ## Detalhes técnicos
 
-- O `client.ts` normalmente é "auto-gerenciado" pela Lovable, mas só é regenerado em operações ligadas ao Cloud. Como vamos pular esse fluxo, ele permanece com os valores hardcoded.
-- O `types.ts` placeholder vai gerar warnings de TypeScript em queries (`as any`), mas o app funciona. Rode `supabase gen types` o quanto antes pra restaurar a tipagem.
-- RLS: as policies atuais são `using (true)` em quase todas as tabelas. Se quer apertar segurança (ex.: usuário só vê seus próprios pedidos), me diga depois — é refator separado.
-
-## Aprovar este plano
-
-Ao clicar em **Implement plan**, eu executo os passos 1-4. O passo 5 (admin) depende de você criar o user no dashboard primeiro.
+- Scraping feito via `browser` tool, paginando `?term=lysanda&page=N`.
+- Imagens baixadas com `curl` para `/tmp/` e enviadas via `supabase--storage_upload`.
+- Bucket criado por migration:
+  ```text
+  product-images (public=true)
+  policies: SELECT público; INSERT/UPDATE/DELETE liberado (igual aos outros buckets do projeto)
+  ```
+- Inserção dos produtos via `supabase--insert` em lote.
+- Logs admin não são registrados (importação direta no banco, não passa pelo form).
