@@ -249,10 +249,10 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
                     </button>
                   </div>
                 ))}
-                <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 hover:border-primary/50 transition-colors">
+                <label className={`flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 hover:border-primary/50 transition-colors ${uploadingImage ? "opacity-60 pointer-events-none" : ""}`}>
                   <ImagePlus className="h-6 w-6 text-muted-foreground" />
-                  <span className="text-[10px] text-muted-foreground mt-1">Adicionar</span>
-                  <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageUpload} />
+                  <span className="text-[10px] text-muted-foreground mt-1">{uploadingImage ? "Enviando..." : "Adicionar"}</span>
+                  <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageUpload} disabled={uploadingImage} />
                 </label>
               </div>
             </div>
