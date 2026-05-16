@@ -310,8 +310,18 @@ export default function AdminPriceCheck() {
                 <TableRow key={r.id} className="h-9">
                   <TableCell className="py-1">
                     <div className="leading-tight">
-                      <p className="font-medium truncate max-w-md" title={r.name}>{r.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{r.brand}</p>
+                      <p className="font-medium truncate max-w-md flex items-center gap-1" title={r.name}>
+                        {r.name}
+                        {r.matchedBy === "url" && (
+                          <span title="Vinculado manualmente"><Link2 className="h-3 w-3 text-primary inline" /></span>
+                        )}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        {r.brand}
+                        {r.matchName && r.matchName.toLowerCase() !== r.name.toLowerCase() && (
+                          <span className="ml-1 italic">→ {r.matchName}</span>
+                        )}
+                      </p>
                     </div>
                   </TableCell>
                   <TableCell className="py-1 whitespace-nowrap">R$ {r.myPrice.toFixed(2)}</TableCell>
