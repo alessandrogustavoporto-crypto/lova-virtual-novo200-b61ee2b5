@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { useProducts } from "@/contexts/ProductsContext";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +7,38 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, RefreshCw, ExternalLink, Search } from "lucide-react";
 import { toast } from "sonner";
+
+const SHCODE = "SH-743969";
+
+async function fetchBrandFromSmarthint(brandSlug: string) {
+  const items: { name: string; price: number; link: string }[] = [];
+  const seen = new Set<string>();
+  for (let offset = 0; offset < 1200; offset += 42) {
+    const url = `https://searches.smarthint.co/v3/hotsite?shcode=${SHCODE}&url=${encodeURIComponent(brandSlug)}&from=${offset}&size=42`;
+    const res = await fetch(url);
+    if (!res.ok) break;
+    const json = await res.json();
+    const prods: any[] = json?.SearchResult?.Products || [];
+    if (prods.length === 0) break;
+    for (const p of prods) {
+      const id = p.Id || p.ProductId;
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const avail = (p.Availability || "").toString().toLowerCase().replace(/\s+/g, "");
+      if (avail !== "instock") continue;
+      const sale = Number(p.SalePrice || 0);
+      const price = Number(p.Price || 0);
+      const finalPrice = sale > 0 && sale < price ? sale : price;
+      if (!finalPrice) continue;
+      let link = (p.Link || "").toString();
+      if (link.startsWith("//")) link = "https:" + link;
+      items.push({ name: p.Title, price: finalPrice, link });
+    }
+    if (prods.length < 42) break;
+  }
+  return items;
+}
+
 
 function norm(s: string): string {
   return s
