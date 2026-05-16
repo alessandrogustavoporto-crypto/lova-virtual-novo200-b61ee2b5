@@ -401,17 +401,23 @@ export default function PDV() {
                   >
                     Anterior
                   </Button>
-                  {Array.from({ length: totalProductPages }, (_, i) => i + 1).map((n) => (
-                    <Button
-                      key={n}
-                      size="sm"
-                      variant={n === productPage ? "default" : "outline"}
-                      className="h-8 w-8 p-0"
-                      onClick={() => setProductPage(n)}
-                    >
-                      {n}
-                    </Button>
-                  ))}
+                  {(() => {
+                    const WINDOW = 10;
+                    let start = Math.max(1, productPage - Math.floor(WINDOW / 2));
+                    let end = Math.min(totalProductPages, start + WINDOW - 1);
+                    start = Math.max(1, end - WINDOW + 1);
+                    return Array.from({ length: end - start + 1 }, (_, i) => start + i).map((n) => (
+                      <Button
+                        key={n}
+                        size="sm"
+                        variant={n === productPage ? "default" : "outline"}
+                        className="h-8 w-8 p-0"
+                        onClick={() => setProductPage(n)}
+                      >
+                        {n}
+                      </Button>
+                    ));
+                  })()}
                   <Button
                     size="sm"
                     variant="outline"
