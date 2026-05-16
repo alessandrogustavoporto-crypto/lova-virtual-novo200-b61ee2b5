@@ -31,6 +31,7 @@ const Index = () => {
   const navigationType = useNavigationType();
   const [categoryLabels, setCategoryLabels] = useState<Record<string, string>>({});
   const allProductsRef = useRef<HTMLElement | null>(null);
+  const promosRef = useRef<HTMLElement | null>(null);
 
   // When returning (POP) from a product detail, scroll directly to the clicked card.
   // This is robust to layout shifts (banner cycling, image loading, products hydrating).
