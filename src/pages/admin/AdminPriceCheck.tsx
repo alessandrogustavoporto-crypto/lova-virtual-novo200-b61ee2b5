@@ -78,13 +78,15 @@ type Row = {
 };
 
 export default function AdminPriceCheck() {
-  const { products } = useProducts();
+  const { products, refresh } = useProducts();
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
-  const [filter, setFilter] = useState<"all" | "higher" | "lower" | "missing">("all");
+  const [filter, setFilter] = useState<"all" | "higher" | "lower" | "missing" | "linked">("all");
   const [search, setSearch] = useState("");
   const [lastRun, setLastRun] = useState<Date | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [editing, setEditing] = useState<{ id: string; name: string; url: string } | null>(null);
+  const [savingLink, setSavingLink] = useState(false);
 
   const brands = useMemo(() => {
     const set = new Set<string>();
