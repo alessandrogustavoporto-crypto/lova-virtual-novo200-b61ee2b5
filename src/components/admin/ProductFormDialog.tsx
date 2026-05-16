@@ -18,6 +18,7 @@ import { logAdminAction } from "@/lib/adminLog";
 
 const schema = z.object({
   name: z.string().min(1, "Nome obrigatório").max(200),
+  subtitle: z.string().max(300).optional(),
   description: z.string().min(1, "Descrição obrigatória").max(1000),
   price: z.coerce.number().positive("Preço deve ser positivo"),
   promoPrice: z.coerce.number().positive().optional().or(z.literal("")),
