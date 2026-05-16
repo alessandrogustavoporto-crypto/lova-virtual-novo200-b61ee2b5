@@ -235,17 +235,25 @@ export default function AdminProducts() {
             <Button variant="outline" size="sm" className="h-7 px-2" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
               Anterior
             </Button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-              <Button
-                key={n}
-                variant={n === currentPage ? "default" : "outline"}
-                size="sm"
-                className="h-7 w-7 p-0"
-                onClick={() => setPage(n)}
-              >
-                {n}
-              </Button>
-            ))}
+            {(() => {
+              const WINDOW = 20;
+              const start = Math.min(
+                Math.max(1, currentPage - Math.floor(WINDOW / 2)),
+                Math.max(1, totalPages - WINDOW + 1),
+              );
+              const end = Math.min(totalPages, start + WINDOW - 1);
+              return Array.from({ length: end - start + 1 }, (_, i) => start + i).map((n) => (
+                <Button
+                  key={n}
+                  variant={n === currentPage ? "default" : "outline"}
+                  size="sm"
+                  className="h-7 w-7 p-0"
+                  onClick={() => setPage(n)}
+                >
+                  {n}
+                </Button>
+              ));
+            })()}
             <Button variant="outline" size="sm" className="h-7 px-2" disabled={currentPage === totalPages} onClick={() => setPage(currentPage + 1)}>
               Próxima
             </Button>
