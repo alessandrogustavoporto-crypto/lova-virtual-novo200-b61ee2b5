@@ -185,7 +185,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       has_variations: !!product.has_variations,
       subtitle: product.subtitle || null,
     } as any;
-    const { data, error } = await supabase.from("products").insert(insert).select().single();
+    const { data, error } = await supabase.from("products").insert(insert as any).select().single();
     if (!error && data && product.has_variations) {
       await syncVariations(data.id, product.variations);
     }
