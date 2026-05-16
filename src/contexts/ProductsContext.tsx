@@ -169,7 +169,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const addProduct = useCallback(async (product: any) => {
-    const insert: TablesInsert<"products"> & { has_variations?: boolean } = {
+    const insert: TablesInsert<"products"> & { has_variations?: boolean; subtitle?: string | null } = {
       name: product.name,
       description: product.description,
       price: product.price,
@@ -183,6 +183,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       in_stock: product.inStock,
       images: product.images,
       has_variations: !!product.has_variations,
+      subtitle: product.subtitle || null,
     } as any;
     const { data, error } = await supabase.from("products").insert(insert).select().single();
     if (!error && data && product.has_variations) {
