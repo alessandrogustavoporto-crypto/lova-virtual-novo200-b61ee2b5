@@ -15,6 +15,7 @@ import {
   PaginationPrevious,
   PaginationEllipsis,
 } from "@/components/ui/pagination";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const PAGE_SIZE = 24;
 
@@ -23,6 +24,7 @@ const Index = () => {
   const categoryFilter = searchParams.get("categoria");
   const searchQuery = searchParams.get("busca")?.toLowerCase() ?? "";
   const pageParam = parseInt(searchParams.get("p") || "1", 10);
+  const sortParam = searchParams.get("ordenar") || "relevancia";
   const { products } = useProducts();
   const navigationType = useNavigationType();
   const [categoryLabels, setCategoryLabels] = useState<Record<string, string>>({});
@@ -111,8 +113,13 @@ const Index = () => {
           ((p as any).barcode ?? "").toString().toLowerCase().includes(searchQuery)
       );
     }
+    if (sortParam === "preco-asc") {
+      result = [...result].sort((a, b) => (a.promoPrice ?? a.price) - (b.promoPrice ?? b.price));
+    } else if (sortParam === "preco-desc") {
+      result = [...result].sort((a, b) => (b.promoPrice ?? b.price) - (a.promoPrice ?? a.price));
+    }
     return result;
-  }, [categoryFilter, searchQuery, products]);
+  }, [categoryFilter, searchQuery, sortParam, products]);
 
   const promos = useMemo(() => products.filter((p) => p.promoPrice != null && (p as any).visible !== false), [products]);
 
@@ -186,13 +193,34 @@ const Index = () => {
       )}
 
       <section ref={allProductsRef} className="scroll-mt-20">
-        <h2 className="mb-4 text-xl font-bold text-foreground">
-          {categoryFilter
-            ? categoryLabels[categoryFilter] ?? "Produtos"
-            : searchQuery
-            ? `Resultados para "${searchQuery}"`
-            : "Todos os Produtos"}
-        </h2>
+        <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
+          <h2 className="text-xl font-bold text-foreground">
+            {categoryFilter
+              ? categoryLabels[categoryFilter] ?? "Produtos"
+              : searchQuery
+              ? `Resultados para "${searchQuery}"`
+              : "Todos os Produtos"}
+          </h2>
+          <Select
+            value={sortParam}
+            onValueChange={(v) => {
+              const next = new URLSearchParams(searchParams);
+              if (v === "relevancia") next.delete("ordenar");
+              else next.set("ordenar", v);
+              next.delete("p");
+              setSearchParams(next);
+            }}
+          >
+            <SelectTrigger className="w-52">
+              <SelectValue placeholder="Ordenar por" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="relevancia">Relevância</SelectItem>
+              <SelectItem value="preco-asc">Preço: mais barato</SelectItem>
+              <SelectItem value="preco-desc">Preço: mais caro</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         {filtered.length === 0 ? (
           <p className="text-muted-foreground py-12 text-center">Nenhum produto encontrado.</p>
         ) : (
