@@ -1,0 +1,257 @@
+import { useMemo, useState } from "react";
+import { useProducts } from "@/contexts/ProductsContext";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2, RefreshCw, ExternalLink, Search } from "lucide-react";
+import { toast } from "sonner";
+
+function norm(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\bgolgran\b|\bmillennium\b|\bmillenium\b|\bvigodent\b/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+type Row = {
+  id: string;
+  name: string;
+  brand: string;
+  myPrice: number;
+  theirPrice: number | null;
+  diff: number | null;
+  diffPct: number | null;
+  link: string | null;
+  matchName: string | null;
+};
+
+export default function AdminPriceCheck() {
+  const { products } = useProducts();
+  const [loading, setLoading] = useState(false);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [filter, setFilter] = useState<"all" | "higher" | "lower" | "missing">("all");
+  const [search, setSearch] = useState("");
+  const [lastRun, setLastRun] = useState<Date | null>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+
+  const brands = useMemo(() => {
+    const set = new Set<string>();
+    products.forEach((p) => p.brand && set.add(p.brand));
+    return [...set];
+  }, [products]);
+
+  const runScan = async () => {
+    setLoading(true);
+    try {
+      const brandSlugs = brands.map((b) => b.toLowerCase());
+      const { data, error } = await supabase.functions.invoke("price-check", {
+        body: { brands: brandSlugs },
+      });
+      if (error) throw error;
+      if (!data?.ok) throw new Error(data?.error || "Falha na varredura");
+      setCounts(data.counts || {});
+
+      const idx: Record<string, Record<string, { price: number; link: string; name: string }>> = data.index || {};
+      const out: Row[] = products
+        .filter((p) => (p as any).visible !== false)
+        .map((p) => {
+          const brandKey = p.brand.toLowerCase();
+          const match = idx[brandKey]?.[norm(p.name)];
+          const myPrice = p.promoPrice ?? p.price;
+          const theirPrice = match?.price ?? null;
+          const diff = theirPrice != null ? myPrice - theirPrice : null;
+          const diffPct = theirPrice != null && theirPrice > 0 ? (diff! / theirPrice) * 100 : null;
+          return {
+            id: p.id,
+            name: p.name,
+            brand: p.brand,
+            myPrice,
+            theirPrice,
+            diff,
+            diffPct,
+            link: match?.link ?? null,
+            matchName: match?.name ?? null,
+          };
+        });
+
+      setRows(out);
+      setLastRun(new Date());
+      toast.success(`Varredura concluída: ${out.filter((r) => r.theirPrice != null).length} produtos comparados`);
+    } catch (e: any) {
+      toast.error(`Erro: ${e.message || e}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filtered = useMemo(() => {
+    let list = rows;
+    if (filter === "higher") list = list.filter((r) => r.diff != null && r.diff > 0);
+    else if (filter === "lower") list = list.filter((r) => r.diff != null && r.diff < 0);
+    else if (filter === "missing") list = list.filter((r) => r.theirPrice == null);
+    if (search) {
+      const q = search.toLowerCase();
+      list = list.filter((r) => r.name.toLowerCase().includes(q) || r.brand.toLowerCase().includes(q));
+    }
+    // Sort: higher diff first when higher, lower (more negative) first when lower
+    if (filter === "higher") list = [...list].sort((a, b) => (b.diff ?? 0) - (a.diff ?? 0));
+    else if (filter === "lower") list = [...list].sort((a, b) => (a.diff ?? 0) - (b.diff ?? 0));
+    return list;
+  }, [rows, filter, search]);
+
+  const stats = useMemo(() => {
+    const compared = rows.filter((r) => r.theirPrice != null);
+    return {
+      total: rows.length,
+      compared: compared.length,
+      higher: compared.filter((r) => (r.diff ?? 0) > 0).length,
+      lower: compared.filter((r) => (r.diff ?? 0) < 0).length,
+      equal: compared.filter((r) => (r.diff ?? 0) === 0).length,
+      missing: rows.length - compared.length,
+    };
+  }, [rows]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 className="text-2xl font-bold text-foreground">Verificar Preços</h2>
+          <p className="text-sm text-muted-foreground">
+            Compara os preços dos seus produtos com os da Dental Cremer.
+          </p>
+        </div>
+        <Button onClick={runScan} disabled={loading}>
+          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+          {loading ? "Varrendo..." : "Fazer Varredura"}
+        </Button>
+      </div>
+
+      {lastRun && (
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
+          <div className="rounded-lg border bg-card p-3">
+            <div className="text-muted-foreground text-xs">Comparados</div>
+            <div className="text-lg font-bold">{stats.compared}/{stats.total}</div>
+          </div>
+          <div className="rounded-lg border bg-card p-3">
+            <div className="text-muted-foreground text-xs">Meus mais caros</div>
+            <div className="text-lg font-bold text-destructive">{stats.higher}</div>
+          </div>
+          <div className="rounded-lg border bg-card p-3">
+            <div className="text-muted-foreground text-xs">Meus mais baratos</div>
+            <div className="text-lg font-bold text-green-600">{stats.lower}</div>
+          </div>
+          <div className="rounded-lg border bg-card p-3">
+            <div className="text-muted-foreground text-xs">Iguais</div>
+            <div className="text-lg font-bold">{stats.equal}</div>
+          </div>
+          <div className="rounded-lg border bg-card p-3">
+            <div className="text-muted-foreground text-xs">Sem correspondência</div>
+            <div className="text-lg font-bold text-muted-foreground">{stats.missing}</div>
+          </div>
+        </div>
+      )}
+
+      {rows.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full max-w-sm">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Buscar produto..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Select value={filter} onValueChange={(v) => setFilter(v as any)}>
+            <SelectTrigger className="w-64">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="higher">Meu preço mais caro</SelectItem>
+              <SelectItem value="lower">Meu preço mais barato</SelectItem>
+              <SelectItem value="missing">Sem correspondência</SelectItem>
+            </SelectContent>
+          </Select>
+          {lastRun && (
+            <span className="text-xs text-muted-foreground ml-auto">
+              Última varredura: {lastRun.toLocaleString("pt-BR")}
+            </span>
+          )}
+        </div>
+      )}
+
+      {rows.length === 0 && !loading && (
+        <div className="rounded-lg border bg-card p-12 text-center text-muted-foreground">
+          Clique em <strong>Fazer Varredura</strong> para comparar os preços com a Dental Cremer.
+        </div>
+      )}
+
+      {rows.length > 0 && (
+        <div className="rounded-lg border bg-card text-xs">
+          <Table>
+            <TableHeader>
+              <TableRow className="h-8">
+                <TableHead className="py-1">Produto</TableHead>
+                <TableHead className="py-1 w-[100px]">Meu preço</TableHead>
+                <TableHead className="py-1 w-[120px]">Dental Cremer</TableHead>
+                <TableHead className="py-1 w-[120px]">Diferença</TableHead>
+                <TableHead className="py-1 w-[60px]"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.slice(0, 500).map((r) => (
+                <TableRow key={r.id} className="h-9">
+                  <TableCell className="py-1">
+                    <div className="leading-tight">
+                      <p className="font-medium truncate max-w-md" title={r.name}>{r.name}</p>
+                      <p className="text-[10px] text-muted-foreground">{r.brand}</p>
+                    </div>
+                  </TableCell>
+                  <TableCell className="py-1 whitespace-nowrap">R$ {r.myPrice.toFixed(2)}</TableCell>
+                  <TableCell className="py-1 whitespace-nowrap">
+                    {r.theirPrice != null ? `R$ ${r.theirPrice.toFixed(2)}` : <span className="text-muted-foreground">—</span>}
+                  </TableCell>
+                  <TableCell className="py-1 whitespace-nowrap">
+                    {r.diff == null ? (
+                      <span className="text-muted-foreground">—</span>
+                    ) : r.diff === 0 ? (
+                      <Badge variant="secondary" className="text-[10px] px-1.5 py-0">Igual</Badge>
+                    ) : r.diff > 0 ? (
+                      <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
+                        +R$ {r.diff.toFixed(2)} ({r.diffPct!.toFixed(1)}%)
+                      </Badge>
+                    ) : (
+                      <Badge className="text-[10px] px-1.5 py-0 bg-green-600 hover:bg-green-700">
+                        −R$ {Math.abs(r.diff).toFixed(2)} ({r.diffPct!.toFixed(1)}%)
+                      </Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="py-1 text-right">
+                    {r.link && (
+                      <a href={r.link} target="_blank" rel="noreferrer" title={r.matchName ?? "Ver na Dental Cremer"}>
+                        <ExternalLink className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground inline" />
+                      </a>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {filtered.length > 500 && (
+            <div className="p-3 text-center text-xs text-muted-foreground">
+              Mostrando 500 de {filtered.length} resultados. Refine a busca.
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

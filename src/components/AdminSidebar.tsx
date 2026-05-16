@@ -1,4 +1,4 @@
-import { Package, ShoppingCart, BarChart3, ArrowLeft, ImageIcon, Tags, Award, Percent, LayoutGrid, Users, Wrench, UserCog, ScrollText, DollarSign, Store, ShieldCheck } from "lucide-react";
+import { Package, ShoppingCart, BarChart3, ArrowLeft, ImageIcon, Tags, Award, Percent, LayoutGrid, Users, Wrench, UserCog, ScrollText, DollarSign, Store, ShieldCheck, TrendingUp } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, Link } from "react-router-dom";
 import {
@@ -29,6 +29,7 @@ const items = [
   { title: "Produtos", url: "/admin/produtos", icon: Package, key: "produtos" },
   { title: "Promoções Ativas", url: "/admin/promocoes", icon: Percent, key: "promocoes" },
   { title: "Usuários", url: "/admin/usuarios", icon: UserCog, key: "usuarios" },
+  { title: "Verificar Preços", url: "/admin/precos", icon: TrendingUp, key: "precos" },
 ];
 
 export function AdminSidebar() {
