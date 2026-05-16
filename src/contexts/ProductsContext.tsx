@@ -66,10 +66,36 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       .lt("promo_expiry", today)
       .not("promo_price", "is", null);
 
-    const [{ data: prodData }, { data: varData }] = await Promise.all([
-      supabase.from("products").select("*").order("created_at", { ascending: false }),
-      supabase.from("product_variations" as any).select("*").order("display_order", { ascending: true }),
-    ]) as any;
+    // Paginate to bypass Supabase's default 1000-row limit
+    const PAGE_SIZE = 1000;
+    const fetchAllProducts = async () => {
+      const all: any[] = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error } = await supabase
+          .from("products")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .range(from, from + PAGE_SIZE - 1);
+        if (error || !data) break;
+        all.push(...data);
+        if (data.length < PAGE_SIZE) break;
+      }
+      return all;
+    };
+    const fetchAllVariations = async () => {
+      const all: any[] = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error } = await (supabase.from("product_variations" as any) as any)
+          .select("*")
+          .order("display_order", { ascending: true })
+          .range(from, from + PAGE_SIZE - 1);
+        if (error || !data) break;
+        all.push(...data);
+        if (data.length < PAGE_SIZE) break;
+      }
+      return all;
+    };
+    const [prodData, varData] = await Promise.all([fetchAllProducts(), fetchAllVariations()]);
 
     if (prodData) {
       const variationsByProduct = new Map<string, ProductVariation[]>();
