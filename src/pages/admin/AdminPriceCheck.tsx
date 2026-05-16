@@ -5,8 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, RefreshCw, ExternalLink, Search } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Loader2, RefreshCw, ExternalLink, Search, Link2, Link2Off } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const SHCODE = "SH-743969";
 
@@ -51,6 +53,16 @@ function norm(s: string): string {
     .trim();
 }
 
+function normUrl(u: string): string {
+  if (!u) return "";
+  try {
+    const url = new URL(u.startsWith("http") ? u : "https://" + u);
+    return (url.hostname + url.pathname).toLowerCase().replace(/\/+$/, "");
+  } catch {
+    return u.toLowerCase().replace(/^https?:\/\//, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  }
+}
+
 type Row = {
   id: string;
   name: string;
@@ -61,16 +73,20 @@ type Row = {
   diffPct: number | null;
   link: string | null;
   matchName: string | null;
+  manualUrl: string | null;
+  matchedBy: "url" | "name" | null;
 };
 
 export default function AdminPriceCheck() {
-  const { products } = useProducts();
+  const { products, refresh } = useProducts();
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
-  const [filter, setFilter] = useState<"all" | "higher" | "lower" | "missing">("all");
+  const [filter, setFilter] = useState<"all" | "higher" | "lower" | "missing" | "linked">("all");
   const [search, setSearch] = useState("");
   const [lastRun, setLastRun] = useState<Date | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [editing, setEditing] = useState<{ id: string; name: string; url: string } | null>(null);
+  const [savingLink, setSavingLink] = useState(false);
 
   const brands = useMemo(() => {
     const set = new Set<string>();
@@ -82,7 +98,8 @@ export default function AdminPriceCheck() {
     setLoading(true);
     try {
       const brandSlugs = brands.map((b) => b.toLowerCase());
-      const idx: Record<string, Record<string, { price: number; link: string; name: string }>> = {};
+      const idxName: Record<string, Record<string, { price: number; link: string; name: string }>> = {};
+      const idxUrl: Record<string, { price: number; link: string; name: string }> = {};
       const countsLocal: Record<string, number> = {};
       await Promise.all(
         brandSlugs.map(async (slug) => {
@@ -95,11 +112,15 @@ export default function AdminPriceCheck() {
               if (!m[k] || it.price < m[k].price) {
                 m[k] = { price: it.price, link: it.link, name: it.name };
               }
+              const uk = normUrl(it.link);
+              if (uk && (!idxUrl[uk] || it.price < idxUrl[uk].price)) {
+                idxUrl[uk] = { price: it.price, link: it.link, name: it.name };
+              }
             }
-            idx[slug] = m;
+            idxName[slug] = m;
           } catch (e) {
             console.error("brand failed", slug, e);
-            idx[slug] = {};
+            idxName[slug] = {};
             countsLocal[slug] = 0;
           }
         })
@@ -110,7 +131,17 @@ export default function AdminPriceCheck() {
         .filter((p) => (p as any).visible !== false)
         .map((p) => {
           const brandKey = p.brand.toLowerCase();
-          const match = idx[brandKey]?.[norm(p.name)];
+          const manualUrl = ((p as any).dentalcremer_url as string | null) || null;
+          let match: { price: number; link: string; name: string } | undefined;
+          let matchedBy: "url" | "name" | null = null;
+          if (manualUrl) {
+            match = idxUrl[normUrl(manualUrl)];
+            if (match) matchedBy = "url";
+          }
+          if (!match) {
+            match = idxName[brandKey]?.[norm(p.name)];
+            if (match) matchedBy = "name";
+          }
           const myPrice = p.promoPrice ?? p.price;
           const theirPrice = match?.price ?? null;
           const diff = theirPrice != null ? myPrice - theirPrice : null;
@@ -123,8 +154,10 @@ export default function AdminPriceCheck() {
             theirPrice,
             diff,
             diffPct,
-            link: match?.link ?? null,
+            link: match?.link ?? manualUrl ?? null,
             matchName: match?.name ?? null,
+            manualUrl,
+            matchedBy,
           };
         });
 
@@ -138,11 +171,29 @@ export default function AdminPriceCheck() {
     }
   };
 
+  const saveManualLink = async () => {
+    if (!editing) return;
+    setSavingLink(true);
+    const url = editing.url.trim() || null;
+    const { error } = await supabase.from("products").update({ dentalcremer_url: url } as any).eq("id", editing.id);
+    setSavingLink(false);
+    if (error) {
+      toast.error("Erro ao salvar link: " + error.message);
+      return;
+    }
+    toast.success(url ? "Link vinculado" : "Link removido");
+    // Update local row immediately
+    setRows((rs) => rs.map((r) => (r.id === editing.id ? { ...r, manualUrl: url } : r)));
+    setEditing(null);
+    await refresh();
+  };
+
   const filtered = useMemo(() => {
     let list = rows;
     if (filter === "higher") list = list.filter((r) => r.diff != null && r.diff > 0);
     else if (filter === "lower") list = list.filter((r) => r.diff != null && r.diff < 0);
     else if (filter === "missing") list = list.filter((r) => r.theirPrice == null);
+    else if (filter === "linked") list = list.filter((r) => !!r.manualUrl);
     if (search) {
       const q = search.toLowerCase();
       list = list.filter((r) => r.name.toLowerCase().includes(q) || r.brand.toLowerCase().includes(q));
@@ -225,6 +276,7 @@ export default function AdminPriceCheck() {
               <SelectItem value="higher">Meu preço mais caro</SelectItem>
               <SelectItem value="lower">Meu preço mais barato</SelectItem>
               <SelectItem value="missing">Sem correspondência</SelectItem>
+              <SelectItem value="linked">Com link manual</SelectItem>
             </SelectContent>
           </Select>
           {lastRun && (
@@ -250,7 +302,7 @@ export default function AdminPriceCheck() {
                 <TableHead className="py-1 w-[100px]">Meu preço</TableHead>
                 <TableHead className="py-1 w-[120px]">Dental Cremer</TableHead>
                 <TableHead className="py-1 w-[120px]">Diferença</TableHead>
-                <TableHead className="py-1 w-[60px]"></TableHead>
+                <TableHead className="py-1 w-[90px] text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -258,8 +310,18 @@ export default function AdminPriceCheck() {
                 <TableRow key={r.id} className="h-9">
                   <TableCell className="py-1">
                     <div className="leading-tight">
-                      <p className="font-medium truncate max-w-md" title={r.name}>{r.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{r.brand}</p>
+                      <p className="font-medium truncate max-w-md flex items-center gap-1" title={r.name}>
+                        {r.name}
+                        {r.matchedBy === "url" && (
+                          <span title="Vinculado manualmente"><Link2 className="h-3 w-3 text-primary inline" /></span>
+                        )}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        {r.brand}
+                        {r.matchName && r.matchName.toLowerCase() !== r.name.toLowerCase() && (
+                          <span className="ml-1 italic">→ {r.matchName}</span>
+                        )}
+                      </p>
                     </div>
                   </TableCell>
                   <TableCell className="py-1 whitespace-nowrap">R$ {r.myPrice.toFixed(2)}</TableCell>
@@ -281,12 +343,24 @@ export default function AdminPriceCheck() {
                       </Badge>
                     )}
                   </TableCell>
-                  <TableCell className="py-1 text-right">
+                  <TableCell className="py-1 text-right whitespace-nowrap">
                     {r.link && (
-                      <a href={r.link} target="_blank" rel="noreferrer" title={r.matchName ?? "Ver na Dental Cremer"}>
+                      <a href={r.link} target="_blank" rel="noreferrer" title={r.matchName ?? "Ver na Dental Cremer"} className="inline-block mr-1.5">
                         <ExternalLink className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground inline" />
                       </a>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setEditing({ id: r.id, name: r.name, url: r.manualUrl ?? "" })}
+                      title={r.manualUrl ? "Editar vínculo manual" : "Vincular URL da Dental Cremer"}
+                      className="inline-flex"
+                    >
+                      {r.manualUrl ? (
+                        <Link2 className="h-3.5 w-3.5 text-primary hover:opacity-80 inline" />
+                      ) : (
+                        <Link2Off className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground inline" />
+                      )}
+                    </button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -299,6 +373,41 @@ export default function AdminPriceCheck() {
           )}
         </div>
       )}
+
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Vincular produto à Dental Cremer</DialogTitle>
+          </DialogHeader>
+          {editing && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground line-clamp-2">{editing.name}</p>
+              <div className="space-y-1">
+                <label className="text-xs font-medium">URL do produto na Dental Cremer</label>
+                <Input
+                  placeholder="https://www.dentalcremer.com.br/produto..."
+                  value={editing.url}
+                  onChange={(e) => setEditing({ ...editing, url: e.target.value })}
+                  autoFocus
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  Use quando o nome do produto não bate automaticamente (ex.: gramaturas/quantidades diferentes).
+                  Deixe em branco para remover o vínculo.
+                </p>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditing(null)} disabled={savingLink}>
+              Cancelar
+            </Button>
+            <Button onClick={saveManualLink} disabled={savingLink}>
+              {savingLink && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Salvar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
