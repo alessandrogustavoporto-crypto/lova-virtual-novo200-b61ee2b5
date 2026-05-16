@@ -21,6 +21,10 @@ const BRAND_ALIASES: Record<string, { terms: string[]; brands: string[] }> = {
     terms: ["3m-espe", "solventum", "filtek", "relyx", "single bond", "sof-lex", "scotchbond", "vitremer", "express xt"],
     brands: ["3m", "3m espe", "solventum"],
   },
+  golgran: {
+    terms: ["golgran", "millennium", "millenium", "ice"],
+    brands: ["golgran", "millennium", "millenium", "ice"],
+  },
 };
 
 function compactText(value: string): string {
@@ -138,6 +142,38 @@ function norm(s: string): string {
     .trim();
 }
 
+const GENERIC_MATCH_WORDS = new Set(["de", "da", "do", "das", "dos", "para", "com", "sem", "tipo", "kit", "refil", "und", "unid", "n", "no"]);
+
+function tokens(value: string): string[] {
+  return norm(value)
+    .split(" ")
+    .filter((word) => word.length > 1 && !GENERIC_MATCH_WORDS.has(word));
+}
+
+function tokenScore(a: string, b: string): number {
+  const left = new Set(tokens(a));
+  const right = new Set(tokens(b));
+  if (left.size === 0 || right.size === 0) return 0;
+  let hits = 0;
+  left.forEach((word) => {
+    if (right.has(word)) hits += 1;
+  });
+  const coverage = hits / left.size;
+  const precision = hits / right.size;
+  return coverage * 0.7 + precision * 0.3;
+}
+
+function findBestNameMatch(name: string, candidates: { price: number; link: string; name: string }[]) {
+  let best: { item: { price: number; link: string; name: string }; score: number } | null = null;
+  for (const item of candidates) {
+    const score = tokenScore(name, item.name);
+    if (!best || score > best.score || (score === best.score && item.price < best.item.price)) {
+      best = { item, score };
+    }
+  }
+  return best && best.score >= 0.78 ? best.item : undefined;
+}
+
 function normUrl(u: string): string {
   if (!u) return "";
   try {
@@ -183,6 +219,7 @@ export default function AdminPriceCheck() {
     setLoading(true);
     try {
       const idxName: Record<string, Record<string, { price: number; link: string; name: string }>> = {};
+      const candidatesByBrand: Record<string, { price: number; link: string; name: string }[]> = {};
       const idxUrl: Record<string, { price: number; link: string; name: string }> = {};
       const countsLocal: Record<string, number> = {};
       await Promise.all(
@@ -191,6 +228,7 @@ export default function AdminPriceCheck() {
           try {
             const list = await fetchBrandFromSmarthint(brandRaw);
             countsLocal[slug] = list.length;
+            candidatesByBrand[slug] = list;
             const m: Record<string, { price: number; link: string; name: string }> = {};
             for (const it of list) {
               const k = norm(it.name);
@@ -225,6 +263,10 @@ export default function AdminPriceCheck() {
           }
           if (!match) {
             match = idxName[brandKey]?.[norm(p.name)];
+            if (match) matchedBy = "name";
+          }
+          if (!match) {
+            match = findBestNameMatch(p.name, candidatesByBrand[brandKey] ?? []);
             if (match) matchedBy = "name";
           }
           const myPrice = p.promoPrice ?? p.price;
