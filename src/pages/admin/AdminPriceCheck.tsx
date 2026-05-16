@@ -12,9 +12,34 @@ import { supabase } from "@/integrations/supabase/client";
 
 const SHCODE = "SH-743969";
 
+function pushProduct(
+  p: any,
+  seen: Set<string>,
+  items: { name: string; price: number; link: string }[],
+  brandFilter?: string,
+) {
+  const id = p.Id || p.ProductId;
+  if (!id || seen.has(id)) return;
+  const avail = (p.Availability || "").toString().toLowerCase().replace(/\s+/g, "");
+  if (avail !== "instock") return;
+  if (brandFilter) {
+    const b = (p.Brand || "").toString().toLowerCase();
+    if (!b.includes(brandFilter)) return;
+  }
+  const sale = Number(p.SalePrice || 0);
+  const price = Number(p.Price || 0);
+  const finalPrice = sale > 0 && sale < price ? sale : price;
+  if (!finalPrice) return;
+  let link = (p.Link || "").toString();
+  if (link.startsWith("//")) link = "https:" + link;
+  seen.add(id);
+  items.push({ name: p.Title, price: finalPrice, link });
+}
+
 async function fetchBrandFromSmarthint(brandSlug: string) {
   const items: { name: string; price: number; link: string }[] = [];
   const seen = new Set<string>();
+  // 1) Try hotsite (brand landing page)
   for (let offset = 0; offset < 1200; offset += 42) {
     const url = `https://searches.smarthint.co/v3/hotsite?shcode=${SHCODE}&url=${encodeURIComponent(brandSlug)}&from=${offset}&size=42`;
     const res = await fetch(url);
@@ -22,21 +47,23 @@ async function fetchBrandFromSmarthint(brandSlug: string) {
     const json = await res.json();
     const prods: any[] = json?.SearchResult?.Products || [];
     if (prods.length === 0) break;
-    for (const p of prods) {
-      const id = p.Id || p.ProductId;
-      if (!id || seen.has(id)) continue;
-      seen.add(id);
-      const avail = (p.Availability || "").toString().toLowerCase().replace(/\s+/g, "");
-      if (avail !== "instock") continue;
-      const sale = Number(p.SalePrice || 0);
-      const price = Number(p.Price || 0);
-      const finalPrice = sale > 0 && sale < price ? sale : price;
-      if (!finalPrice) continue;
-      let link = (p.Link || "").toString();
-      if (link.startsWith("//")) link = "https:" + link;
-      items.push({ name: p.Title, price: finalPrice, link });
-    }
+    for (const p of prods) pushProduct(p, seen, items);
     if (prods.length < 42) break;
+  }
+  // 2) Fallback: brands without hotsite — search by term and filter by Brand
+  if (items.length === 0) {
+    try {
+      const res = await fetch(
+        `https://searches.smarthint.co/v3/Search/GetSuggestionTerms?shcode=${SHCODE}&sizeTerms=0&sizeProducts=500&term=${encodeURIComponent(brandSlug)}`,
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const prods: any[] = json?.Products || [];
+        for (const p of prods) pushProduct(p, seen, items, brandSlug);
+      }
+    } catch (e) {
+      console.error("suggestion fallback failed", brandSlug, e);
+    }
   }
   return items;
 }
