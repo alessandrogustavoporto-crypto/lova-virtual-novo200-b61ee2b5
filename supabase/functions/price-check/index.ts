@@ -1,6 +1,10 @@
 // Scrapes Smarthint hotsite (shared by dentalcremer/golgran) for given brands
 // and returns normalized name -> price map per brand for comparison.
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+};
 
 const SHCODE = 'SH-743969';
 
