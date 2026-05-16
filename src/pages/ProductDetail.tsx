@@ -107,7 +107,7 @@ const ProductDetail = () => {
           {usesVariations && (
             <div className="space-y-2 pt-2">
               <p className="text-xs font-medium text-foreground">Escolha uma opção:</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                 {variations.map((v) => {
                   const isSelected = v.id === selectedVariationId;
                   const disabled = !v.in_stock;
@@ -117,8 +117,9 @@ const ProductDetail = () => {
                       type="button"
                       disabled={disabled}
                       onClick={() => setSelectedVariationId(v.id)}
+                      title={v.name}
                       className={cn(
-                        "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
+                        "h-9 w-full rounded-md border px-2 text-xs font-medium text-center truncate transition-colors",
                         isSelected
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-card text-foreground hover:border-primary/60",
