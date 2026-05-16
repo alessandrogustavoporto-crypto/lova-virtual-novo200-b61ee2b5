@@ -49,7 +49,12 @@ let ok = 0, miss = 0, updFail = 0;
 async function processOne(p, idx) {
   try {
     const r = await fetch(p.dentalcremer_url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' },
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.8',
+        'Accept-Encoding': 'gzip, deflate, br',
+      },
     });
     if (!r.ok) { failures.push({ id: p.id, url: p.dentalcremer_url, status: r.status }); miss++; return; }
     const html = await r.text();
