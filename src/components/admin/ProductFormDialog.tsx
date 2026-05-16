@@ -263,6 +263,9 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
             <FormField control={form.control} name="name" render={({ field }) => (
               <FormItem><FormLabel>Nome</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
             )} />
+            <FormField control={form.control} name="subtitle" render={({ field }) => (
+              <FormItem><FormLabel>Subtítulo</FormLabel><FormControl><Input placeholder="Ex: Embalagem com 1 unidade. 3mm." {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
             <FormField control={form.control} name="brand" render={({ field }) => (
               <FormItem>
                 <FormLabel>Marca</FormLabel>
