@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 25;
 
 export default function AdminProducts() {
   const { products, deleteProduct } = useProducts();
