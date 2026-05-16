@@ -82,14 +82,30 @@ export default function AdminPriceCheck() {
     setLoading(true);
     try {
       const brandSlugs = brands.map((b) => b.toLowerCase());
-      const { data, error } = await supabase.functions.invoke("price-check", {
-        body: { brands: brandSlugs },
-      });
-      if (error) throw error;
-      if (!data?.ok) throw new Error(data?.error || "Falha na varredura");
-      setCounts(data.counts || {});
+      const idx: Record<string, Record<string, { price: number; link: string; name: string }>> = {};
+      const countsLocal: Record<string, number> = {};
+      await Promise.all(
+        brandSlugs.map(async (slug) => {
+          try {
+            const list = await fetchBrandFromSmarthint(slug);
+            countsLocal[slug] = list.length;
+            const m: Record<string, { price: number; link: string; name: string }> = {};
+            for (const it of list) {
+              const k = norm(it.name);
+              if (!m[k] || it.price < m[k].price) {
+                m[k] = { price: it.price, link: it.link, name: it.name };
+              }
+            }
+            idx[slug] = m;
+          } catch (e) {
+            console.error("brand failed", slug, e);
+            idx[slug] = {};
+            countsLocal[slug] = 0;
+          }
+        })
+      );
+      setCounts(countsLocal);
 
-      const idx: Record<string, Record<string, { price: number; link: string; name: string }>> = data.index || {};
       const out: Row[] = products
         .filter((p) => (p as any).visible !== false)
         .map((p) => {
