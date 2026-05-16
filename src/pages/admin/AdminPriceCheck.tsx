@@ -276,6 +276,7 @@ export default function AdminPriceCheck() {
               <SelectItem value="higher">Meu preço mais caro</SelectItem>
               <SelectItem value="lower">Meu preço mais barato</SelectItem>
               <SelectItem value="missing">Sem correspondência</SelectItem>
+              <SelectItem value="linked">Com link manual</SelectItem>
             </SelectContent>
           </Select>
           {lastRun && (
