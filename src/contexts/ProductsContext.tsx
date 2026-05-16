@@ -12,6 +12,7 @@ export type Product = Tables<"products"> & {
   anvisaCode?: string | null;
   inStock: boolean;
   expiryDate?: string | null;
+  subtitle?: string | null;
   has_variations?: boolean;
   variations?: ProductVariation[];
 };
