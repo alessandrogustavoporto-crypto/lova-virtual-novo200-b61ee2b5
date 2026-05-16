@@ -302,7 +302,7 @@ export default function AdminPriceCheck() {
                 <TableHead className="py-1 w-[100px]">Meu preço</TableHead>
                 <TableHead className="py-1 w-[120px]">Dental Cremer</TableHead>
                 <TableHead className="py-1 w-[120px]">Diferença</TableHead>
-                <TableHead className="py-1 w-[60px]"></TableHead>
+                <TableHead className="py-1 w-[90px] text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
