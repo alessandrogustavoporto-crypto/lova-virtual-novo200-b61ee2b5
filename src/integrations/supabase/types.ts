@@ -467,6 +467,7 @@ export type Database = {
           brand: string
           category: string
           created_at: string
+          dentalcremer_url: string | null
           description: string
           expiry_date: string | null
           has_variations: boolean
@@ -485,6 +486,7 @@ export type Database = {
           brand: string
           category?: string
           created_at?: string
+          dentalcremer_url?: string | null
           description: string
           expiry_date?: string | null
           has_variations?: boolean
@@ -503,6 +505,7 @@ export type Database = {
           brand?: string
           category?: string
           created_at?: string
+          dentalcremer_url?: string | null
           description?: string
           expiry_date?: string | null
           has_variations?: boolean
