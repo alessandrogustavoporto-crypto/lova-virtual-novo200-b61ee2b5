@@ -18,6 +18,7 @@ const ProductDetail = () => {
   const [qty, setQty] = useState(1);
   const [catLabel, setCatLabel] = useState("");
   const [selectedVariationId, setSelectedVariationId] = useState<string | null>(null);
+  const [activeImage, setActiveImage] = useState(0);
 
   useEffect(() => {
     if (product?.category) {
@@ -71,9 +72,32 @@ const ProductDetail = () => {
       </button>
 
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Image */}
-        <div className="flex items-center justify-center rounded-xl border bg-card p-6 aspect-square">
-          <img src={product.images[0]} alt={product.name} className="max-h-60 object-contain" />
+        {/* Images */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-center rounded-xl border bg-card p-6 aspect-square">
+            <img
+              src={product.images[activeImage] ?? product.images[0]}
+              alt={product.name}
+              className="max-h-60 object-contain"
+            />
+          </div>
+          {product.images.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto">
+              {product.images.map((img, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setActiveImage(i)}
+                  className={cn(
+                    "h-16 w-16 shrink-0 rounded-md border bg-card p-1 transition-colors",
+                    i === activeImage ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/60"
+                  )}
+                >
+                  <img src={img} alt={`${product.name} ${i + 1}`} className="h-full w-full object-contain" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Info */}
