@@ -18,17 +18,20 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const PAGE_SIZE = 24;
+const PROMO_PAGE_SIZE = 12;
 
 const Index = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryFilter = searchParams.get("categoria");
   const searchQuery = searchParams.get("busca")?.toLowerCase() ?? "";
   const pageParam = parseInt(searchParams.get("p") || "1", 10);
+  const promoPageParam = parseInt(searchParams.get("pp") || "1", 10);
   const sortParam = searchParams.get("ordenar") || "relevancia";
   const { products } = useProducts();
   const navigationType = useNavigationType();
   const [categoryLabels, setCategoryLabels] = useState<Record<string, string>>({});
   const allProductsRef = useRef<HTMLElement | null>(null);
+  const promosRef = useRef<HTMLElement | null>(null);
 
   // When returning (POP) from a product detail, scroll directly to the clicked card.
   // This is robust to layout shifts (banner cycling, image loading, products hydrating).
@@ -181,16 +184,98 @@ const Index = () => {
       {showPromos && <HeroBanner />}
       {showPromos && <MiniBanners />}
 
-      {showPromos && promos.length > 0 && (
-        <section>
-          <h2 className="mb-4 text-xl font-bold text-foreground">🔥 Promoções em Destaque</h2>
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {promos.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
-      )}
+      {showPromos && promos.length > 0 && (() => {
+        const promoTotalPages = Math.max(1, Math.ceil(promos.length / PROMO_PAGE_SIZE));
+        const promoCurrentPage = Math.min(Math.max(1, promoPageParam), promoTotalPages);
+        const promosPaginated = promos.slice(
+          (promoCurrentPage - 1) * PROMO_PAGE_SIZE,
+          promoCurrentPage * PROMO_PAGE_SIZE
+        );
+        const promoPages: (number | "ellipsis")[] = [];
+        if (promoTotalPages <= 7) {
+          for (let i = 1; i <= promoTotalPages; i++) promoPages.push(i);
+        } else {
+          promoPages.push(1);
+          if (promoCurrentPage > 3) promoPages.push("ellipsis");
+          const s = Math.max(2, promoCurrentPage - 1);
+          const e = Math.min(promoTotalPages - 1, promoCurrentPage + 1);
+          for (let i = s; i <= e; i++) promoPages.push(i);
+          if (promoCurrentPage < promoTotalPages - 2) promoPages.push("ellipsis");
+          promoPages.push(promoTotalPages);
+        }
+        const goToPromo = (p: number) => {
+          const next = new URLSearchParams(searchParams);
+          if (p <= 1) next.delete("pp");
+          else next.set("pp", String(p));
+          setSearchParams(next);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              const el = promosRef.current;
+              if (!el) return;
+              const header = document.querySelector("header");
+              const headerH = header ? (header as HTMLElement).getBoundingClientRect().height : 0;
+              const top = el.getBoundingClientRect().top + window.scrollY - headerH - 8;
+              window.scrollTo({ top, behavior: "smooth" });
+            });
+          });
+        };
+        return (
+          <section ref={promosRef} className="scroll-mt-20">
+            <h2 className="mb-4 text-xl font-bold text-foreground">🔥 Promoções em Destaque</h2>
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+              {promosPaginated.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+            {promoTotalPages > 1 && (
+              <Pagination className="mt-6">
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (promoCurrentPage > 1) goToPromo(promoCurrentPage - 1);
+                      }}
+                      className={promoCurrentPage === 1 ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                  {promoPages.map((p, idx) =>
+                    p === "ellipsis" ? (
+                      <PaginationItem key={`pe-${idx}`}>
+                        <PaginationEllipsis />
+                      </PaginationItem>
+                    ) : (
+                      <PaginationItem key={`pp-${p}`}>
+                        <PaginationLink
+                          href="#"
+                          isActive={p === promoCurrentPage}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            goToPromo(p);
+                          }}
+                        >
+                          {p}
+                        </PaginationLink>
+                      </PaginationItem>
+                    )
+                  )}
+                  <PaginationItem>
+                    <PaginationNext
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (promoCurrentPage < promoTotalPages) goToPromo(promoCurrentPage + 1);
+                      }}
+                      className={promoCurrentPage === promoTotalPages ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            )}
+          </section>
+        );
+      })()}
 
       <section ref={allProductsRef} className="scroll-mt-20">
         <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
