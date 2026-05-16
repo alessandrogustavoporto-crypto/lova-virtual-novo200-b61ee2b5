@@ -12,6 +12,7 @@ export type Product = Tables<"products"> & {
   anvisaCode?: string | null;
   inStock: boolean;
   expiryDate?: string | null;
+  subtitle?: string | null;
   has_variations?: boolean;
   variations?: ProductVariation[];
 };
@@ -19,7 +20,7 @@ export type Product = Tables<"products"> & {
 export type Category = string;
 export type { ProductVariation } from "@/data/products";
 
-function mapRow(row: Tables<"products"> & { has_variations?: boolean }): Product {
+function mapRow(row: Tables<"products"> & { has_variations?: boolean; subtitle?: string | null }): Product {
   return {
     ...row,
     promoPrice: row.promo_price,
@@ -27,6 +28,7 @@ function mapRow(row: Tables<"products"> & { has_variations?: boolean }): Product
     anvisaCode: row.anvisa_code,
     inStock: row.in_stock,
     expiryDate: row.expiry_date,
+    subtitle: (row as any).subtitle ?? null,
     has_variations: (row as any).has_variations ?? false,
     variations: [],
   };
@@ -167,7 +169,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const addProduct = useCallback(async (product: any) => {
-    const insert: TablesInsert<"products"> & { has_variations?: boolean } = {
+    const insert: TablesInsert<"products"> & { has_variations?: boolean; subtitle?: string | null } = {
       name: product.name,
       description: product.description,
       price: product.price,
@@ -181,8 +183,9 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       in_stock: product.inStock,
       images: product.images,
       has_variations: !!product.has_variations,
+      subtitle: product.subtitle || null,
     } as any;
-    const { data, error } = await supabase.from("products").insert(insert).select().single();
+    const { data, error } = await supabase.from("products").insert(insert as any).select().single();
     if (!error && data && product.has_variations) {
       await syncVariations(data.id, product.variations);
     }
@@ -204,8 +207,9 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (data.inStock !== undefined) update.in_stock = data.inStock;
     if (data.images !== undefined) update.images = data.images;
     if (data.has_variations !== undefined) (update as any).has_variations = !!data.has_variations;
+    if (data.subtitle !== undefined) (update as any).subtitle = data.subtitle || null;
 
-    const { error } = await supabase.from("products").update(update).eq("id", id);
+    const { error } = await supabase.from("products").update(update as any).eq("id", id);
 
     if (!error && data.has_variations !== undefined) {
       if (data.has_variations) {

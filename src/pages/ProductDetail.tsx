@@ -106,6 +106,9 @@ const ProductDetail = () => {
             {product.brand} • {catLabel || product.category}
           </span>
           <h1 className="text-xl font-bold text-foreground md:text-2xl">{product.name}</h1>
+          {(product as any).subtitle && (
+            <p className="text-sm text-muted-foreground leading-snug">{(product as any).subtitle}</p>
+          )}
 
           <div className="flex items-baseline gap-3">
             {hasPromo ? (

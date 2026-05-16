@@ -18,6 +18,7 @@ import { logAdminAction } from "@/lib/adminLog";
 
 const schema = z.object({
   name: z.string().min(1, "Nome obrigatório").max(200),
+  subtitle: z.string().max(300).optional(),
   description: z.string().min(1, "Descrição obrigatória").max(1000),
   price: z.coerce.number().positive("Preço deve ser positivo"),
   promoPrice: z.coerce.number().positive().optional().or(z.literal("")),
@@ -67,7 +68,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
+      name: "", subtitle: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
       category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", inStock: true,
     },
   });
@@ -76,6 +77,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
     if (product) {
       form.reset({
         name: product.name,
+        subtitle: (product as any).subtitle ?? "",
         description: product.description,
         price: product.price,
         promoPrice: product.promoPrice ?? "",
@@ -99,7 +101,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
       );
     } else {
       form.reset({
-        name: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
+        name: "", subtitle: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
         category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", inStock: true,
       });
       setImages([]);
@@ -185,6 +187,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
 
     const payload = {
       name: data.name,
+      subtitle: data.subtitle || undefined,
       description: data.description,
       price: data.price,
       promoPrice: data.promoPrice ? Number(data.promoPrice) : undefined,
@@ -259,6 +262,9 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
 
             <FormField control={form.control} name="name" render={({ field }) => (
               <FormItem><FormLabel>Nome</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
+            <FormField control={form.control} name="subtitle" render={({ field }) => (
+              <FormItem><FormLabel>Subtítulo</FormLabel><FormControl><Input placeholder="Ex: Embalagem com 1 unidade. 3mm." {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="brand" render={({ field }) => (
               <FormItem>
