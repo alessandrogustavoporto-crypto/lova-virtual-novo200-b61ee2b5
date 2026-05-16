@@ -36,37 +36,72 @@ function pushProduct(
   items.push({ name: p.Title, price: finalPrice, link });
 }
 
-async function fetchBrandFromSmarthint(brandSlug: string) {
+function slugifyBrand(brand: string): string {
+  return brand
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function brandSearchTerm(brand: string): string {
+  return brand
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+async function fetchBrandFromSmarthint(brandRaw: string) {
   const items: { name: string; price: number; link: string }[] = [];
   const seen = new Set<string>();
-  // 1) Try hotsite (brand landing page)
-  for (let offset = 0; offset < 1200; offset += 42) {
-    const url = `https://searches.smarthint.co/v3/hotsite?shcode=${SHCODE}&url=${encodeURIComponent(brandSlug)}&from=${offset}&size=42`;
-    const res = await fetch(url);
-    if (!res.ok) break;
-    const json = await res.json();
-    const prods: any[] = json?.SearchResult?.Products || [];
-    if (prods.length === 0) break;
-    for (const p of prods) pushProduct(p, seen, items);
-    if (prods.length < 42) break;
+  // 1) Try hotsite with multiple slug variants
+  const slugs = Array.from(new Set([
+    slugifyBrand(brandRaw),           // "dentsply-sirona"
+    brandRaw.toLowerCase().trim(),    // "dentsply sirona"
+    slugifyBrand(brandRaw).split("-")[0], // "dentsply"
+  ])).filter(Boolean);
+
+  for (const slug of slugs) {
+    for (let offset = 0; offset < 1200; offset += 42) {
+      const url = `https://searches.smarthint.co/v3/hotsite?shcode=${SHCODE}&url=${encodeURIComponent(slug)}&from=${offset}&size=42`;
+      const res = await fetch(url);
+      if (!res.ok) break;
+      const json = await res.json();
+      const prods: any[] = json?.SearchResult?.Products || [];
+      if (prods.length === 0) break;
+      for (const p of prods) pushProduct(p, seen, items);
+      if (prods.length < 42) break;
+    }
+    if (items.length > 0) break;
   }
-  // 2) Fallback: brands without hotsite — search by term and filter by Brand
+
+  // 2) Fallback: search by term, filter by Brand match
   if (items.length === 0) {
+    const term = brandSearchTerm(brandRaw);
+    const brandKey = term.replace(/\s+/g, "");
     try {
       const res = await fetch(
-        `https://searches.smarthint.co/v3/Search/GetSuggestionTerms?shcode=${SHCODE}&sizeTerms=0&sizeProducts=500&term=${encodeURIComponent(brandSlug)}`,
+        `https://searches.smarthint.co/v3/Search/GetSuggestionTerms?shcode=${SHCODE}&sizeTerms=0&sizeProducts=500&term=${encodeURIComponent(term)}`,
       );
       if (res.ok) {
         const json = await res.json();
         const prods: any[] = json?.Products || [];
-        for (const p of prods) pushProduct(p, seen, items, brandSlug);
+        for (const p of prods) {
+          const b = (p.Brand || "").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
+          if (b && (b.includes(brandKey) || brandKey.includes(b))) {
+            pushProduct(p, seen, items);
+          }
+        }
       }
     } catch (e) {
-      console.error("suggestion fallback failed", brandSlug, e);
+      console.error("suggestion fallback failed", brandRaw, e);
     }
   }
   return items;
 }
+
 
 
 function norm(s: string): string {
@@ -124,14 +159,14 @@ export default function AdminPriceCheck() {
   const runScan = async () => {
     setLoading(true);
     try {
-      const brandSlugs = brands.map((b) => b.toLowerCase());
       const idxName: Record<string, Record<string, { price: number; link: string; name: string }>> = {};
       const idxUrl: Record<string, { price: number; link: string; name: string }> = {};
       const countsLocal: Record<string, number> = {};
       await Promise.all(
-        brandSlugs.map(async (slug) => {
+        brands.map(async (brandRaw) => {
+          const slug = brandRaw.toLowerCase();
           try {
-            const list = await fetchBrandFromSmarthint(slug);
+            const list = await fetchBrandFromSmarthint(brandRaw);
             countsLocal[slug] = list.length;
             const m: Record<string, { price: number; link: string; name: string }> = {};
             for (const it of list) {
