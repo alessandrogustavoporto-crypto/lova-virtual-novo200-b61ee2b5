@@ -12,19 +12,47 @@ import { supabase } from "@/integrations/supabase/client";
 
 const SHCODE = "SH-743969";
 
+const BRAND_ALIASES: Record<string, { terms: string[]; brands: string[] }> = {
+  dentsply: {
+    terms: ["dentsply-sirona", "sirona", "maillefer"],
+    brands: ["dentsply", "dentsply sirona", "maillefer"],
+  },
+  "3m": {
+    terms: ["3m-espe", "solventum", "filtek", "relyx", "single bond", "sof-lex", "scotchbond", "vitremer", "express xt"],
+    brands: ["3m", "3m espe", "solventum"],
+  },
+};
+
+function compactText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+function brandConfig(brandRaw: string) {
+  const key = compactText(brandRaw);
+  const aliases = BRAND_ALIASES[key];
+  const terms = Array.from(new Set([...(aliases?.terms ?? []), brandRaw, slugifyBrand(brandRaw), slugifyBrand(brandRaw).split("-")[0]])).filter(Boolean);
+  const brands = Array.from(new Set([brandRaw, ...(aliases?.brands ?? [])].map(compactText))).filter(Boolean);
+  return { terms, acceptedBrands: new Set(brands) };
+}
+
 function pushProduct(
   p: any,
   seen: Set<string>,
   items: { name: string; price: number; link: string }[],
-  brandFilter?: string,
+  acceptedBrands?: Set<string>,
 ) {
   const id = p.Id || p.ProductId;
   if (!id || seen.has(id)) return;
   const avail = (p.Availability || "").toString().toLowerCase().replace(/\s+/g, "");
   if (avail !== "instock") return;
-  if (brandFilter) {
-    const b = (p.Brand || "").toString().toLowerCase();
-    if (!b.includes(brandFilter)) return;
+  if (acceptedBrands?.size) {
+    const brandKey = compactText((p.Brand || "").toString());
+    const accepted = [...acceptedBrands].some((b) => brandKey.includes(b) || b.includes(brandKey));
+    if (!accepted) return;
   }
   const sale = Number(p.SalePrice || 0);
   const price = Number(p.Price || 0);
@@ -56,14 +84,11 @@ function brandSearchTerm(brand: string): string {
 async function fetchBrandFromSmarthint(brandRaw: string) {
   const items: { name: string; price: number; link: string }[] = [];
   const seen = new Set<string>();
-  // 1) Try hotsite with multiple slug variants
-  const slugs = Array.from(new Set([
-    slugifyBrand(brandRaw),           // "dentsply-sirona"
-    brandRaw.toLowerCase().trim(),    // "dentsply sirona"
-    slugifyBrand(brandRaw).split("-")[0], // "dentsply"
-  ])).filter(Boolean);
+  const { terms, acceptedBrands } = brandConfig(brandRaw);
 
-  for (const slug of slugs) {
+  // 1) Hotsite/category endpoints. Some brands use different public slugs (DENTSPLY => dentsply-sirona).
+  for (const term of terms) {
+    const slug = term.includes(" ") ? slugifyBrand(term) : term.toLowerCase().trim();
     for (let offset = 0; offset < 1200; offset += 42) {
       const url = `https://searches.smarthint.co/v3/hotsite?shcode=${SHCODE}&url=${encodeURIComponent(slug)}&from=${offset}&size=42`;
       const res = await fetch(url);
@@ -71,16 +96,14 @@ async function fetchBrandFromSmarthint(brandRaw: string) {
       const json = await res.json();
       const prods: any[] = json?.SearchResult?.Products || [];
       if (prods.length === 0) break;
-      for (const p of prods) pushProduct(p, seen, items);
+      for (const p of prods) pushProduct(p, seen, items, acceptedBrands);
       if (prods.length < 42) break;
     }
-    if (items.length > 0) break;
   }
 
-  // 2) Fallback: search by term, filter by Brand match
-  if (items.length === 0) {
-    const term = brandSearchTerm(brandRaw);
-    const brandKey = term.replace(/\s+/g, "");
+  // 2) Search endpoint. It works better for brands that do not have a hotsite URL (LYSANDA, VDW, ZHERMACK).
+  for (const rawTerm of terms) {
+    const term = brandSearchTerm(rawTerm);
     try {
       const res = await fetch(
         `https://searches.smarthint.co/v3/Search/GetSuggestionTerms?shcode=${SHCODE}&sizeTerms=0&sizeProducts=500&term=${encodeURIComponent(term)}`,
@@ -89,14 +112,11 @@ async function fetchBrandFromSmarthint(brandRaw: string) {
         const json = await res.json();
         const prods: any[] = json?.Products || [];
         for (const p of prods) {
-          const b = (p.Brand || "").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
-          if (b && (b.includes(brandKey) || brandKey.includes(b))) {
-            pushProduct(p, seen, items);
-          }
+          pushProduct(p, seen, items, acceptedBrands);
         }
       }
     } catch (e) {
-      console.error("suggestion fallback failed", brandRaw, e);
+      console.error("suggestion fallback failed", rawTerm, e);
     }
   }
   return items;
