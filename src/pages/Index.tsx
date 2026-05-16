@@ -25,6 +25,7 @@ const Index = () => {
   const categoryFilter = searchParams.get("categoria");
   const searchQuery = searchParams.get("busca")?.toLowerCase() ?? "";
   const pageParam = parseInt(searchParams.get("p") || "1", 10);
+  const promoPageParam = parseInt(searchParams.get("pp") || "1", 10);
   const sortParam = searchParams.get("ordenar") || "relevancia";
   const { products } = useProducts();
   const navigationType = useNavigationType();
