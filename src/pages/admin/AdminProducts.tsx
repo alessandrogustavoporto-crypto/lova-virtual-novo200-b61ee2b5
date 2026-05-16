@@ -51,6 +51,7 @@ export default function AdminProducts() {
     const matchesSearch =
       p.name.toLowerCase().includes(q) ||
       p.brand.toLowerCase().includes(q) ||
+      (p.description ?? "").toLowerCase().includes(q) ||
       ((p as any).barcode ?? "").toString().toLowerCase().includes(q);
     const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
     return matchesSearch && matchesCategory;
@@ -127,7 +128,7 @@ export default function AdminProducts() {
         <div className="relative w-full max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Buscar por nome, marca ou código de barras..."
+            placeholder="Buscar por nome, marca, descrição ou código de barras..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
