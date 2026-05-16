@@ -68,7 +68,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
+      name: "", subtitle: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
       category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", inStock: true,
     },
   });
