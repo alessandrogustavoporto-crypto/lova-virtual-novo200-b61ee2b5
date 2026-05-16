@@ -193,6 +193,7 @@ export default function AdminPriceCheck() {
     if (filter === "higher") list = list.filter((r) => r.diff != null && r.diff > 0);
     else if (filter === "lower") list = list.filter((r) => r.diff != null && r.diff < 0);
     else if (filter === "missing") list = list.filter((r) => r.theirPrice == null);
+    else if (filter === "linked") list = list.filter((r) => !!r.manualUrl);
     if (search) {
       const q = search.toLowerCase();
       list = list.filter((r) => r.name.toLowerCase().includes(q) || r.brand.toLowerCase().includes(q));
