@@ -25,6 +25,14 @@ const BRAND_ALIASES: Record<string, { terms: string[]; brands: string[] }> = {
     terms: ["golgran", "millennium", "millenium", "ice"],
     brands: ["golgran", "millennium", "millenium", "ice"],
   },
+  tdv: {
+    terms: ["septodont-e-tdv", "tdv-dental", "tdv"],
+    brands: ["tdv"],
+  },
+  jet: {
+    terms: ["jet", "brocas-jet"],
+    brands: ["jet"],
+  },
 };
 
 function compactText(value: string): string {
