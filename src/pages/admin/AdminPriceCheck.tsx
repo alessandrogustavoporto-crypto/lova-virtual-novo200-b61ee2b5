@@ -98,7 +98,8 @@ export default function AdminPriceCheck() {
     setLoading(true);
     try {
       const brandSlugs = brands.map((b) => b.toLowerCase());
-      const idx: Record<string, Record<string, { price: number; link: string; name: string }>> = {};
+      const idxName: Record<string, Record<string, { price: number; link: string; name: string }>> = {};
+      const idxUrl: Record<string, { price: number; link: string; name: string }> = {};
       const countsLocal: Record<string, number> = {};
       await Promise.all(
         brandSlugs.map(async (slug) => {
@@ -111,11 +112,15 @@ export default function AdminPriceCheck() {
               if (!m[k] || it.price < m[k].price) {
                 m[k] = { price: it.price, link: it.link, name: it.name };
               }
+              const uk = normUrl(it.link);
+              if (uk && (!idxUrl[uk] || it.price < idxUrl[uk].price)) {
+                idxUrl[uk] = { price: it.price, link: it.link, name: it.name };
+              }
             }
-            idx[slug] = m;
+            idxName[slug] = m;
           } catch (e) {
             console.error("brand failed", slug, e);
-            idx[slug] = {};
+            idxName[slug] = {};
             countsLocal[slug] = 0;
           }
         })
@@ -126,7 +131,17 @@ export default function AdminPriceCheck() {
         .filter((p) => (p as any).visible !== false)
         .map((p) => {
           const brandKey = p.brand.toLowerCase();
-          const match = idx[brandKey]?.[norm(p.name)];
+          const manualUrl = ((p as any).dentalcremer_url as string | null) || null;
+          let match: { price: number; link: string; name: string } | undefined;
+          let matchedBy: "url" | "name" | null = null;
+          if (manualUrl) {
+            match = idxUrl[normUrl(manualUrl)];
+            if (match) matchedBy = "url";
+          }
+          if (!match) {
+            match = idxName[brandKey]?.[norm(p.name)];
+            if (match) matchedBy = "name";
+          }
           const myPrice = p.promoPrice ?? p.price;
           const theirPrice = match?.price ?? null;
           const diff = theirPrice != null ? myPrice - theirPrice : null;
@@ -139,8 +154,10 @@ export default function AdminPriceCheck() {
             theirPrice,
             diff,
             diffPct,
-            link: match?.link ?? null,
+            link: match?.link ?? manualUrl ?? null,
             matchName: match?.name ?? null,
+            manualUrl,
+            matchedBy,
           };
         });
 
@@ -152,6 +169,23 @@ export default function AdminPriceCheck() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const saveManualLink = async () => {
+    if (!editing) return;
+    setSavingLink(true);
+    const url = editing.url.trim() || null;
+    const { error } = await supabase.from("products").update({ dentalcremer_url: url } as any).eq("id", editing.id);
+    setSavingLink(false);
+    if (error) {
+      toast.error("Erro ao salvar link: " + error.message);
+      return;
+    }
+    toast.success(url ? "Link vinculado" : "Link removido");
+    // Update local row immediately
+    setRows((rs) => rs.map((r) => (r.id === editing.id ? { ...r, manualUrl: url } : r)));
+    setEditing(null);
+    await refresh();
   };
 
   const filtered = useMemo(() => {
