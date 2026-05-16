@@ -53,6 +53,16 @@ function norm(s: string): string {
     .trim();
 }
 
+function normUrl(u: string): string {
+  if (!u) return "";
+  try {
+    const url = new URL(u.startsWith("http") ? u : "https://" + u);
+    return (url.hostname + url.pathname).toLowerCase().replace(/\/+$/, "");
+  } catch {
+    return u.toLowerCase().replace(/^https?:\/\//, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  }
+}
+
 type Row = {
   id: string;
   name: string;
@@ -63,6 +73,8 @@ type Row = {
   diffPct: number | null;
   link: string | null;
   matchName: string | null;
+  manualUrl: string | null;
+  matchedBy: "url" | "name" | null;
 };
 
 export default function AdminPriceCheck() {
