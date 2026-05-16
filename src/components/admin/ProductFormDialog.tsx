@@ -187,6 +187,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
 
     const payload = {
       name: data.name,
+      subtitle: data.subtitle || undefined,
       description: data.description,
       price: data.price,
       promoPrice: data.promoPrice ? Number(data.promoPrice) : undefined,
