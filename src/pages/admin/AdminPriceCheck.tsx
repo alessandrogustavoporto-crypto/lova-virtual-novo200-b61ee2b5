@@ -219,6 +219,7 @@ export default function AdminPriceCheck() {
     setLoading(true);
     try {
       const idxName: Record<string, Record<string, { price: number; link: string; name: string }>> = {};
+      const candidatesByBrand: Record<string, { price: number; link: string; name: string }[]> = {};
       const idxUrl: Record<string, { price: number; link: string; name: string }> = {};
       const countsLocal: Record<string, number> = {};
       await Promise.all(
@@ -227,6 +228,7 @@ export default function AdminPriceCheck() {
           try {
             const list = await fetchBrandFromSmarthint(brandRaw);
             countsLocal[slug] = list.length;
+            candidatesByBrand[slug] = list;
             const m: Record<string, { price: number; link: string; name: string }> = {};
             for (const it of list) {
               const k = norm(it.name);
@@ -261,6 +263,10 @@ export default function AdminPriceCheck() {
           }
           if (!match) {
             match = idxName[brandKey]?.[norm(p.name)];
+            if (match) matchedBy = "name";
+          }
+          if (!match) {
+            match = findBestNameMatch(p.name, candidatesByBrand[brandKey] ?? []);
             if (match) matchedBy = "name";
           }
           const myPrice = p.promoPrice ?? p.price;
