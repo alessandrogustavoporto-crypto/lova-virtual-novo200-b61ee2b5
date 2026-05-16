@@ -333,9 +333,13 @@ export default function AdminPriceCheck() {
       const q = search.toLowerCase();
       list = list.filter((r) => r.name.toLowerCase().includes(q) || r.brand.toLowerCase().includes(q));
     }
-    // Sort: higher diff first when higher, lower (more negative) first when lower
-    if (filter === "higher") list = [...list].sort((a, b) => (b.diff ?? 0) - (a.diff ?? 0));
-    else if (filter === "lower") list = [...list].sort((a, b) => (a.diff ?? 0) - (b.diff ?? 0));
+    // Sort: sempre do maior % de diferença para o menor (sem correspondência ao final)
+    list = [...list].sort((a, b) => {
+      if (a.diffPct == null && b.diffPct == null) return 0;
+      if (a.diffPct == null) return 1;
+      if (b.diffPct == null) return -1;
+      return b.diffPct - a.diffPct;
+    });
     return list;
   }, [rows, filter, search]);
 
