@@ -129,7 +129,10 @@ function norm(s: string): string {
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\bgolgran\b|\bmillennium\b|\bmillenium\b|\bvigodent\b/g, "")
+    .replace(/[™®]/g, " ")
+    .replace(/\bdentsply sirona\b|\bdentsply\b|\bsirona\b|\bmaillefer\b|\bsolventum\b|\b3m espe\b|\b3m\b/g, "")
+    .replace(/\bzhermack\b|\blysanda\b|\bvdw\b|\bfgm\b|\bmaquira\b|\bgolgran\b|\bvigodent\b|\bice\b/g, "")
+    .replace(/\bmillennium\b|\bmillenium\b|\bvenc\b|\bvalidade\b/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
