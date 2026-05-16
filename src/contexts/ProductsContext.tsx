@@ -207,8 +207,9 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (data.inStock !== undefined) update.in_stock = data.inStock;
     if (data.images !== undefined) update.images = data.images;
     if (data.has_variations !== undefined) (update as any).has_variations = !!data.has_variations;
+    if (data.subtitle !== undefined) (update as any).subtitle = data.subtitle || null;
 
-    const { error } = await supabase.from("products").update(update).eq("id", id);
+    const { error } = await supabase.from("products").update(update as any).eq("id", id);
 
     if (!error && data.has_variations !== undefined) {
       if (data.has_variations) {
