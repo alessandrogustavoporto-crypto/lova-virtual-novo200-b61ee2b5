@@ -21,6 +21,10 @@ const BRAND_ALIASES: Record<string, { terms: string[]; brands: string[] }> = {
     terms: ["3m-espe", "solventum", "filtek", "relyx", "single bond", "sof-lex", "scotchbond", "vitremer", "express xt"],
     brands: ["3m", "3m espe", "solventum"],
   },
+  golgran: {
+    terms: ["golgran", "millennium", "millenium", "ice"],
+    brands: ["golgran", "millennium", "millenium", "ice"],
+  },
 };
 
 function compactText(value: string): string {
