@@ -159,14 +159,14 @@ export default function AdminPriceCheck() {
   const runScan = async () => {
     setLoading(true);
     try {
-      const brandSlugs = brands.map((b) => b.toLowerCase());
       const idxName: Record<string, Record<string, { price: number; link: string; name: string }>> = {};
       const idxUrl: Record<string, { price: number; link: string; name: string }> = {};
       const countsLocal: Record<string, number> = {};
       await Promise.all(
-        brandSlugs.map(async (slug) => {
+        brands.map(async (brandRaw) => {
+          const slug = brandRaw.toLowerCase();
           try {
-            const list = await fetchBrandFromSmarthint(slug);
+            const list = await fetchBrandFromSmarthint(brandRaw);
             countsLocal[slug] = list.length;
             const m: Record<string, { price: number; link: string; name: string }> = {};
             for (const it of list) {
