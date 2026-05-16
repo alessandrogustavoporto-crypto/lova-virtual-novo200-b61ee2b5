@@ -1,5 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+const execFileP = promisify(execFile);
 
 const sb = createClient(
   'https://twmgmucyokzjufeuqcux.supabase.co',
