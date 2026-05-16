@@ -343,12 +343,24 @@ export default function AdminPriceCheck() {
                       </Badge>
                     )}
                   </TableCell>
-                  <TableCell className="py-1 text-right">
+                  <TableCell className="py-1 text-right whitespace-nowrap">
                     {r.link && (
-                      <a href={r.link} target="_blank" rel="noreferrer" title={r.matchName ?? "Ver na Dental Cremer"}>
+                      <a href={r.link} target="_blank" rel="noreferrer" title={r.matchName ?? "Ver na Dental Cremer"} className="inline-block mr-1.5">
                         <ExternalLink className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground inline" />
                       </a>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setEditing({ id: r.id, name: r.name, url: r.manualUrl ?? "" })}
+                      title={r.manualUrl ? "Editar vínculo manual" : "Vincular URL da Dental Cremer"}
+                      className="inline-flex"
+                    >
+                      {r.manualUrl ? (
+                        <Link2 className="h-3.5 w-3.5 text-primary hover:opacity-80 inline" />
+                      ) : (
+                        <Link2Off className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground inline" />
+                      )}
+                    </button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -361,6 +373,41 @@ export default function AdminPriceCheck() {
           )}
         </div>
       )}
+
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Vincular produto à Dental Cremer</DialogTitle>
+          </DialogHeader>
+          {editing && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground line-clamp-2">{editing.name}</p>
+              <div className="space-y-1">
+                <label className="text-xs font-medium">URL do produto na Dental Cremer</label>
+                <Input
+                  placeholder="https://www.dentalcremer.com.br/produto..."
+                  value={editing.url}
+                  onChange={(e) => setEditing({ ...editing, url: e.target.value })}
+                  autoFocus
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  Use quando o nome do produto não bate automaticamente (ex.: gramaturas/quantidades diferentes).
+                  Deixe em branco para remover o vínculo.
+                </p>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditing(null)} disabled={savingLink}>
+              Cancelar
+            </Button>
+            <Button onClick={saveManualLink} disabled={savingLink}>
+              {savingLink && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Salvar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
