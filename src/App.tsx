@@ -36,6 +36,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminLogs from "./pages/admin/AdminLogs";
 import AdminFinanceiro from "./pages/admin/AdminFinanceiro";
 import AdminPermissions from "./pages/admin/AdminPermissions";
+import AdminPriceCheck from "./pages/admin/AdminPriceCheck";
 import PDV from "./pages/PDV";
 import Maintenance from "./pages/Maintenance";
 import { MaintenanceProvider, useMaintenance } from "@/contexts/MaintenanceContext";
@@ -99,6 +100,7 @@ const App = () => (
                       <Route path="logs" element={<AdminLogs />} />
                       <Route path="financeiro" element={<AdminFinanceiro />} />
                       <Route path="permissoes" element={<AdminPermissions />} />
+                      <Route path="precos" element={<AdminPriceCheck />} />
                     </Route>
 
                     {/* PDV - acesso restrito a admin (validado dentro da página) */}
