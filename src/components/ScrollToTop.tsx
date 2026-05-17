@@ -61,11 +61,16 @@ const ScrollToTop = () => {
   }, [location.pathname, location.search]);
 
   // Restore (POP) or reset (PUSH/REPLACE) on route change
+  const lastPathRef = useRef<string>(location.pathname);
   useEffect(() => {
     const key = getKey(location);
+    const pathChanged = lastPathRef.current !== location.pathname;
+    lastPathRef.current = location.pathname;
 
     if (navigationType !== "POP") {
-      setScrollY(0);
+      // Only reset scroll when the pathname actually changes.
+      // Pure query-string updates (filters/sorts) must not jump to top.
+      if (pathChanged) setScrollY(0);
       return;
     }
 
