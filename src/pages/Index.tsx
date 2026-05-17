@@ -27,6 +27,7 @@ const Index = () => {
   const pageParam = parseInt(searchParams.get("p") || "1", 10);
   const promoPageParam = parseInt(searchParams.get("pp") || "1", 10);
   const sortParam = searchParams.get("ordenar") || "relevancia";
+  const promoDiscount = searchParams.get("desconto") || "todos";
   const { products } = useProducts();
   const navigationType = useNavigationType();
   const [categoryLabels, setCategoryLabels] = useState<Record<string, string>>({});
