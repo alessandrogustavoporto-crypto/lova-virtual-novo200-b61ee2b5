@@ -16,8 +16,8 @@ async function fetchHtml(url){
 
 // Extract the spConfig JSON object by brace-matching starting after `"spConfig":`
 function extractSpConfig(html){
-  const key = '"spConfig":';
-  const i = html.indexOf(key);
+  let i = html.indexOf('"spConfig":');
+  if (i < 0) i = html.indexOf('"jsonConfig":');
   if (i < 0) return null;
   let j = html.indexOf('{', i);
   if (j < 0) return null;
