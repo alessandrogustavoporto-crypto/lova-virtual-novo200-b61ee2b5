@@ -125,7 +125,18 @@ const Index = () => {
     return result;
   }, [categoryFilter, searchQuery, sortParam, products]);
 
-  const promos = useMemo(() => products.filter((p) => p.promoPrice != null && (p as any).visible !== false), [products]);
+  const promos = useMemo(() => {
+    const base = products.filter((p) => p.promoPrice != null && (p as any).visible !== false);
+    if (promoDiscount === "todos") return base;
+    return base.filter((p) => {
+      const d = p.price ? Math.round(((p.price - (p.promoPrice as number)) / p.price) * 100) : 0;
+      if (promoDiscount === "1-5") return d >= 1 && d <= 5;
+      if (promoDiscount === "6-10") return d >= 6 && d <= 10;
+      if (promoDiscount === "11-20") return d >= 11 && d <= 20;
+      if (promoDiscount === "21+") return d >= 21;
+      return true;
+    });
+  }, [products, promoDiscount]);
 
   const showPromos = !categoryFilter && !searchQuery;
 
