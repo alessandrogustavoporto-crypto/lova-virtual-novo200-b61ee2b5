@@ -27,6 +27,7 @@ const Index = () => {
   const pageParam = parseInt(searchParams.get("p") || "1", 10);
   const promoPageParam = parseInt(searchParams.get("pp") || "1", 10);
   const sortParam = searchParams.get("ordenar") || "relevancia";
+  const promoDiscount = searchParams.get("desconto") || "todos";
   const { products } = useProducts();
   const navigationType = useNavigationType();
   const [categoryLabels, setCategoryLabels] = useState<Record<string, string>>({});
@@ -124,7 +125,18 @@ const Index = () => {
     return result;
   }, [categoryFilter, searchQuery, sortParam, products]);
 
-  const promos = useMemo(() => products.filter((p) => p.promoPrice != null && (p as any).visible !== false), [products]);
+  const promos = useMemo(() => {
+    const base = products.filter((p) => p.promoPrice != null && (p as any).visible !== false);
+    if (promoDiscount === "todos") return base;
+    return base.filter((p) => {
+      const d = p.price ? Math.round(((p.price - (p.promoPrice as number)) / p.price) * 100) : 0;
+      if (promoDiscount === "1-5") return d >= 1 && d <= 5;
+      if (promoDiscount === "6-10") return d >= 6 && d <= 10;
+      if (promoDiscount === "11-20") return d >= 11 && d <= 20;
+      if (promoDiscount === "21+") return d >= 21;
+      return true;
+    });
+  }, [products, promoDiscount]);
 
   const showPromos = !categoryFilter && !searchQuery;
 
@@ -221,7 +233,30 @@ const Index = () => {
         };
         return (
           <section ref={promosRef} className="scroll-mt-20">
-            <h2 className="mb-4 text-xl font-bold text-foreground">🔥 Promoções em Destaque</h2>
+            <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
+              <h2 className="text-xl font-bold text-foreground">🔥 Promoções em Destaque</h2>
+              <Select
+                value={promoDiscount}
+                onValueChange={(v) => {
+                  const next = new URLSearchParams(searchParams);
+                  if (v === "todos") next.delete("desconto");
+                  else next.set("desconto", v);
+                  next.delete("pp");
+                  setSearchParams(next);
+                }}
+              >
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="Desconto" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os descontos</SelectItem>
+                  <SelectItem value="1-5">1% a 5%</SelectItem>
+                  <SelectItem value="6-10">6% a 10%</SelectItem>
+                  <SelectItem value="11-20">11% a 20%</SelectItem>
+                  <SelectItem value="21+">A partir de 21%</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
               {promosPaginated.map((p) => (
                 <ProductCard key={p.id} product={p} />
