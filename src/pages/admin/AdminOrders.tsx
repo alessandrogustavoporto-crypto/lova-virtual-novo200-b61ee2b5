@@ -26,6 +26,7 @@ const PAGE_SIZE = 6;
 export default function AdminOrders() {
   const { orders, updateOrderStatus } = useOrders();
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "todos">("todos");
+  const [sellerFilter, setSellerFilter] = useState<string>("todos");
   const [dateFrom, setDateFrom] = useState<string>("");
   const [dateTo, setDateTo] = useState<string>("");
   const [page, setPage] = useState(1);
