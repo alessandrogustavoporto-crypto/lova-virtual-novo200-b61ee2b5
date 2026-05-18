@@ -75,6 +75,7 @@ export default function AdminOrders() {
 
   const clearFilters = () => {
     setStatusFilter("todos");
+    setSellerFilter("todos");
     setDateFrom("");
     setDateTo("");
     setPage(1);
