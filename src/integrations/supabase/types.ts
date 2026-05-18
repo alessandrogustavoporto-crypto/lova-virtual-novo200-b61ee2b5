@@ -373,6 +373,7 @@ export type Database = {
           discount: number
           id: string
           payment_method: string | null
+          seller_email: string | null
           source: string | null
           status: Database["public"]["Enums"]["order_status"]
           total: number
@@ -386,6 +387,7 @@ export type Database = {
           discount?: number
           id?: string
           payment_method?: string | null
+          seller_email?: string | null
           source?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           total: number
@@ -399,6 +401,7 @@ export type Database = {
           discount?: number
           id?: string
           payment_method?: string | null
+          seller_email?: string | null
           source?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           total?: number
