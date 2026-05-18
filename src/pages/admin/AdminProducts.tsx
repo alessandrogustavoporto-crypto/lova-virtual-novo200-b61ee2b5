@@ -48,12 +48,12 @@ export default function AdminProducts() {
   }, []);
 
   const filtered = products.filter((p) => {
-    const q = search.toLowerCase();
+    const q = normalizeText(search);
     const matchesSearch =
-      p.name.toLowerCase().includes(q) ||
-      p.brand.toLowerCase().includes(q) ||
-      (p.description ?? "").toLowerCase().includes(q) ||
-      ((p as any).barcode ?? "").toString().toLowerCase().includes(q);
+      normalizeText(p.name).includes(q) ||
+      normalizeText(p.brand).includes(q) ||
+      normalizeText(p.description ?? "").includes(q) ||
+      normalizeText(((p as any).barcode ?? "").toString()).includes(q);
     const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
