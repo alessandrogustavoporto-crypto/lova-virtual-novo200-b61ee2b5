@@ -213,6 +213,9 @@ export default function AdminFinanceiro() {
           {(from || to) && (
             <Button size="sm" variant="ghost" onClick={clearCustom}>Limpar</Button>
           )}
+          <Button size="sm" variant="outline" onClick={() => window.print()} className="print:hidden">
+            <Printer className="mr-2 h-4 w-4" /> Imprimir
+          </Button>
         </div>
       </div>
 
