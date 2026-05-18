@@ -113,9 +113,9 @@ const Index = () => {
     if (searchQuery) {
       result = result.filter(
         (p) =>
-          p.name.toLowerCase().includes(searchQuery) ||
-          p.brand.toLowerCase().includes(searchQuery) ||
-          ((p as any).barcode ?? "").toString().toLowerCase().includes(searchQuery)
+          normalizeText(p.name).includes(searchQuery) ||
+          normalizeText(p.brand).includes(searchQuery) ||
+          normalizeText(((p as any).barcode ?? "").toString()).includes(searchQuery)
       );
     }
     if (sortParam === "preco-asc") {
