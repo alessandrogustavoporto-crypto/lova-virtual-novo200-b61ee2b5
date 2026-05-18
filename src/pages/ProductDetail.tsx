@@ -74,34 +74,12 @@ const ProductDetail = () => {
       <div className="grid gap-6 md:grid-cols-2">
         {/* Images */}
         <div className="space-y-2">
-          <div
-            className="relative flex items-center justify-center rounded-xl border bg-card p-6 aspect-square overflow-hidden cursor-zoom-in group"
-            onMouseEnter={(e) => handleZoomMove(e)}
-            onMouseMove={handleZoomMove}
-            onMouseLeave={() => setZoomPos(null)}
-          >
+          <div className="flex items-center justify-center rounded-xl border bg-card p-6 aspect-square">
             <img
               src={product.images[activeImage] ?? product.images[0]}
               alt={product.name}
-              className="max-h-60 object-contain transition-opacity"
-              style={{ opacity: zoomPos ? 0 : 1 }}
+              className="max-h-60 object-contain"
             />
-            {zoomPos && (
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  backgroundImage: `url(${product.images[activeImage] ?? product.images[0]})`,
-                  backgroundRepeat: "no-repeat",
-                  backgroundSize: "160%",
-                  backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
-                }}
-              />
-            )}
-            {!zoomPos && (
-              <span className="absolute bottom-2 right-2 rounded bg-background/80 px-2 py-0.5 text-[9px] text-muted-foreground border opacity-0 group-hover:opacity-100 transition-opacity">
-                🔍 Passe o mouse para ampliar
-              </span>
-            )}
           </div>
           {product.images.length > 1 && (
             <div className="flex gap-2 overflow-x-auto">
