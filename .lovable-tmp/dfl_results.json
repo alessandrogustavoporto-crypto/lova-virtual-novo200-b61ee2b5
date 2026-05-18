@@ -1,0 +1,368 @@
+[
+  {
+    "url": "https://www.dentalcremer.com.br/anestesico-alphacaine-2-1-100-000-dfl-218169.html",
+    "type": "simple",
+    "name": "Anestésico Alphacaine 2% 1:100.000 - DFL",
+    "description": "Anestésico odontológico com lidocaína e epinefrina. Embalagem com 50 tubetes de vidro 1,8ml. Saiba mais na Dental Cremer - Henry Schein!",
+    "subtitle": "Solução injetável de cloridrato de lidocaína e epinefrina. Embalagem com 50 tubetes de cristal (vidro) com 1,8ml cada",
+    "price": 175.99,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/550/anestesico-padrao-restrito-dhs.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/210/anestesico-alphacaine-2-1-100-000-dfl-embalagem-218169.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/anestesico-alphacaine-2-1-100-000-dfl-embalagem-218169.jpg"
+    ],
+    "anvisa": "1017700160027",
+    "category": "anestesicos",
+    "sku": "218169"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/desinfetante-sug-clean-nova-dfl-271959.html",
+    "type": "simple",
+    "name": "Desinfetante Sugclean - DFL",
+    "description": "Detergente concentrado desincrustante para limpeza do equipo odontológico\r\nVantagens Sugclean DFL\r\n\r\nDissolve resíduos orgânicos e sólidos depositados nas mangueiras e nos separadores de detritos (ex. sangue, saliva, géis, resinas, etc).\r\nAumenta a sucção",
+    "subtitle": "Embalagem com 1 litro",
+    "price": 49.99,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/desinfetante-sug-clean-nova-dfl-271959.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/desinfetante-sug-clean-nova-dfl-271959.jpg"
+    ],
+    "anvisa": "320390081",
+    "category": "sem_categoria",
+    "sku": "271959"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/agulha-gengival-dencojet-dfl-dc30516.html",
+    "type": "group",
+    "name": "Agulha Gengival Dencojet - DFL",
+    "description": "Encontre na Dental Cremer - Henry Schein  Agulha Gengival DFL para Anestesia nos modelos curto ou longo. Agulha estéril, siliconizada e bisel triplo. Confira!",
+    "subtitle": "Embalagem com 100 unidades. Escolha o tamanho",
+    "price": 65.9,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/agulha-gengival-dencojet-nova-dfl-713176-dental-cremer.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/agulha-gengival-dencojet-nova-dfl-713176-dental-cremer.jpg"
+    ],
+    "anvisa": "80141430193",
+    "category": "anestesicos",
+    "variations": [
+      {
+        "name": "Agulha Gengival Dencojet Curta - DFL",
+        "sku": "713169",
+        "price": 65.9,
+        "display_order": 0,
+        "in_stock": true
+      },
+      {
+        "name": "Agulha Gengival Dencojet Longa - DFL",
+        "sku": "713176",
+        "price": 65.9,
+        "display_order": 1,
+        "in_stock": true
+      }
+    ]
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/agulha-gengival-unoject-30g-curta-dfl-156419.html",
+    "type": "simple",
+    "name": "Agulha Gengival Unoject 30g Curta - DFL",
+    "description": "Agulha Gengival Unoject 30G Curta — DFL Agulha gengival 30G (0,3 mm) curta, com 25 mm de comprimento, desenvolvida para procedimentos odontológicos que requerem precisão e conforto na aplicação anestésica, unindo bisel tribiselado a laser, superfície sili",
+    "subtitle": "Embalagem com 100 unidades da agulha gengival descartável Unoject Curta. Comprimento de 25mm, calibre de 30G (0,3mm)",
+    "price": 97.9,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/agulha-gengival-unoject-30g-curta-dfl-hsb.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/agulha-gengival-unoject-30g-curta-dfl-hsb.jpg"
+    ],
+    "anvisa": "10017710035",
+    "category": "anestesicos",
+    "sku": "156419"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/anestesico-topico-benzotop-20-tutti-frutti-30g-dfl-151153.html",
+    "type": "simple",
+    "name": "Anestésico Tópico Benzotop 20% Tutti-Frutti 30G - DFL",
+    "description": "Anestésico Tópico Benzotop 20% Tutti-Frutti 30g\r\n \r\n  Possui rápido início de ação.\r\n  Não provoca absorção sistêmica.\r\n  Agradável sabor Tutti-Frutti.\r\n  Não deixa gosto amargo na boca.\r\n  Oferece maior conforto nas injeções anestésicas.\r\n  Certificação",
+    "subtitle": "Embalagem com 30g",
+    "price": 19.98,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/550/anestesico-padrao-restrito-dhs.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/210/imagem-padrao-venda-sob-prescricao-medica.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/imagem-padrao-venda-sob-prescricao-medica.jpg"
+    ],
+    "anvisa": "1017700270051",
+    "category": "anestesicos",
+    "sku": "151153"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/anestesico-articaine-4-1-100-000-dfl-271041.html",
+    "type": "simple",
+    "name": "Anestésico Articaine 4% 1:100.000 - DFL",
+    "description": "Anestésico local com Articaína 4%: Alta eficácia e segurança para procedimentos odontológicos. Saiba mais na Dental Cremer - Henry Schein!",
+    "subtitle": "Solução estéril injetável de Cloridrato de Articaína 4% (40mg/ml) com Epinefrina 1:100.000, (10µg/ml), acondicionados em carpules (tubetes) com 1,8ml cada. Embalagem com 50 tubetes",
+    "price": 116.7,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/550/anestesico-padrao-restrito-dhs.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/210/anestesico-articaine-4-1-100-000-dfl-271041.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/anestesico-articaine-4-1-100-000-dfl-271041.jpg"
+    ],
+    "anvisa": "1017700250034",
+    "category": "anestesicos",
+    "sku": "271041"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/alginato-moldeer-fast-tipo-i-dfl-153127.html",
+    "type": "simple",
+    "name": "Alginato Moldeer Fast Tipo I - DFL",
+    "description": "Alginato Odontológico Moldeer Fast DFL com presa rápida, indicador cromático e estabilidade de 5 dias. Precisão, segurança e conforto. Compre agora!",
+    "subtitle": "Embalagem com 453g",
+    "price": 68.99,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/alginato-moldeer-fast-tipo-i-dfl-hsb.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/alginato-moldeer-fast-tipo-i-dfl-hsb.jpg"
+    ],
+    "anvisa": "80141430207",
+    "category": "nao_sei",
+    "sku": "153127"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/anestesico-articaine-4-1-200-000-dfl-120412.html",
+    "type": "simple",
+    "name": "Anestésico Articaína Articaine 4% 1:200.000 - DFL",
+    "description": "Articaína Anestésico Odontológico 4% 1:200.000 DFL com 50 tubetes de vidro com 1,8ml por unidade. Com vaso construtor. Venda restrita para Cirurgiões Dentistas.",
+    "subtitle": "Embalagem com 50 tubetes. Solução estéril injetável de Cloridrato de Articaína 4% (40mg/ml) e Epinefrina 1:200.000 (5µg/ml), acondicionados em carpules (tubetes) com 1,8ml cada",
+    "price": 114,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/550/anestesico-padrao-restrito-dhs.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/210/anestesico-articaine-4-1200-000-dfl-120412-dental-cremer-2.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/anestesico-articaine-4-1200-000-dfl-120412-dental-cremer-2.jpg"
+    ],
+    "anvisa": "1017700250069",
+    "category": "anestesicos",
+    "sku": "120412"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/anestesico-mepiadre-2-dfl-218138.html",
+    "type": "simple",
+    "name": "Anestésico Mepiadre 2% - DFL",
+    "description": "Cloridrato de Mepivacaína com Epinefrina de uso odontológico. Embalagem com 50 tubetes de cristal com 1,8ml cada. Venda restrita. Acesse e saiba mais!",
+    "subtitle": "Solução estéril injetável de Cloridrato de Mepivacaína 2% (20mg/ml) e Epinefrina 1:100.000 (10µg/ml), acondicionados em tubetes de vidro com êmbolos sincronizados. Embalagem com 50 tubetes de 1,8 mL cada",
+    "price": 125.95,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/550/anestesico-padrao-restrito-dhs.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/210/218138_2.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/218138_2.jpg"
+    ],
+    "anvisa": "1017700220011",
+    "category": "anestesicos",
+    "sku": "218138"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/silicone-de-condensac-o-clonage-nova-dfl.html",
+    "type": "simple",
+    "name": "Kit Silicone de Condensação Clonage - DFL",
+    "description": "Kit Silicone de Condensação Clonage: 1kg denso, 120g fluido e 50g catalisador. Alta precisão, resistência ao rasgo e conforto ao paciente. Compre já!",
+    "subtitle": "Embalagem com 1kg de denso + 120g de fluido + 50g de catalisador",
+    "price": 109,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/silicone-de-condensac-o-clonage-nova-dfl-354928-dental-cremer.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/silicone-de-condensac-o-clonage-nova-dfl-354928-dental-cremer.jpg"
+    ],
+    "anvisa": "80141430169",
+    "category": "nao_sei",
+    "sku": "354928"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/venc-30-07-2026-kit-silicone-de-adicao-futura-ad-dfl-156859.html",
+    "type": "simple",
+    "name": "Venc 30/07/2026 Kit Silicone de Adição Futura AD – DFL",
+    "description": "Silicone de Adição Futura AD – DFL (Kit Completo) O Kit Silicone de Adição Futura AD é um material de moldagem odontológica (polivinilsiloxano) para uso profissional, desenvolvido para alta fidelidade de cópia, precisão de detalhes e estabilidade dimensio",
+    "subtitle": "Kit com 2 potes de Futura AD Pasta Densa (250ml Base+250ml Catalisador) + Cartucho de automistura de Futura AD Pasta Fluida Regular com 50mL + Cartucho de automistura de Futura AD Pasta Fluida Leve com 50mL + 12 pontas misturadoras + 12 pontas intraorais",
+    "price": 110,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/silicone-de-adic-o-futura-ad-kit-nova-dfl-107235-dental-cremer.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/silicone-de-adic-o-futura-ad-kit-nova-dfl-107235-dental-cremer.jpg"
+    ],
+    "anvisa": "80141430174",
+    "category": "sem_categoria",
+    "sku": "156859"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/condicionador-acido-poliacrilico-vitro-11-5-nova-dfl-480122.html",
+    "type": "simple",
+    "name": "Condicionador Ácido Poliacrílico Vitro 11,5% - DFL",
+    "description": "* Cor azulada para melhor visualiza&ccedil;&atilde;o.    * Consist&ecirc;ncia em gel para melhor controle de aplica&ccedil;&atilde;o.",
+    "subtitle": "Embalagem com 10ml",
+    "price": 82.9,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/480122.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/480122.jpg"
+    ],
+    "anvisa": "80141430178",
+    "category": "dentistica_estetica",
+    "sku": "480122"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/silicone-de-adic-o-futura-ad-dfl-380453.html",
+    "type": "simple",
+    "name": "Silicone de Adição Futura AD Fluido Regular - DFL",
+    "description": "Silicone de Adição Futura AD Nova DFL pelo melhor preço e com frete grátis* você encontra na Dental Cremer - Henry Schein. Clique já e garanta essa oferta!",
+    "subtitle": "Embalagem com 1 base 250ml, 1 catalisador 250ml, 1 cartucho duplo de automistura fluído regular 50ml, 6 pontas misturadoras e 6 pontas intraorais",
+    "price": 105.7,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/kit-silicone-de-adicao-futura-ad-fluido-regular-380453-dfl.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/kit-silicone-de-adicao-futura-ad-fluido-regular-380453-dfl.jpg"
+    ],
+    "anvisa": "80141430174",
+    "category": "sem_categoria",
+    "sku": "380453"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/anestesico-mepisv-3-dfl-218152.html",
+    "type": "simple",
+    "name": "Anestésico Mepisv 3% - DFL",
+    "description": "Cloridrato Mepivacaína sem vasoconstritor. Embalagem com 50 tubetes de cristal com 1,8ml cada. Venda e uso restritos para profissional de Odontologia.",
+    "subtitle": "Embalagem com 50 tubetes de cristal (vidro) com 1,8ml cada. Solução injetável estéril de Cloridrato Mepivacaína 3% (30mg/ml) sem vasoconstritor",
+    "price": 123.95,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/550/anestesico-padrao-restrito-dhs.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/210/218152_1.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/218152_1.jpg"
+    ],
+    "anvisa": "1017700300015",
+    "category": "anestesicos",
+    "sku": "218152"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/ionomero-de-vidro-restaurador-vitro-fil-lc-r-dfl-dc10634.html",
+    "type": "group",
+    "name": "Ionômero de Vidro Restaurador Vitro Fil LC R - DFL",
+    "description": "Kit Ionômero de Vidro Vitro Fil LC R DFL com 1 pó 5g + 1 líquido 2,5ml + 1 primer 2,5ml e 1 glazer 5ml com frete grátis* na Dental Cremer - Henry Schein .",
+    "subtitle": "Kit com 1 pó de 5g + 1 líquido de 2,5ml + 1 primer de 2,5ml + 1 glaze de 5ml + 1 colher medidora + 1 bloco de espatulação. Escolha a cor",
+    "price": 131.45,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/embalagem-ionomero-vidro-restaurador-vito-fil-lc-r-dfl-dc10634.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/embalagem-ionomero-vidro-restaurador-vito-fil-lc-r-dfl-dc10634.jpg"
+    ],
+    "anvisa": "80141430179",
+    "category": "sem_categoria",
+    "variations": [
+      {
+        "name": "Ionômero de Vidro Restaurador Vitro Fil LC R - DFL",
+        "sku": "271058",
+        "price": 131.45,
+        "display_order": 0,
+        "in_stock": true
+      },
+      {
+        "name": "Ionômero de Vidro Restaurador Vitro Fil LC R - DFL",
+        "sku": "397031",
+        "price": 131.45,
+        "display_order": 1,
+        "in_stock": true
+      }
+    ]
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/silicone-de-condensac-o-clonage-denso-nova-dfl.html",
+    "type": "simple",
+    "name": "Silicone de Condensação Clonage Denso - DFL",
+    "description": "Silicone de Condensação Clonage Denso: fluidez inteligente, hidrocompatibilidade e reprodução fiel de detalhes, garante moldagens precisas. Compre já!",
+    "subtitle": "Embalagem com 1kg",
+    "price": 162.99,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/silicone-de-condensac-o-clonage-denso-nova-dfl-289244-dental-cremer.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/silicone-de-condensac-o-clonage-denso-nova-dfl-289244-dental-cremer.jpg"
+    ],
+    "anvisa": "80141430169",
+    "category": "nao_sei",
+    "sku": "289244"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/clareador-dental-total-blanc-one-step-35-6-pacientes-dfl-152355.html",
+    "type": "simple",
+    "name": "Clareador Dental Total Blanc One Step 35% 6 Pacientes - DFL",
+    "description": "Clareador Total Blanc 35% com aplicação única e baixa sensibilidade. Kit completo para 6 pacientes. Resultados rápidos e seguros. Compre agora!",
+    "subtitle": "Kit para 6 pacientes contendo: 6 seringas de peróxido + 6 seringas de espessante + 1 seringa do Total Blanc Protetor Gengivel + 1 frasco de Total Blanc Neutralizante + 6 pontas aplicadoras transparentes para o gel clareador + 6 conectores + 1 ponta aplicadora preta para o protetor gengival",
+    "price": 104.5,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/clareador-dental-total-blanc-one-step-35-6-pacientes-152355.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/clareador-dental-total-blanc-one-step-35-6-pacientes-152355.jpg"
+    ],
+    "anvisa": "80141439043",
+    "category": "dentistica_estetica",
+    "sku": "152355"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/ionomero-de-vidro-restaurador-vitro-fil-r-dfl-271065.html",
+    "type": "simple",
+    "name": "Ionômero de Vidro Restaurador Vitro Fil R - DFL",
+    "description": "Especificações Técnicas\r\n\r\nAutopolimerizável.\r\nRadiopaco.\r\nExcelente adesão à estrutura do dente.\r\nLiberação de íons fluoretos.\r\nÓtima estética.\r\nMistura condensável, não pegajosa.\r\nTotal biocompatibilidade com o dente.\r\nExcelentes propriedades mecânicas.",
+    "subtitle": "Embalagem com 1 pó 10g na cor A3 + 1 líquido 8ml",
+    "price": 82.9,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/271065.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/271065.jpg"
+    ],
+    "anvisa": "80141430179",
+    "category": "sem_categoria",
+    "sku": "271065"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/silicone-de-adic-o-futura-ad-kit-nova-dfl.html",
+    "type": "simple",
+    "name": "Kit Silicone de Adição Futura AD – DFL",
+    "description": "Silicone de Adição Futura AD\r\nO Kit Silicone de Adição Futura AD da DFL é um material de moldagem para profissionais da odontologia que buscam excelente fidelidade de cópia. É desenvolvido com características que elevam a qualidade das impressões.\r\nVantag",
+    "subtitle": "Kit com 2 potes de Futura AD Pasta Densa (250ml Base+250ml Catalisador) + Cartucho de automistura de Futura AD Pasta Fluida Regular com 50mL + Cartucho de automistura de Futura AD Pasta Fluida Leve com 50mL + 12 pontas misturadoras + 12 pontas intraorais",
+    "price": 109.99,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/silicone-de-adic-o-futura-ad-kit-nova-dfl-107235-dental-cremer.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/silicone-de-adic-o-futura-ad-kit-nova-dfl-107235-dental-cremer.jpg"
+    ],
+    "anvisa": "80141430174",
+    "category": "sem_categoria",
+    "sku": "107235"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/silicone-de-condensac-o-clonage-catalisador-nova-dfl.html",
+    "type": "simple",
+    "name": "Silicone de Condensação Clonage Catalisador - DFL",
+    "description": "Silicone de Condensação Clonage Catalisador: Hidrocompatível, com alta precisão e fidelidade de detalhes para moldagens odontológicas. Garanta!",
+    "subtitle": "Embalagem com 50g",
+    "price": 81.99,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/silicone-de-condensac-o-clonage-catalisador-nova-dfl-289268-dental-cremer.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/silicone-de-condensac-o-clonage-catalisador-nova-dfl-289268-dental-cremer.jpg"
+    ],
+    "anvisa": "80141430169",
+    "category": "nao_sei",
+    "sku": "289268"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/clareador-total-blanc-home-kit-dfl-378597.html",
+    "type": "simple",
+    "name": "Clareador Total Blanc Home - Kit para 6 pacientes - DFL",
+    "description": "Clareador Total Blanc Home 16%\r\nO Total Blanc Home C16 é um gel clareador dental à base de peróxido de carbamida a 16% para ser usado em casa com o auxílio de uma moldeira individual personalizada, sob orientação e acompanhamento de um profissional.\r\nCara",
+    "subtitle": "Peróxido de carbamida a 16%. Kit para 6 pacientes com 6 seringas de 3g + 6 pontas aplicadoras transparentes + 2 placas para confecção de moldeira + 1 porta moldeira + 1 manual do paciente",
+    "price": 105.9,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/clareador-total-blanc-home-kit-dfl-378597.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/clareador-total-blanc-home-kit-dfl-378597.jpg"
+    ],
+    "anvisa": "80141430182",
+    "category": "dentistica_estetica",
+    "sku": "378597"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/silicone-de-adic-o-futura-ad-dfl-715262.html",
+    "type": "simple",
+    "name": "Kit Silicone de Adição Futura AD Fluido Leve - DFL",
+    "description": "Silicone de Adição Futura AD Nova DFL para impressões de alta precisão com melhor preço você encontra aqui. Clique e aproveite nossas condições especiais*!",
+    "subtitle": "Embalagem com 1 cartucho de fluido leve com 50ml, 6 ponteiras misturadoras e 6 pontas intraorais",
+    "price": 105.7,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/silicone-de-adicao-futura-ad-denso-base-catalisador-dfl-dc-715262.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/silicone-de-adicao-futura-ad-denso-base-catalisador-dfl-dc-715262.jpg"
+    ],
+    "anvisa": "80141430174",
+    "category": "sem_categoria",
+    "sku": "715262"
+  }
+]
