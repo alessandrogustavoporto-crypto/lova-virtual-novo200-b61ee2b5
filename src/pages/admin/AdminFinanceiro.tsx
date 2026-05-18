@@ -272,6 +272,55 @@ export default function AdminFinanceiro() {
           </Card>
         </TabsContent>
 
+        <TabsContent value="payment">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <CreditCard className="h-4 w-4" /> Vendas por Meio de Pagamento
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Meio de Pagamento</TableHead>
+                    <TableHead className="text-right">Pedidos</TableHead>
+                    <TableHead className="text-right">Faturamento</TableHead>
+                    <TableHead className="text-right">% do Total</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {byPayment.length === 0 && (
+                    <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">Sem vendas no período</TableCell></TableRow>
+                  )}
+                  {byPayment.map((p) => (
+                    <TableRow key={p.method}>
+                      <TableCell className="capitalize">{p.method}</TableCell>
+                      <TableCell className="text-right">{p.count}</TableCell>
+                      <TableCell className="text-right">{brl(p.total)}</TableCell>
+                      <TableCell className="text-right">
+                        {totalPaymentRevenue > 0 ? ((p.total / totalPaymentRevenue) * 100).toFixed(1) : "0.0"}%
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+                {byPayment.length > 0 && (
+                  <TableBody>
+                    <TableRow>
+                      <TableCell className="font-bold">Total</TableCell>
+                      <TableCell className="text-right font-bold">
+                        {byPayment.reduce((s, p) => s + p.count, 0)}
+                      </TableCell>
+                      <TableCell className="text-right font-bold">{brl(totalPaymentRevenue)}</TableCell>
+                      <TableCell className="text-right font-bold">100.0%</TableCell>
+                    </TableRow>
+                  </TableBody>
+                )}
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="report">
           <Card>
             <CardHeader><CardTitle className="text-base">Vendas por Dia</CardTitle></CardHeader>
