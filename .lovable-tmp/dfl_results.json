@@ -1,83 +1,23 @@
 [
   {
-    "url": "https://www.dentalcremer.com.br/barreira-gengival-total-blanc-dfl-117678.html",
-    "type": "simple",
-    "name": "Barreira Gengival Total Blanc - DFL",
-    "description": "Total Blanc Protetor Gengival DFL\r\nO Total Blanc Protetor Gengival é uma resina fotoativada desenvolvida para garantir segurança e eficácia durante os procedimentos odontológicos. Sua função é oferecer proteção relativa dos tecidos moles, sendo indispensá",
-    "subtitle": "Embalagem com 1 seringa de 3g",
-    "price": 40.9,
-    "images": [
-      "https://cdn.dentalcremer.com.br/produtos/210/barreira-gengival-total-blanc-dfl-117678-001.jpg",
-      "https://cdn.dentalcremer.com.br/produtos/550/barreira-gengival-total-blanc-dfl-117678-001.jpg"
-    ],
-    "anvisa": "80141430186",
-    "category": "descartavel",
-    "sku": "117678"
-  },
-  {
-    "url": "https://www.dentalcremer.com.br/anestesico-prilonest-3-dfl-237634.html",
-    "type": "simple",
-    "name": "Anestésico Prilonest 3% - DFL",
-    "description": "Anestésico Cloridrato de Prilocaína com Felipressina. Embalagem com 50 tubetes de 1,8ml cada. Venda restrita para profissionais certificados de Odontologia.",
-    "subtitle": "Com vasoconstritor. Embalagem com 50 tubetes de vidro de 1,8 ml, acondicionados em blisters lacrados com 10 tubetes cada. Solução estéril injetável de Cloridrato de Prilocaína 3% (30mg/ml) em associação com Felipressina (0,03UI/ml)",
-    "price": 130.45,
-    "images": [
-      "https://cdn.dentalcremer.com.br/produtos/550/anestesico-padrao-restrito-dhs.jpg",
-      "https://cdn.dentalcremer.com.br/produtos/210/237634_3.jpg",
-      "https://cdn.dentalcremer.com.br/produtos/550/237634_3.jpg"
-    ],
-    "anvisa": "1017700280014",
-    "category": "anestesicos",
-    "sku": "237634"
-  },
-  {
-    "url": "https://www.dentalcremer.com.br/dessensibilizante-total-blanc-office-2-dfl-394733.html",
-    "type": "simple",
-    "name": "Dessensibilizante Total Blanc Office 2% - DFL",
-    "description": "Total Blanc Dessensibilizante DFL\r\nO Total Blanc Dessensibilizante DFL é um gel para controle da sensibilidade dental formulado com fluoreto de sódio 2% e nitrato de potássio 5%, indicado para uso em consultório ou caseiro sob orientação do cirurgião-dent",
-    "subtitle": "Embalagem com 1 seringa com 2g",
-    "price": 21.9,
-    "images": [
-      "https://cdn.dentalcremer.com.br/produtos/210/dessensibilizante-total-blanc-office-2-dfl-394733-01.jpg",
-      "https://cdn.dentalcremer.com.br/produtos/550/dessensibilizante-total-blanc-office-2-dfl-394733-01.jpg"
-    ],
-    "anvisa": "80141430187",
-    "category": "sem_categoria",
-    "sku": "394733"
-  },
-  {
-    "url": "https://www.dentalcremer.com.br/resina-sirius-z-dfl-dc26639.html",
+    "url": "https://www.dentalcremer.com.br/agulha-gengival-unoject-dfl-dc26547.html",
     "type": "group",
-    "name": "Resina Sirius Z - DFL",
-    "description": "Resina Sirius Z da DFL em seringa de 4g para restaurações em dentes anteriores e posteriores. Alta radiopacidade e ótima consistência com bom preço!",
-    "subtitle": "Resina Nanohíbrida. Embalagem com 1 seringa de 4g. Escolha a cor",
-    "price": 60.9,
+    "name": "Agulha Gengival Unoject - DFL",
+    "description": "Agulha Gengival Curta Unoject com o melhor preço é só na Dental Cremer - Henry Schein  Produtos Odontológicos. Aproveite e compre a sua!",
+    "subtitle": "Embalagem com 100 unidades. Escolha o tamanho",
+    "price": 102.9,
     "images": [
-      "https://cdn.dentalcremer.com.br/produtos/210/resina-sirius-z-dfl-DC26639.jpg",
-      "https://cdn.dentalcremer.com.br/produtos/550/resina-sirius-z-dfl-DC26639.jpg"
+      "https://cdn.dentalcremer.com.br/produtos/210/embalagem-agulha-gengival-unoject-nova-dfl-dc26547.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/embalagem-agulha-gengival-unoject-nova-dfl-dc26547.jpg"
     ],
-    "anvisa": "80141430202",
-    "category": "dentistica_estetica",
+    "anvisa": "10017710035",
+    "category": "anestesicos",
     "variations": [
       {
-        "name": "Resina Sirius Z - DFL",
-        "sku": "109840",
-        "price": 60.9,
+        "name": "Agulha Gengival Unoject - DFL",
+        "sku": "356540",
+        "price": 102.9,
         "display_order": 0,
-        "in_stock": true
-      },
-      {
-        "name": "Resina Sirius Z - DFL",
-        "sku": "109843",
-        "price": 60.9,
-        "display_order": 1,
-        "in_stock": true
-      },
-      {
-        "name": "Resina Sirius Z - DFL",
-        "sku": "109845",
-        "price": 60.9,
-        "display_order": 2,
         "in_stock": true
       }
     ]
