@@ -175,6 +175,7 @@ export async function buildOrderPdf(order: Order): Promise<jsPDF> {
   doc.text(`Status do pedido: ${order.status}`, margin, finalY);
   doc.text(`Origem: ${sourceLabel}`, margin, finalY + 5);
   doc.text(`Meio de pagamento: ${paymentLabel}`, margin, finalY + 10);
+  doc.text(`Vendedor: ${order.sellerEmail || "—"}`, margin, finalY + 15);
 
   // Footer
   const pageHeight = doc.internal.pageSize.getHeight();
