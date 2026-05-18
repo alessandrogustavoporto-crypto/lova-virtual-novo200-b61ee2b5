@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CalendarIcon } from "lucide-react";
-import { DollarSign, ShoppingCart, XCircle, TrendingUp, Users, Package } from "lucide-react";
+import { DollarSign, ShoppingCart, XCircle, TrendingUp, Users, Package, Printer, CreditCard } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -146,6 +146,21 @@ export default function AdminFinanceiro() {
     return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
   }, [validOrders]);
 
+  const byPayment = useMemo(() => {
+    const map = new Map<string, { count: number; total: number }>();
+    validOrders.forEach((o) => {
+      const key = (o.paymentMethod || "Não informado").trim() || "Não informado";
+      const cur = map.get(key) || { count: 0, total: 0 };
+      cur.count += 1;
+      cur.total += o.total;
+      map.set(key, cur);
+    });
+    return Array.from(map.entries())
+      .map(([method, v]) => ({ method, ...v }))
+      .sort((a, b) => b.total - a.total);
+  }, [validOrders]);
+  const totalPaymentRevenue = byPayment.reduce((s, p) => s + p.total, 0);
+
   const cards = [
     { label: "Receita", value: brl(totalRevenue), icon: DollarSign, color: "text-success" },
     { label: "Pedidos", value: validOrders.length, icon: ShoppingCart, color: "text-primary" },
@@ -198,6 +213,9 @@ export default function AdminFinanceiro() {
           {(from || to) && (
             <Button size="sm" variant="ghost" onClick={clearCustom}>Limpar</Button>
           )}
+          <Button size="sm" variant="outline" onClick={() => window.print()} className="print:hidden">
+            <Printer className="mr-2 h-4 w-4" /> Imprimir
+          </Button>
         </div>
       </div>
 
@@ -218,6 +236,7 @@ export default function AdminFinanceiro() {
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+          <TabsTrigger value="payment">Meios de Pagamento</TabsTrigger>
           <TabsTrigger value="report">Relatório de Vendas</TabsTrigger>
           <TabsTrigger value="customers">Top Clientes</TabsTrigger>
           <TabsTrigger value="products">Top Produtos</TabsTrigger>
@@ -248,6 +267,55 @@ export default function AdminFinanceiro() {
                     </TableRow>
                   ))}
                 </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="payment">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <CreditCard className="h-4 w-4" /> Vendas por Meio de Pagamento
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Meio de Pagamento</TableHead>
+                    <TableHead className="text-right">Pedidos</TableHead>
+                    <TableHead className="text-right">Faturamento</TableHead>
+                    <TableHead className="text-right">% do Total</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {byPayment.length === 0 && (
+                    <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">Sem vendas no período</TableCell></TableRow>
+                  )}
+                  {byPayment.map((p) => (
+                    <TableRow key={p.method}>
+                      <TableCell className="capitalize">{p.method}</TableCell>
+                      <TableCell className="text-right">{p.count}</TableCell>
+                      <TableCell className="text-right">{brl(p.total)}</TableCell>
+                      <TableCell className="text-right">
+                        {totalPaymentRevenue > 0 ? ((p.total / totalPaymentRevenue) * 100).toFixed(1) : "0.0"}%
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+                {byPayment.length > 0 && (
+                  <TableBody>
+                    <TableRow>
+                      <TableCell className="font-bold">Total</TableCell>
+                      <TableCell className="text-right font-bold">
+                        {byPayment.reduce((s, p) => s + p.count, 0)}
+                      </TableCell>
+                      <TableCell className="text-right font-bold">{brl(totalPaymentRevenue)}</TableCell>
+                      <TableCell className="text-right font-bold">100.0%</TableCell>
+                    </TableRow>
+                  </TableBody>
+                )}
               </Table>
             </CardContent>
           </Card>
