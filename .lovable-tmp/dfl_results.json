@@ -1,22 +1,52 @@
 [
   {
-    "url": "https://www.dentalcremer.com.br/agulha-gengival-unoject-dfl-dc26547.html",
-    "type": "group",
-    "name": "Agulha Gengival Unoject - DFL",
-    "description": "Agulha Gengival Curta Unoject com o melhor preço é só na Dental Cremer - Henry Schein  Produtos Odontológicos. Aproveite e compre a sua!",
-    "subtitle": "Embalagem com 100 unidades. Escolha o tamanho",
-    "price": 102.9,
+    "url": "https://www.dentalcremer.com.br/clareador-dental-total-blanc-one-step-35-1-paciente-dfl-152356.html",
+    "type": "simple",
+    "name": "Clareador Dental Total Blanc One Step 35% 1 Paciente - DFL",
+    "description": "Compre Clareador Dental Total Blanc One Step 35% para Dentística e estética na Dental Cremer. Aproveite nossas ofertas e pague em até 12x* sem juros!",
+    "subtitle": "Embalagem com kit para 1 paciente: 1 seringa de peróxido + 1 seringa de espessante + 1 ponta aplicadora transparente + 1 conector",
+    "price": 73.9,
     "images": [
-      "https://cdn.dentalcremer.com.br/produtos/210/embalagem-agulha-gengival-unoject-nova-dfl-dc26547.jpg",
-      "https://cdn.dentalcremer.com.br/produtos/550/embalagem-agulha-gengival-unoject-nova-dfl-dc26547.jpg"
+      "https://cdn.dentalcremer.com.br/produtos/210/clareador-dental-total-blanc-one-step-35-1-paciente-dfl-152356-01.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/clareador-dental-total-blanc-one-step-35-1-paciente-dfl-152356-01.jpg"
     ],
-    "anvisa": "10017710035",
-    "category": "anestesicos",
+    "anvisa": "80141439043",
+    "category": "dentistica_estetica",
+    "sku": "152356"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/silicone-de-condensac-o-clonage-fluido-nova-dfl.html",
+    "type": "simple",
+    "name": "Silicone de Condensação Clonage Fluido - DFL",
+    "description": "Silicone de Condensação Clonage: Fluidez inteligente com carga esferoidal, hidrocompatibilidade e reprodução fiel até em áreas subgengivais. Garanta!",
+    "subtitle": "Embalagem com 120g",
+    "price": 115.99,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/silicone-de-condensac-o-clonage-fluido-nova-dfl-289251-dental-cremer.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/silicone-de-condensac-o-clonage-fluido-nova-dfl-289251-dental-cremer.jpg"
+    ],
+    "anvisa": "80141430169",
+    "category": "nao_sei",
+    "sku": "289251"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/silicone-de-adic-o-futura-ad-dfl-dc10671.html",
+    "type": "group",
+    "name": "Silicone de Adição Futura AD - DFL",
+    "description": "* Precisão microscópica devido a inserção de partículas nanométricas na sua composição.* Total fidelidade na reprodução de detalhes das áreas sub-gengivais.* Menor tempo de trabalho na boca.* Excelente visualização obtida pelo contraste acentuado das core",
+    "subtitle": "Embalagem com 1 cartucho de automistura 50ml, 6 pontas misturadoras e 6 pontas intraorais. Escolha o modelo",
+    "price": 109,
+    "images": [
+      "https://cdn.dentalcremer.com.br/produtos/210/silicone-de-adic-o-futura-ad-nova-dfl-dc10671-dental-cremer.jpg",
+      "https://cdn.dentalcremer.com.br/produtos/550/silicone-de-adic-o-futura-ad-nova-dfl-dc10671-dental-cremer.jpg"
+    ],
+    "anvisa": "80141430174",
+    "category": "sem_categoria",
     "variations": [
       {
-        "name": "Agulha Gengival Unoject - DFL",
-        "sku": "356540",
-        "price": 102.9,
+        "name": "Silicone de Adição Futura AD - DFL",
+        "sku": "480269",
+        "price": 109,
         "display_order": 0,
         "in_stock": true
       }
