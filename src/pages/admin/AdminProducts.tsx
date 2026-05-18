@@ -21,6 +21,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { normalizeText } from "@/lib/utils";
 
 const PAGE_SIZE = 25;
 
