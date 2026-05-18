@@ -31,6 +31,7 @@ export interface Order {
   status: OrderStatus;
   createdAt: string;
   source?: string | null;
+  sellerEmail?: string | null;
   paymentMethod?: string | null;
   discount?: number;
 }
