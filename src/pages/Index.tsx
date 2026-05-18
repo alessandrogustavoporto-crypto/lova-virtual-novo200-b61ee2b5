@@ -24,7 +24,7 @@ const PROMO_PAGE_SIZE = 12;
 const Index = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryFilter = searchParams.get("categoria");
-  const searchQuery = searchParams.get("busca")?.toLowerCase() ?? "";
+  const searchQuery = normalizeText(searchParams.get("busca") ?? "");
   const pageParam = parseInt(searchParams.get("p") || "1", 10);
   const promoPageParam = parseInt(searchParams.get("pp") || "1", 10);
   const sortParam = searchParams.get("ordenar") || "relevancia";
