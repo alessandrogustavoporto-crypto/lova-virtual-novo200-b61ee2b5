@@ -1,10 +1,38 @@
 [
   {
-    "url": "https://www.dentalcremer.com.br/grampo-para-isolamento-ks-dent-dfl-dc27362.html",
+    "url": "https://www.dentalcremer.com.br/adesivo-vega-ortho-uv-alpha-etch-dfl-109847.html",
+    "skip": "out_of_stock"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/fluor-em-gel-fluor-gel-dfl-375718.html",
     "skip": "out_of_stock"
   },
   {
     "url": "https://www.dentalcremer.com.br/resina-sigma-flow-dfl-dc26638.html",
+    "skip": "out_of_stock"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/fluor-em-gel-flugel-dfl-375732.html",
+    "skip": "no_ld"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/grampo-para-isolamento-ks-dent-dfl-dc27362.html",
+    "skip": "out_of_stock"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/tira-de-lixa-de-aco-dfl-dc25874.html",
+    "skip": "no_ld"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/clareador-total-blanc-home-c-nova-dfl-dc10403.html",
+    "skip": "no_ld"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/ionomero-de-vidro-restaurador-vitro-molar-dfl-480115.html",
+    "skip": "out_of_stock"
+  },
+  {
+    "url": "https://www.dentalcremer.com.br/resina-orion-dfl-dc26637.html",
     "skip": "out_of_stock"
   }
 ]
