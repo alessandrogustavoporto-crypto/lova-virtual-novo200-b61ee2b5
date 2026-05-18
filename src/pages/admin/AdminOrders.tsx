@@ -88,7 +88,7 @@ export default function AdminOrders() {
       {/* Filtros */}
       <Card>
         <CardContent className="pt-6">
-          <div className="grid gap-4 md:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-5">
             <div className="space-y-1.5">
               <Label className="text-xs">Status</Label>
               <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v as OrderStatus | "todos"); setPage(1); }}>
@@ -97,6 +97,18 @@ export default function AdminOrders() {
                   <SelectItem value="todos">Todos</SelectItem>
                   {(Object.entries(orderStatusLabels) as [OrderStatus, string][]).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Vendedor</Label>
+              <Select value={sellerFilter} onValueChange={(v) => { setSellerFilter(v); setPage(1); }}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos</SelectItem>
+                  {sellers.map((s) => (
+                    <SelectItem key={s} value={s}>{s}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
