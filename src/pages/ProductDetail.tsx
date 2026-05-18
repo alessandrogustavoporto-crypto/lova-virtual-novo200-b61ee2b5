@@ -19,14 +19,6 @@ const ProductDetail = () => {
   const [catLabel, setCatLabel] = useState("");
   const [selectedVariationId, setSelectedVariationId] = useState<string | null>(null);
   const [activeImage, setActiveImage] = useState(0);
-  const [zoomPos, setZoomPos] = useState<{ x: number; y: number } | null>(null);
-
-  const handleZoomMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setZoomPos({ x, y });
-  };
 
   useEffect(() => {
     if (product?.category) {
