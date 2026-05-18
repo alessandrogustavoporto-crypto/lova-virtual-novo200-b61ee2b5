@@ -16,6 +16,7 @@ import {
   PaginationEllipsis,
 } from "@/components/ui/pagination";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { normalizeText } from "@/lib/utils";
 
 const PAGE_SIZE = 24;
 const PROMO_PAGE_SIZE = 12;
