@@ -100,7 +100,7 @@ const ProductDetail = () => {
                 style={{
                   backgroundImage: `url(${product.images[activeImage] ?? product.images[0]})`,
                   backgroundRepeat: "no-repeat",
-                  backgroundSize: "220%",
+                  backgroundSize: "160%",
                   backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
                 }}
               />
