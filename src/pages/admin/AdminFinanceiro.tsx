@@ -236,6 +236,7 @@ export default function AdminFinanceiro() {
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+          <TabsTrigger value="payment">Meios de Pagamento</TabsTrigger>
           <TabsTrigger value="report">Relatório de Vendas</TabsTrigger>
           <TabsTrigger value="customers">Top Clientes</TabsTrigger>
           <TabsTrigger value="products">Top Produtos</TabsTrigger>
