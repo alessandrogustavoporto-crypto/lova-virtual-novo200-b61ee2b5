@@ -146,6 +146,11 @@ export default function AdminOrders() {
                     PDV{order.paymentMethod ? ` - ${order.paymentMethod}` : ""}
                   </Badge>
                 )}
+                {order.sellerEmail && (
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                    Vendedor: <span className="font-medium text-foreground">{order.sellerEmail}</span>
+                  </p>
+                )}
                 <p className="text-[10px] text-muted-foreground">
                   {new Date(order.createdAt).toLocaleDateString("pt-BR", {
                     day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
