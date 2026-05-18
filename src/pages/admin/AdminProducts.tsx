@@ -25,7 +25,7 @@ import { toast } from "sonner";
 const PAGE_SIZE = 25;
 
 export default function AdminProducts() {
-  const { products, deleteProduct } = useProducts();
+  const { products, deleteProduct, refresh } = useProducts();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [formOpen, setFormOpen] = useState(false);
@@ -110,8 +110,7 @@ export default function AdminProducts() {
         description: `${newVisible ? "Tornou visível" : "Ocultou"} o produto "${product.name}"`,
       });
       toast.success(newVisible ? "Produto visível no site" : "Produto ocultado do site");
-      // Trigger refresh
-      window.location.reload();
+      await refresh();
     }
   };
 
