@@ -146,6 +146,21 @@ export default function AdminFinanceiro() {
     return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
   }, [validOrders]);
 
+  const byPayment = useMemo(() => {
+    const map = new Map<string, { count: number; total: number }>();
+    validOrders.forEach((o) => {
+      const key = (o.paymentMethod || "Não informado").trim() || "Não informado";
+      const cur = map.get(key) || { count: 0, total: 0 };
+      cur.count += 1;
+      cur.total += o.total;
+      map.set(key, cur);
+    });
+    return Array.from(map.entries())
+      .map(([method, v]) => ({ method, ...v }))
+      .sort((a, b) => b.total - a.total);
+  }, [validOrders]);
+  const totalPaymentRevenue = byPayment.reduce((s, p) => s + p.total, 0);
+
   const cards = [
     { label: "Receita", value: brl(totalRevenue), icon: DollarSign, color: "text-success" },
     { label: "Pedidos", value: validOrders.length, icon: ShoppingCart, color: "text-primary" },
