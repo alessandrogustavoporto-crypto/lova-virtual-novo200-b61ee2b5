@@ -30,7 +30,7 @@ for (const p of products){
   // Use first attribute (usually only one: tamanho/medida)
   const attrId = Object.keys(cfg.attributes)[0];
   const attr = cfg.attributes[attrId];
-  const opts = attr.options || [];
+  const opts = (attr.options || []).filter(o => Array.isArray(o.products) && o.products.length > 0);
   const prices = cfg.optionPrices || {};
   const rows = [];
   for (let idx=0; idx<opts.length; idx++){
