@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CalendarIcon } from "lucide-react";
-import { DollarSign, ShoppingCart, XCircle, TrendingUp, Users, Package } from "lucide-react";
+import { DollarSign, ShoppingCart, XCircle, TrendingUp, Users, Package, Printer, CreditCard } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
