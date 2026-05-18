@@ -191,6 +191,8 @@ export default function PDV() {
     }
     setSubmitting(true);
     try {
+      const { data: sess } = await supabase.auth.getSession();
+      const sellerEmail = sess.session?.user?.email ?? null;
       const { data: order, error: orderErr } = await supabase
         .from("orders")
         .insert({
@@ -202,6 +204,7 @@ export default function PDV() {
           source: "pdv",
           payment_method: paymentLabels[payment],
           discount: discountValue,
+          seller_email: sellerEmail,
         } as any)
         .select()
         .single();

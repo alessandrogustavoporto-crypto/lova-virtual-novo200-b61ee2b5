@@ -26,6 +26,7 @@ const PAGE_SIZE = 6;
 export default function AdminOrders() {
   const { orders, updateOrderStatus } = useOrders();
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "todos">("todos");
+  const [sellerFilter, setSellerFilter] = useState<string>("todos");
   const [dateFrom, setDateFrom] = useState<string>("");
   const [dateTo, setDateTo] = useState<string>("");
   const [page, setPage] = useState(1);
@@ -45,9 +46,16 @@ export default function AdminOrders() {
     }
   };
 
+  const sellers = useMemo(() => {
+    const set = new Set<string>();
+    orders.forEach((o) => { if (o.sellerEmail) set.add(o.sellerEmail); });
+    return Array.from(set).sort();
+  }, [orders]);
+
   const filtered = useMemo(() => {
     return orders.filter((o) => {
       if (statusFilter !== "todos" && o.status !== statusFilter) return false;
+      if (sellerFilter !== "todos" && (o.sellerEmail || "") !== sellerFilter) return false;
       const created = new Date(o.createdAt).getTime();
       if (dateFrom) {
         const from = new Date(dateFrom + "T00:00:00").getTime();
@@ -59,7 +67,7 @@ export default function AdminOrders() {
       }
       return true;
     });
-  }, [orders, statusFilter, dateFrom, dateTo]);
+  }, [orders, statusFilter, sellerFilter, dateFrom, dateTo]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -67,6 +75,7 @@ export default function AdminOrders() {
 
   const clearFilters = () => {
     setStatusFilter("todos");
+    setSellerFilter("todos");
     setDateFrom("");
     setDateTo("");
     setPage(1);
@@ -79,7 +88,7 @@ export default function AdminOrders() {
       {/* Filtros */}
       <Card>
         <CardContent className="pt-6">
-          <div className="grid gap-4 md:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-5">
             <div className="space-y-1.5">
               <Label className="text-xs">Status</Label>
               <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v as OrderStatus | "todos"); setPage(1); }}>
@@ -88,6 +97,18 @@ export default function AdminOrders() {
                   <SelectItem value="todos">Todos</SelectItem>
                   {(Object.entries(orderStatusLabels) as [OrderStatus, string][]).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Vendedor</Label>
+              <Select value={sellerFilter} onValueChange={(v) => { setSellerFilter(v); setPage(1); }}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos</SelectItem>
+                  {sellers.map((s) => (
+                    <SelectItem key={s} value={s}>{s}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -124,6 +145,11 @@ export default function AdminOrders() {
                   <Badge variant="secondary" className="mt-1 text-[10px]">
                     PDV{order.paymentMethod ? ` - ${order.paymentMethod}` : ""}
                   </Badge>
+                )}
+                {order.sellerEmail && (
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                    Vendedor: <span className="font-medium text-foreground">{order.sellerEmail}</span>
+                  </p>
                 )}
                 <p className="text-[10px] text-muted-foreground">
                   {new Date(order.createdAt).toLocaleDateString("pt-BR", {
