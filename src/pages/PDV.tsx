@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProducts, type Product, type ProductVariation } from "@/contexts/ProductsContext";
 import { getEffectivePrice } from "@/data/products";
 import dentalMullerLogo from "@/assets/dental-muller-logo.png";
+import { normalizeText } from "@/lib/utils";
 
 interface PDVCartItem {
   key: string;
@@ -97,28 +98,28 @@ export default function PDV() {
   }, []);
 
   const filteredCustomers = useMemo(() => {
-    const q = customerQuery.trim().toLowerCase();
+    const q = normalizeText(customerQuery.trim());
     if (!q) return customers.slice(0, 8);
-    const onlyDigits = q.replace(/\D/g, "");
+    const onlyDigits = customerQuery.replace(/\D/g, "");
     return customers.filter((c) => {
       const cpf = (c.cpf_cnpj || "").replace(/\D/g, "");
       return (
-        c.name.toLowerCase().includes(q) ||
-        c.email.toLowerCase().includes(q) ||
+        normalizeText(c.name).includes(q) ||
+        normalizeText(c.email).includes(q) ||
         (onlyDigits && cpf.includes(onlyDigits))
       );
     }).slice(0, 10);
   }, [customers, customerQuery]);
 
   const filteredProducts = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = normalizeText(search.trim());
     const list = products.filter((p) => p.inStock);
     if (!q) return list;
     return list.filter((p) =>
-      p.name.toLowerCase().includes(q) ||
-      p.brand?.toLowerCase().includes(q) ||
-      (p as any).barcode?.toLowerCase?.().includes(q) ||
-      p.anvisaCode?.toLowerCase?.().includes(q)
+      normalizeText(p.name).includes(q) ||
+      normalizeText(p.brand ?? "").includes(q) ||
+      normalizeText(((p as any).barcode ?? "").toString()).includes(q) ||
+      normalizeText(p.anvisaCode ?? "").includes(q)
     );
   }, [products, search]);
 

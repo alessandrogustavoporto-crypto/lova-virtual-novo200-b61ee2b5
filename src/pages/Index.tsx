@@ -16,6 +16,7 @@ import {
   PaginationEllipsis,
 } from "@/components/ui/pagination";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { normalizeText } from "@/lib/utils";
 
 const PAGE_SIZE = 24;
 const PROMO_PAGE_SIZE = 12;
@@ -23,7 +24,7 @@ const PROMO_PAGE_SIZE = 12;
 const Index = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryFilter = searchParams.get("categoria");
-  const searchQuery = searchParams.get("busca")?.toLowerCase() ?? "";
+  const searchQuery = normalizeText(searchParams.get("busca") ?? "");
   const pageParam = parseInt(searchParams.get("p") || "1", 10);
   const promoPageParam = parseInt(searchParams.get("pp") || "1", 10);
   const sortParam = searchParams.get("ordenar") || "relevancia";
@@ -112,9 +113,9 @@ const Index = () => {
     if (searchQuery) {
       result = result.filter(
         (p) =>
-          p.name.toLowerCase().includes(searchQuery) ||
-          p.brand.toLowerCase().includes(searchQuery) ||
-          ((p as any).barcode ?? "").toString().toLowerCase().includes(searchQuery)
+          normalizeText(p.name).includes(searchQuery) ||
+          normalizeText(p.brand).includes(searchQuery) ||
+          normalizeText(((p as any).barcode ?? "").toString()).includes(searchQuery)
       );
     }
     if (sortParam === "preco-asc") {
