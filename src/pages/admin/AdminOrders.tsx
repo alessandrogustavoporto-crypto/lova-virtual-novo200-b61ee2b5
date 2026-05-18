@@ -46,9 +46,16 @@ export default function AdminOrders() {
     }
   };
 
+  const sellers = useMemo(() => {
+    const set = new Set<string>();
+    orders.forEach((o) => { if (o.sellerEmail) set.add(o.sellerEmail); });
+    return Array.from(set).sort();
+  }, [orders]);
+
   const filtered = useMemo(() => {
     return orders.filter((o) => {
       if (statusFilter !== "todos" && o.status !== statusFilter) return false;
+      if (sellerFilter !== "todos" && (o.sellerEmail || "") !== sellerFilter) return false;
       const created = new Date(o.createdAt).getTime();
       if (dateFrom) {
         const from = new Date(dateFrom + "T00:00:00").getTime();
@@ -60,7 +67,7 @@ export default function AdminOrders() {
       }
       return true;
     });
-  }, [orders, statusFilter, dateFrom, dateTo]);
+  }, [orders, statusFilter, sellerFilter, dateFrom, dateTo]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
