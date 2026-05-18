@@ -77,6 +77,7 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         status: o.status as OrderStatus,
         createdAt: o.created_at,
         source: o.source ?? null,
+        sellerEmail: (o as any).seller_email ?? null,
         paymentMethod: o.payment_method ?? null,
         discount: o.discount ? Number(o.discount) : 0,
         items: (o.order_items || []).map((item: any) => ({
