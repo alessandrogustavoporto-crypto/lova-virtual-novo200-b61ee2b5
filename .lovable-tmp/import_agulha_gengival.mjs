@@ -14,14 +14,14 @@ const set = new Set();
 for (const u of [
   'https://www.dentalcremer.com.br/catalogsearch/result/?q=agulha+gengival&product_list_limit=96',
   'https://www.dentalcremer.com.br/catalogsearch/result/?q=agulha+gengival&product_list_limit=96&p=2',
-  'https://www.dentalcremer.com.br/catalogsearch/result/?q=agulha+gengival&product_list_limit=96&p=3',
 ]){
   try {
     const html = await fetchHtml(u);
-    for (const m of html.matchAll(/"@type":"Product"[^{]*?"url":"([^"]+)"/g)){
-      let url = m[1].replace(/\\\//g,'/');
-      url = url.replace(/^https?:\/\/www\.dentalcremer\.com\.br\/www\.dentalcremer\.com\.br\//,'https://www.dentalcremer.com.br/');
-      set.add(url);
+    for (const m of html.matchAll(/<a[^>]*class="[^"]*product-item-link[^"]*"[^>]*href="([^"]+)"/g)){
+      set.add(m[1]);
+    }
+    for (const m of html.matchAll(/<a[^>]*href="([^"]+)"[^>]*class="[^"]*product-item-link/g)){
+      set.add(m[1]);
     }
     console.log(`fetched ${u} -> ${set.size}`);
   } catch(e){ console.error('err', u, String(e).slice(0,80)); }
