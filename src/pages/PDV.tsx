@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProducts, type Product, type ProductVariation } from "@/contexts/ProductsContext";
 import { getEffectivePrice } from "@/data/products";
 import dentalMullerLogo from "@/assets/dental-muller-logo.png";
+import { normalizeText } from "@/lib/utils";
 
 interface PDVCartItem {
   key: string;
