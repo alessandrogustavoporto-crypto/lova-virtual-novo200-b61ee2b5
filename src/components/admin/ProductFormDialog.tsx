@@ -28,6 +28,7 @@ const schema = z.object({
   anvisaCode: z.string().max(50).optional(),
   cost: z.coerce.number().nonnegative().optional().or(z.literal("")),
   barcode: z.string().max(50).optional(),
+  stock: z.coerce.number().int().nonnegative().optional().or(z.literal("")),
   inStock: z.boolean(),
 });
 
