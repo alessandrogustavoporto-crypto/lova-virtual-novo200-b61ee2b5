@@ -104,7 +104,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
     } else {
       form.reset({
         name: "", subtitle: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
-        category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", inStock: true,
+        category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", stock: "", inStock: true,
       });
       setImages([]);
       setHasVariations(false);
