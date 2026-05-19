@@ -304,11 +304,19 @@ export default function AdminPriceCheck() {
           // Em lotes de 40 URLs por chamada para não estourar timeout
           const batchSize = 40;
           const urlMap: Record<string, { price: number | null; inStock: boolean; name: string | null }> = {};
+          // A edge function vive no Lovable Cloud (projeto diferente do Supabase externo do app)
+          const FN_URL = "https://psdemrltqmncgtlxijtm.supabase.co/functions/v1/price-check-urls";
+          const FN_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBzZGVtcmx0cW1uY2d0bHhpanRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxODkzODYsImV4cCI6MjA5Mzc2NTM4Nn0.ws_7nnF6r-LJkJBSHBVoVzQ4MtGoBt8Hu7fixZhMshg";
           for (let i = 0; i < urls.length; i += batchSize) {
             const slice = urls.slice(i, i + batchSize);
-            const { data, error } = await supabase.functions.invoke("price-check-urls", { body: { urls: slice } });
-            if (error) throw error;
-            Object.assign(urlMap, (data as any)?.results || {});
+            const res = await fetch(FN_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": `Bearer ${FN_KEY}`, "apikey": FN_KEY },
+              body: JSON.stringify({ urls: slice }),
+            });
+            if (!res.ok) throw new Error(`price-check-urls ${res.status}`);
+            const data = await res.json();
+            Object.assign(urlMap, data?.results || {});
           }
           for (const r of out) {
             if (r.theirPrice != null || !r.manualUrl) continue;
