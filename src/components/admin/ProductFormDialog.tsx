@@ -199,6 +199,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
       anvisaCode: data.anvisaCode || undefined,
       cost: data.cost !== "" && data.cost != null ? Number(data.cost) : undefined,
       barcode: data.barcode || undefined,
+      stock: data.stock !== "" && data.stock != null ? Number(data.stock) : null,
       inStock: data.inStock,
       images: finalImages,
       has_variations: hasVariations,
