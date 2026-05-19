@@ -6,11 +6,13 @@ import { ArrowLeft, Trash2, Plus, Minus, ShoppingBag, Loader2 } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { useProducts } from "@/contexts/ProductsContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const Cart = () => {
   const { items, updateQuantity, removeItem, totalPrice, clearCart, loading: cartLoading } = useCart();
+  const { refresh: refreshProducts } = useProducts();
   const { user, customer } = useAuth();
   const navigate = useNavigate();
   const [checkingOut, setCheckingOut] = useState(false);
@@ -68,6 +70,7 @@ const Cart = () => {
       if (itemsError) throw new Error(itemsError.message);
 
       clearCart();
+      refreshProducts();
       toast.success("Pedido realizado com sucesso! Acompanhe em Minha Conta.");
       navigate("/minha-conta");
     } catch (err: any) {

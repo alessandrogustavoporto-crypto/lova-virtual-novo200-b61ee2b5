@@ -48,7 +48,7 @@ function brl(v: number) {
 export default function PDV() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { products, loading: loadingProducts } = useProducts();
+  const { products, loading: loadingProducts, refresh: refreshProducts } = useProducts();
 
   const [authChecking, setAuthChecking] = useState(true);
   const [allowed, setAllowed] = useState(false);
@@ -231,6 +231,7 @@ export default function PDV() {
       setSelectedCustomer(null);
       setPayment("dinheiro");
       setDiscountInput("");
+      refreshProducts();
     } catch (e: any) {
       toast({ title: "Erro ao finalizar", description: e?.message || "Tente novamente", variant: "destructive" });
     } finally {
