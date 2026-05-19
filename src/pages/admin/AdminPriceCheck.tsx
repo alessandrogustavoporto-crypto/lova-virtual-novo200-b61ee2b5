@@ -336,39 +336,22 @@ export default function AdminPriceCheck() {
           };
         });
 
-      // Fallback: para itens com URL manual que não casou, busca a página direto
+      // Fallback: para itens com URL manual que não casou no scan por marca,
+      // consulta a busca pública pelo código/slug do próprio link da Dental Cremer.
       const unmatched = out.filter((r) => r.theirPrice == null && r.manualUrl);
       if (unmatched.length > 0) {
         try {
-          const urls = Array.from(new Set(unmatched.map((r) => r.manualUrl!)));
-          // Em lotes de 40 URLs por chamada para não estourar timeout
-          const batchSize = 40;
-          const urlMap: Record<string, { price: number | null; inStock: boolean; name: string | null }> = {};
-          // A edge function vive no Lovable Cloud (projeto diferente do Supabase externo do app)
-          const FN_URL = "https://psdemrltqmncgtlxijtm.supabase.co/functions/v1/price-check-urls";
-          const FN_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBzZGVtcmx0cW1uY2d0bHhpanRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxODkzODYsImV4cCI6MjA5Mzc2NTM4Nn0.ws_7nnF6r-LJkJBSHBVoVzQ4MtGoBt8Hu7fixZhMshg";
-          for (let i = 0; i < urls.length; i += batchSize) {
-            const slice = urls.slice(i, i + batchSize);
-            const res = await fetch(FN_URL, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Authorization": `Bearer ${FN_KEY}`, "apikey": FN_KEY },
-              body: JSON.stringify({ urls: slice }),
-            });
-            if (!res.ok) throw new Error(`price-check-urls ${res.status}`);
-            const data = await res.json();
-            Object.assign(urlMap, data?.results || {});
-          }
+          const manualMatches = await Promise.all(unmatched.map(async (r) => [r.id, await findManualUrlMatch(r)] as const));
+          const manualMap = new Map(manualMatches.filter(([, hit]) => !!hit));
           for (const r of out) {
-            if (r.theirPrice != null || !r.manualUrl) continue;
-            const hit = urlMap[r.manualUrl];
-            if (hit && hit.price != null && hit.inStock) {
-              r.theirPrice = hit.price;
-              r.diff = r.myPrice - hit.price;
-              r.diffPct = hit.price > 0 ? (r.diff / hit.price) * 100 : null;
-              r.link = r.manualUrl;
-              r.matchName = hit.name;
-              r.matchedBy = "url";
-            }
+            const hit = manualMap.get(r.id);
+            if (!hit) continue;
+            r.theirPrice = hit.price;
+            r.diff = r.myPrice - hit.price;
+            r.diffPct = hit.price > 0 ? (r.diff / hit.price) * 100 : null;
+            r.link = hit.link || r.manualUrl;
+            r.matchName = hit.name;
+            r.matchedBy = "url";
           }
         } catch (e) {
           console.error("URL fallback failed", e);
