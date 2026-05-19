@@ -15,6 +15,8 @@ export type Product = Tables<"products"> & {
   subtitle?: string | null;
   has_variations?: boolean;
   variations?: ProductVariation[];
+  stock?: number | null;
+  cost?: number | null;
 };
 
 export type Category = string;
