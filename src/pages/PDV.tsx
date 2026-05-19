@@ -48,7 +48,7 @@ function brl(v: number) {
 export default function PDV() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { products, loading: loadingProducts } = useProducts();
+  const { products, loading: loadingProducts, refresh: refreshProducts } = useProducts();
 
   const [authChecking, setAuthChecking] = useState(true);
   const [allowed, setAllowed] = useState(false);
