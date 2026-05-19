@@ -12,6 +12,7 @@ import { toast } from "sonner";
 
 const Cart = () => {
   const { items, updateQuantity, removeItem, totalPrice, clearCart, loading: cartLoading } = useCart();
+  const { refresh: refreshProducts } = useProducts();
   const { user, customer } = useAuth();
   const navigate = useNavigate();
   const [checkingOut, setCheckingOut] = useState(false);
