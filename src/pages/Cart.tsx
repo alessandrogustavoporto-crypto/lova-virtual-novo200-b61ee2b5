@@ -6,6 +6,7 @@ import { ArrowLeft, Trash2, Plus, Minus, ShoppingBag, Loader2 } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { useProducts } from "@/contexts/ProductsContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
