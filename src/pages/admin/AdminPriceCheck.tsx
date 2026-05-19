@@ -296,6 +296,37 @@ export default function AdminPriceCheck() {
           };
         });
 
+      // Fallback: para itens com URL manual que não casou, busca a página direto
+      const unmatched = out.filter((r) => r.theirPrice == null && r.manualUrl);
+      if (unmatched.length > 0) {
+        try {
+          const urls = Array.from(new Set(unmatched.map((r) => r.manualUrl!)));
+          // Em lotes de 40 URLs por chamada para não estourar timeout
+          const batchSize = 40;
+          const urlMap: Record<string, { price: number | null; inStock: boolean; name: string | null }> = {};
+          for (let i = 0; i < urls.length; i += batchSize) {
+            const slice = urls.slice(i, i + batchSize);
+            const { data, error } = await supabase.functions.invoke("price-check-urls", { body: { urls: slice } });
+            if (error) throw error;
+            Object.assign(urlMap, (data as any)?.results || {});
+          }
+          for (const r of out) {
+            if (r.theirPrice != null || !r.manualUrl) continue;
+            const hit = urlMap[r.manualUrl];
+            if (hit && hit.price != null && hit.inStock) {
+              r.theirPrice = hit.price;
+              r.diff = r.myPrice - hit.price;
+              r.diffPct = hit.price > 0 ? (r.diff / hit.price) * 100 : null;
+              r.link = r.manualUrl;
+              r.matchName = hit.name;
+              r.matchedBy = "url";
+            }
+          }
+        } catch (e) {
+          console.error("URL fallback failed", e);
+        }
+      }
+
       setRows(out);
       setLastRun(new Date());
       toast.success(`Varredura concluída: ${out.filter((r) => r.theirPrice != null).length} produtos comparados`);
