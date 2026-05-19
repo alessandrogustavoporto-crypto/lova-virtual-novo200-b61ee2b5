@@ -19,6 +19,7 @@ export default function AdminInventory() {
   const [brandFilter, setBrandFilter] = useState<string>("all");
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "zero" | "ok" | "unset">("all");
   const [edits, setEdits] = useState<Record<string, string>>({});
+  const [costEdits, setCostEdits] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<Record<string, boolean>>({});
 
   const brands = useMemo(() => {
