@@ -241,7 +241,10 @@ export default function AdminInventory() {
               const stock = ((p as any).stock as number | null);
               const cost = Number((p as any).cost ?? 0);
               const editVal = edits[p.id];
+              const costEditVal = costEdits[p.id];
               const display = editVal !== undefined ? editVal : (stock != null ? String(stock) : "");
+              const costDisplay = costEditVal !== undefined ? costEditVal : ((p as any).cost != null ? String((p as any).cost) : "");
+              const dirty = editVal !== undefined || costEditVal !== undefined;
               return (
                 <TableRow key={p.id}>
                   <TableCell className="font-medium max-w-[320px]">
