@@ -158,6 +158,7 @@ const SIDEBAR_ORDER: { key: string; path: string }[] = [
   { key: "categorias", path: "/admin/categorias" },
   { key: "clientes", path: "/admin/clientes" },
   { key: "dashboard", path: "/admin" },
+  { key: "estoque", path: "/admin/estoque" },
   { key: "financeiro", path: "/admin/financeiro" },
   { key: "logs", path: "/admin/logs" },
   { key: "manutencao", path: "/admin/manutencao" },
