@@ -88,6 +88,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
         anvisaCode: product.anvisaCode ?? "",
         cost: (product as any).cost ?? "",
         barcode: (product as any).barcode ?? "",
+        stock: (product as any).stock ?? "",
         inStock: product.inStock,
       });
       setImages(product.images ?? []);
