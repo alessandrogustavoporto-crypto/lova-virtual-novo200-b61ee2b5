@@ -134,6 +134,46 @@ async function fetchBrandFromSmarthint(brandRaw: string) {
   return items;
 }
 
+function termsFromDentalCremerUrl(url: string, fallbackName: string): string[] {
+  try {
+    const parsed = new URL(url.startsWith("http") ? url : `https://${url}`);
+    const slug = decodeURIComponent(parsed.pathname.split("/").pop() || "").replace(/\.html$/i, "");
+    const code = slug.match(/(?:^|-)(dc\d+|\d{5,})(?:$|-)/i)?.[1];
+    return Array.from(new Set([code, slug.replace(/-/g, " "), fallbackName].filter(Boolean) as string[]));
+  } catch {
+    return [fallbackName];
+  }
+}
+
+async function fetchBySmarthintSearch(term: string) {
+  const items: { name: string; price: number; link: string }[] = [];
+  const seen = new Set<string>();
+  const res = await fetch(
+    `https://searches.smarthint.co/v3/Search/GetSuggestionTerms?shcode=${SHCODE}&sizeTerms=0&sizeProducts=20&term=${encodeURIComponent(term)}`,
+  );
+  if (!res.ok) return items;
+  const json = await res.json();
+  const prods: any[] = json?.Products || [];
+  for (const p of prods) pushProduct(p, seen, items);
+  return items;
+}
+
+async function findManualUrlMatch(row: Pick<Row, "name" | "manualUrl">) {
+  if (!row.manualUrl) return undefined;
+  for (const term of termsFromDentalCremerUrl(row.manualUrl, row.name)) {
+    try {
+      const candidates = await fetchBySmarthintSearch(term);
+      const byUrl = candidates.find((item) => normUrl(item.link) === normUrl(row.manualUrl!));
+      if (byUrl) return byUrl;
+      const byName = findBestNameMatch(row.name, candidates);
+      if (byName) return byName;
+    } catch (e) {
+      console.error("manual URL search failed", term, e);
+    }
+  }
+  return undefined;
+}
+
 
 
 function norm(s: string): string {
