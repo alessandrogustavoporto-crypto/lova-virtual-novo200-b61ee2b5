@@ -188,6 +188,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       images: product.images,
       has_variations: !!product.has_variations,
       subtitle: product.subtitle || null,
+      stock: product.stock ?? null,
     } as any;
     const { data, error } = await supabase.from("products").insert(insert as any).select().single();
     if (!error && data && product.has_variations) {
