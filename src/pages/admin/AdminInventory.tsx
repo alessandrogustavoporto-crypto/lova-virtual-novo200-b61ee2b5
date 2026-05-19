@@ -256,7 +256,18 @@ export default function AdminInventory() {
                   <TableCell>
                     <Badge variant="outline" className="text-[10px]">{p.brand}</Badge>
                   </TableCell>
-                  <TableCell className="text-right text-xs">{BRL(cost)}</TableCell>
+                  <TableCell className="text-right">
+                    <Input
+                      type="text"
+                      inputMode="decimal"
+                      value={costDisplay}
+                      placeholder="—"
+                      onChange={(e) =>
+                        setCostEdits((prev) => ({ ...prev, [p.id]: e.target.value }))
+                      }
+                      className="h-8 w-24 text-right ml-auto print:border-0 print:h-auto print:p-0"
+                    />
+                  </TableCell>
                   <TableCell className="text-right text-xs">{BRL(p.price)}</TableCell>
                   <TableCell className="text-right">
                     <Input
