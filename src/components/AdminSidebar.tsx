@@ -19,6 +19,7 @@ const items = [
   { title: "Categorias", url: "/admin/categorias", icon: Tags, key: "categorias" },
   { title: "Clientes", url: "/admin/clientes", icon: Users, key: "clientes" },
   { title: "Dashboard", url: "/admin", icon: BarChart3, key: "dashboard" },
+  { title: "Estoque", url: "/admin/estoque", icon: Boxes, key: "estoque" },
   { title: "Financeiro", url: "/admin/financeiro", icon: DollarSign, key: "financeiro" },
   { title: "Logs", url: "/admin/logs", icon: ScrollText, key: "logs" },
   { title: "Manutenção", url: "/admin/manutencao", icon: Wrench, key: "manutencao" },
