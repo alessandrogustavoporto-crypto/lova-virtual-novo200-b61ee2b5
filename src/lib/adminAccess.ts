@@ -15,6 +15,7 @@ export const ADMIN_TABS: { key: string; label: string }[] = [
   { key: "promocoes", label: "Promoções Ativas" },
   { key: "clientes", label: "Clientes" },
   { key: "manutencao", label: "Manutenção" },
+  { key: "estoque", label: "Estoque" },
   { key: "usuarios", label: "Usuários" },
   { key: "logs", label: "Logs" },
   { key: "financeiro", label: "Financeiro" },
