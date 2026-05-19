@@ -326,6 +326,9 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
                 <FormItem><FormLabel>Código de Barras</FormLabel><FormControl><Input placeholder="EAN/UPC" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
             </div>
+            <FormField control={form.control} name="stock" render={({ field }) => (
+              <FormItem><FormLabel>Estoque (quantidade)</FormLabel><FormControl><Input type="number" step="1" min="0" placeholder="Opcional" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
             <FormField control={form.control} name="inStock" render={({ field }) => (
               <FormItem className="flex items-center gap-3">
                 <FormLabel>Em Estoque</FormLabel>
