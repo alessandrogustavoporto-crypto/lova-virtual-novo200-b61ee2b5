@@ -70,7 +70,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
     resolver: zodResolver(schema),
     defaultValues: {
       name: "", subtitle: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
-      category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", inStock: true,
+      category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", stock: "", inStock: true,
     },
   });
 
