@@ -37,6 +37,7 @@ import AdminLogs from "./pages/admin/AdminLogs";
 import AdminFinanceiro from "./pages/admin/AdminFinanceiro";
 import AdminPermissions from "./pages/admin/AdminPermissions";
 import AdminPriceCheck from "./pages/admin/AdminPriceCheck";
+import AdminInventory from "./pages/admin/AdminInventory";
 import PDV from "./pages/PDV";
 import Maintenance from "./pages/Maintenance";
 import { MaintenanceProvider, useMaintenance } from "@/contexts/MaintenanceContext";
