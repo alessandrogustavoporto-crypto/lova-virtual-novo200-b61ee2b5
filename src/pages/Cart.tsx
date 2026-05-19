@@ -70,6 +70,7 @@ const Cart = () => {
       if (itemsError) throw new Error(itemsError.message);
 
       clearCart();
+      refreshProducts();
       toast.success("Pedido realizado com sucesso! Acompanhe em Minha Conta.");
       navigate("/minha-conta");
     } catch (err: any) {
