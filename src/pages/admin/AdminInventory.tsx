@@ -63,32 +63,51 @@ export default function AdminInventory() {
   }, [filtered]);
 
   const handleSave = async (id: string) => {
-    const raw = edits[id];
-    if (raw === undefined) return;
-    const num = raw === "" ? null : Number(raw);
-    if (num != null && (!Number.isFinite(num) || num < 0)) {
-      toast.error("Quantidade inválida");
-      return;
+    const rawStock = edits[id];
+    const rawCost = costEdits[id];
+    if (rawStock === undefined && rawCost === undefined) return;
+
+    const update: any = {};
+    let stockNum: number | null | undefined;
+    let costNum: number | null | undefined;
+
+    if (rawStock !== undefined) {
+      stockNum = rawStock === "" ? null : Number(rawStock);
+      if (stockNum != null && (!Number.isFinite(stockNum) || stockNum < 0)) {
+        toast.error("Quantidade inválida");
+        return;
+      }
+      update.stock = stockNum;
     }
+    if (rawCost !== undefined) {
+      const normalized = rawCost.replace(",", ".");
+      costNum = normalized === "" ? null : Number(normalized);
+      if (costNum != null && (!Number.isFinite(costNum) || costNum < 0)) {
+        toast.error("Custo inválido");
+        return;
+      }
+      update.cost = costNum;
+    }
+
     setSaving((s) => ({ ...s, [id]: true }));
-    const { error } = await supabase.from("products").update({ stock: num } as any).eq("id", id);
+    const { error } = await supabase.from("products").update(update).eq("id", id);
     setSaving((s) => ({ ...s, [id]: false }));
     if (error) {
       toast.error("Erro ao salvar: " + error.message);
       return;
     }
+    const parts: string[] = [];
+    if (rawStock !== undefined) parts.push(`estoque=${stockNum ?? "—"}`);
+    if (rawCost !== undefined) parts.push(`custo=${costNum ?? "—"}`);
     logAdminAction({
       action: "update",
       entity: "produto",
       entity_id: id,
-      description: `Estoque alterado para ${num ?? "—"}`,
+      description: `Inventário alterado (${parts.join(", ")})`,
     });
-    setEdits((e) => {
-      const n = { ...e };
-      delete n[id];
-      return n;
-    });
-    toast.success("Estoque atualizado");
+    setEdits((e) => { const n = { ...e }; delete n[id]; return n; });
+    setCostEdits((e) => { const n = { ...e }; delete n[id]; return n; });
+    toast.success("Atualizado");
     refresh();
   };
 
