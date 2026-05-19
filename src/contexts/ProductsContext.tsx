@@ -22,7 +22,7 @@ export type Product = Tables<"products"> & {
 export type Category = string;
 export type { ProductVariation } from "@/data/products";
 
-function mapRow(row: Tables<"products"> & { has_variations?: boolean; subtitle?: string | null }): Product {
+function mapRow(row: Tables<"products"> & { has_variations?: boolean; subtitle?: string | null; stock?: number | null; cost?: number | null }): Product {
   return {
     ...row,
     promoPrice: row.promo_price,
@@ -32,6 +32,8 @@ function mapRow(row: Tables<"products"> & { has_variations?: boolean; subtitle?:
     expiryDate: row.expiry_date,
     subtitle: (row as any).subtitle ?? null,
     has_variations: (row as any).has_variations ?? false,
+    stock: (row as any).stock ?? null,
+    cost: (row as any).cost ?? null,
     variations: [],
   };
 }
