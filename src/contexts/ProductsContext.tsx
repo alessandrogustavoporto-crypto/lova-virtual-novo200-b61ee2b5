@@ -15,12 +15,14 @@ export type Product = Tables<"products"> & {
   subtitle?: string | null;
   has_variations?: boolean;
   variations?: ProductVariation[];
+  stock?: number | null;
+  cost?: number | null;
 };
 
 export type Category = string;
 export type { ProductVariation } from "@/data/products";
 
-function mapRow(row: Tables<"products"> & { has_variations?: boolean; subtitle?: string | null }): Product {
+function mapRow(row: Tables<"products"> & { has_variations?: boolean; subtitle?: string | null; stock?: number | null; cost?: number | null }): Product {
   return {
     ...row,
     promoPrice: row.promo_price,
@@ -30,6 +32,8 @@ function mapRow(row: Tables<"products"> & { has_variations?: boolean; subtitle?:
     expiryDate: row.expiry_date,
     subtitle: (row as any).subtitle ?? null,
     has_variations: (row as any).has_variations ?? false,
+    stock: (row as any).stock ?? null,
+    cost: (row as any).cost ?? null,
     variations: [],
   };
 }
@@ -184,6 +188,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       images: product.images,
       has_variations: !!product.has_variations,
       subtitle: product.subtitle || null,
+      stock: product.stock ?? null,
     } as any;
     const { data, error } = await supabase.from("products").insert(insert as any).select().single();
     if (!error && data && product.has_variations) {
@@ -208,6 +213,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (data.images !== undefined) update.images = data.images;
     if (data.has_variations !== undefined) (update as any).has_variations = !!data.has_variations;
     if (data.subtitle !== undefined) (update as any).subtitle = data.subtitle || null;
+    if (data.stock !== undefined) (update as any).stock = data.stock ?? null;
 
     const { error } = await supabase.from("products").update(update as any).eq("id", id);
 

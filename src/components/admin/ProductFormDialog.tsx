@@ -28,6 +28,7 @@ const schema = z.object({
   anvisaCode: z.string().max(50).optional(),
   cost: z.coerce.number().nonnegative().optional().or(z.literal("")),
   barcode: z.string().max(50).optional(),
+  stock: z.coerce.number().int().nonnegative().optional().or(z.literal("")),
   inStock: z.boolean(),
 });
 
@@ -69,7 +70,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
     resolver: zodResolver(schema),
     defaultValues: {
       name: "", subtitle: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
-      category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", inStock: true,
+      category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", stock: "", inStock: true,
     },
   });
 
@@ -87,6 +88,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
         anvisaCode: product.anvisaCode ?? "",
         cost: (product as any).cost ?? "",
         barcode: (product as any).barcode ?? "",
+        stock: (product as any).stock ?? "",
         inStock: product.inStock,
       });
       setImages(product.images ?? []);
@@ -102,7 +104,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
     } else {
       form.reset({
         name: "", subtitle: "", description: "", price: 0, promoPrice: "", promoExpiry: "",
-        category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", inStock: true,
+        category: "consumo", brand: "", anvisaCode: "", cost: "", barcode: "", stock: "", inStock: true,
       });
       setImages([]);
       setHasVariations(false);
@@ -197,6 +199,7 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
       anvisaCode: data.anvisaCode || undefined,
       cost: data.cost !== "" && data.cost != null ? Number(data.cost) : undefined,
       barcode: data.barcode || undefined,
+      stock: data.stock !== "" && data.stock != null ? Number(data.stock) : null,
       inStock: data.inStock,
       images: finalImages,
       has_variations: hasVariations,
@@ -323,6 +326,9 @@ export default function ProductFormDialog({ open, onOpenChange, product }: Props
                 <FormItem><FormLabel>Código de Barras</FormLabel><FormControl><Input placeholder="EAN/UPC" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
             </div>
+            <FormField control={form.control} name="stock" render={({ field }) => (
+              <FormItem><FormLabel>Estoque (quantidade)</FormLabel><FormControl><Input type="number" step="1" min="0" placeholder="Opcional" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
             <FormField control={form.control} name="inStock" render={({ field }) => (
               <FormItem className="flex items-center gap-3">
                 <FormLabel>Em Estoque</FormLabel>
