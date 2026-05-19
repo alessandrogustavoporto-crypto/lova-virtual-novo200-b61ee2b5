@@ -1,1 +1,7 @@
 project_id = "twmgmucyokzjufeuqcux"
+
+[functions.price-check]
+verify_jwt = false
+
+[functions.price-check-urls]
+verify_jwt = false
