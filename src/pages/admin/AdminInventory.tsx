@@ -291,7 +291,7 @@ export default function AdminInventory() {
                         size="sm"
                         variant="outline"
                         className="h-8"
-                        disabled={editVal === undefined || saving[p.id]}
+                        disabled={!dirty || saving[p.id]}
                         onClick={() => handleSave(p.id)}
                       >
                         <Save className="h-3.5 w-3.5 mr-1" />
