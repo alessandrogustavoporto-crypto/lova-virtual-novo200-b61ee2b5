@@ -19,6 +19,7 @@ export default function AdminInventory() {
   const [brandFilter, setBrandFilter] = useState<string>("all");
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "zero" | "ok" | "unset">("all");
   const [edits, setEdits] = useState<Record<string, string>>({});
+  const [costEdits, setCostEdits] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<Record<string, boolean>>({});
 
   const brands = useMemo(() => {
@@ -62,32 +63,51 @@ export default function AdminInventory() {
   }, [filtered]);
 
   const handleSave = async (id: string) => {
-    const raw = edits[id];
-    if (raw === undefined) return;
-    const num = raw === "" ? null : Number(raw);
-    if (num != null && (!Number.isFinite(num) || num < 0)) {
-      toast.error("Quantidade inválida");
-      return;
+    const rawStock = edits[id];
+    const rawCost = costEdits[id];
+    if (rawStock === undefined && rawCost === undefined) return;
+
+    const update: any = {};
+    let stockNum: number | null | undefined;
+    let costNum: number | null | undefined;
+
+    if (rawStock !== undefined) {
+      stockNum = rawStock === "" ? null : Number(rawStock);
+      if (stockNum != null && (!Number.isFinite(stockNum) || stockNum < 0)) {
+        toast.error("Quantidade inválida");
+        return;
+      }
+      update.stock = stockNum;
     }
+    if (rawCost !== undefined) {
+      const normalized = rawCost.replace(",", ".");
+      costNum = normalized === "" ? null : Number(normalized);
+      if (costNum != null && (!Number.isFinite(costNum) || costNum < 0)) {
+        toast.error("Custo inválido");
+        return;
+      }
+      update.cost = costNum;
+    }
+
     setSaving((s) => ({ ...s, [id]: true }));
-    const { error } = await supabase.from("products").update({ stock: num } as any).eq("id", id);
+    const { error } = await supabase.from("products").update(update).eq("id", id);
     setSaving((s) => ({ ...s, [id]: false }));
     if (error) {
       toast.error("Erro ao salvar: " + error.message);
       return;
     }
+    const parts: string[] = [];
+    if (rawStock !== undefined) parts.push(`estoque=${stockNum ?? "—"}`);
+    if (rawCost !== undefined) parts.push(`custo=${costNum ?? "—"}`);
     logAdminAction({
       action: "update",
       entity: "produto",
       entity_id: id,
-      description: `Estoque alterado para ${num ?? "—"}`,
+      description: `Inventário alterado (${parts.join(", ")})`,
     });
-    setEdits((e) => {
-      const n = { ...e };
-      delete n[id];
-      return n;
-    });
-    toast.success("Estoque atualizado");
+    setEdits((e) => { const n = { ...e }; delete n[id]; return n; });
+    setCostEdits((e) => { const n = { ...e }; delete n[id]; return n; });
+    toast.success("Atualizado");
     refresh();
   };
 
@@ -221,7 +241,10 @@ export default function AdminInventory() {
               const stock = ((p as any).stock as number | null);
               const cost = Number((p as any).cost ?? 0);
               const editVal = edits[p.id];
+              const costEditVal = costEdits[p.id];
               const display = editVal !== undefined ? editVal : (stock != null ? String(stock) : "");
+              const costDisplay = costEditVal !== undefined ? costEditVal : ((p as any).cost != null ? String((p as any).cost) : "");
+              const dirty = editVal !== undefined || costEditVal !== undefined;
               return (
                 <TableRow key={p.id}>
                   <TableCell className="font-medium max-w-[320px]">
@@ -233,7 +256,18 @@ export default function AdminInventory() {
                   <TableCell>
                     <Badge variant="outline" className="text-[10px]">{p.brand}</Badge>
                   </TableCell>
-                  <TableCell className="text-right text-xs">{BRL(cost)}</TableCell>
+                  <TableCell className="text-right">
+                    <Input
+                      type="text"
+                      inputMode="decimal"
+                      value={costDisplay}
+                      placeholder="—"
+                      onChange={(e) =>
+                        setCostEdits((prev) => ({ ...prev, [p.id]: e.target.value }))
+                      }
+                      className="h-8 w-24 text-right ml-auto print:border-0 print:h-auto print:p-0"
+                    />
+                  </TableCell>
                   <TableCell className="text-right text-xs">{BRL(p.price)}</TableCell>
                   <TableCell className="text-right">
                     <Input
@@ -257,7 +291,7 @@ export default function AdminInventory() {
                         size="sm"
                         variant="outline"
                         className="h-8"
-                        disabled={editVal === undefined || saving[p.id]}
+                        disabled={!dirty || saving[p.id]}
                         onClick={() => handleSave(p.id)}
                       >
                         <Save className="h-3.5 w-3.5 mr-1" />
