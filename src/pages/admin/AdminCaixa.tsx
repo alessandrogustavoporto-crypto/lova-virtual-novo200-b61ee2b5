@@ -222,6 +222,15 @@ export default function AdminCaixa() {
     [validOrders, openingAmount, totalWithdrawals]
   );
 
+  const getOpeningShortfall = (opening = Number(openingAmount || 0), withdrawalsTotal = totalWithdrawals) => {
+    if (prevDayCash == null) return null;
+    const minOpening = Math.max(0, prevDayCash - withdrawalsTotal);
+    const diff = minOpening - opening;
+    return diff > 0.009
+      ? { previousClosing: prevDayCash, withdrawalsTotal, minOpening, diff }
+      : null;
+  };
+
   const isToday = date === todayISO();
   const isOpen = !!register && !register.closed_at;
   const isClosed = !!register && !!register.closed_at;
@@ -303,21 +312,44 @@ export default function AdminCaixa() {
 
   const handleClose = async () => {
     if (!register) return;
+    const openingShortfall = getOpeningShortfall(Number(register.opening_amount || openingAmount || 0));
+    if (openingShortfall) {
+      toast.error(
+        `Não é possível fechar: o troco inicial está ${BRL(openingShortfall.diff)} abaixo do permitido sem retirada registrada.`
+      );
+      alert(
+        `Erro no caixa: o troco inicial (${BRL(Number(register.opening_amount || openingAmount || 0))}) é menor que o saldo comprovado.\n\n` +
+        `Fechamento anterior: ${BRL(openingShortfall.previousClosing)}\n` +
+        `Retiradas registradas: ${BRL(openingShortfall.withdrawalsTotal)}\n` +
+        `Mínimo permitido para abrir: ${BRL(openingShortfall.minOpening)}\n` +
+        `Diferença sem comprovação: ${BRL(openingShortfall.diff)}\n\n` +
+        `Registre uma retirada ou ajuste o troco inicial antes de fechar.`
+      );
+      return;
+    }
     const closing = closingAmount === "" ? totals.cashExpected : Number(closingAmount);
     const diff = closing - totals.cashExpected;
     let registerAsWithdrawal = false;
     if (Math.abs(diff) >= 0.01) {
-      const sign = diff > 0 ? "sobra" : "falta";
-      const ok = confirm(
-        `Atenção: o valor informado (${BRL(closing)}) não confere com o esperado em caixa (${BRL(totals.cashExpected)}).\n\n` +
-        `Diferença: ${BRL(Math.abs(diff))} de ${sign}.\n\nDeseja fechar mesmo assim?`
-      );
-      if (!ok) return;
       if (diff < 0) {
-        registerAsWithdrawal = confirm(
-          `Deseja registrar a falta de ${BRL(Math.abs(diff))} como uma retirada de caixa?\n\n` +
-          `Isso abate a diferença para que o caixa fique zerado.`
+        const ok = confirm(
+          `Erro no fechamento: o valor informado (${BRL(closing)}) é menor que o esperado em caixa (${BRL(totals.cashExpected)}).\n\n` +
+          `Falta: ${BRL(Math.abs(diff))}.\n\n` +
+          `Para fechar, essa falta precisa ser registrada como retirada.\n\n` +
+          `• OK = registra retirada e fecha\n` +
+          `• Cancelar = não fecha o caixa`
         );
+        if (!ok) {
+          toast.error("Fechamento cancelado. Registre a retirada ou informe o valor correto.");
+          return;
+        }
+        registerAsWithdrawal = true;
+      } else {
+        const ok = confirm(
+          `Atenção: o valor informado (${BRL(closing)}) é maior que o esperado em caixa (${BRL(totals.cashExpected)}).\n\n` +
+          `Sobra: ${BRL(diff)}. Deseja fechar mesmo assim?`
+        );
+        if (!ok) return;
       }
     }
     const { data: { user } } = await supabase.auth.getUser();
@@ -366,6 +398,18 @@ export default function AdminCaixa() {
 
   const handleReopen = async () => {
     if (!register) return;
+    const openingShortfall = getOpeningShortfall(Number(register.opening_amount || openingAmount || 0));
+    if (openingShortfall) {
+      const ok = confirm(
+        `Este caixa está com erro de valor.\n\n` +
+        `Troco inicial: ${BRL(Number(register.opening_amount || openingAmount || 0))}\n` +
+        `Fechamento anterior: ${BRL(openingShortfall.previousClosing)}\n` +
+        `Retiradas registradas: ${BRL(openingShortfall.withdrawalsTotal)}\n` +
+        `Diferença sem comprovação: ${BRL(openingShortfall.diff)}\n\n` +
+        `Ao reabrir, corrija o troco inicial ou registre a retirada antes de fechar novamente. Deseja reabrir para corrigir?`
+      );
+      if (!ok) return;
+    }
     const { error } = await (supabase as any)
       .from("cash_registers")
       .update({ closed_at: null, closing_amount: null, closed_by_email: null, auto_closed: false })
