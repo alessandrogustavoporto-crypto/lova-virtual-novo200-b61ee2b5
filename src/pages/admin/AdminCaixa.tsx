@@ -247,8 +247,17 @@ export default function AdminCaixa() {
 
   const handleClose = async () => {
     if (!register) return;
-    const { data: { user } } = await supabase.auth.getUser();
     const closing = closingAmount === "" ? totals.cashExpected : Number(closingAmount);
+    const diff = closing - totals.cashExpected;
+    if (Math.abs(diff) >= 0.01) {
+      const sign = diff > 0 ? "sobra" : "falta";
+      const ok = confirm(
+        `Atenção: o valor informado (${BRL(closing)}) não confere com o esperado em caixa (${BRL(totals.cashExpected)}).\n\n` +
+        `Diferença: ${BRL(Math.abs(diff))} de ${sign}.\n\nDeseja fechar mesmo assim?`
+      );
+      if (!ok) return;
+    }
+    const { data: { user } } = await supabase.auth.getUser();
     const { error } = await (supabase as any)
       .from("cash_registers")
       .update({
@@ -263,8 +272,8 @@ export default function AdminCaixa() {
       toast.error("Erro ao fechar caixa: " + error.message);
       return;
     }
-    await logAdminAction({ action: "close", entity: "caixa", description: `Fechamento caixa ${date} - ${BRL(closing)}` });
-    toast.success("Caixa fechado!");
+    await logAdminAction({ action: "close", entity: "caixa", description: `Fechamento caixa ${date} - ${BRL(closing)} (esperado ${BRL(totals.cashExpected)}, dif ${BRL(diff)})` });
+    toast.success(Math.abs(diff) < 0.01 ? "Caixa fechado — valores conferem!" : `Caixa fechado com diferença de ${BRL(Math.abs(diff))}`);
     fetchData(date);
   };
 
