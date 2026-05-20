@@ -314,7 +314,11 @@ export default function AdminCaixa() {
         notes: `Retirada na abertura (diferença em relação ao fechamento anterior de ${BRL(latestPrevDayCash || 0)})`,
         created_by_email: user?.email || "desconhecido",
       });
-      if (wErr) toast.error("Caixa aberto, mas falhou ao registrar retirada: " + wErr.message);
+      if (wErr) {
+        await (supabase as any).from("cash_registers").delete().eq("id", inserted.id);
+        toast.error("Caixa não foi aberto: falhou ao registrar a retirada obrigatória. " + wErr.message);
+        return;
+      }
     }
 
     setOpeningAmount(String(resolvedOpeningAmount));
@@ -332,7 +336,15 @@ export default function AdminCaixa() {
 
   const handleClose = async () => {
     if (!register) return;
-    const openingShortfall = getOpeningShortfall(Number(register.opening_amount || openingAmount || 0));
+    const latestPrevDayCash = await computePrevDayCash(date);
+    setPrevDayCash(latestPrevDayCash);
+    const latestWithdrawals = await fetchWithdrawalsByRegister(register.id);
+    const latestTotalWithdrawals = latestWithdrawals.reduce((s, w) => s + Number(w.amount || 0), 0);
+    const openingShortfall = getOpeningShortfall(
+      Number(register.opening_amount || openingAmount || 0),
+      latestTotalWithdrawals,
+      latestPrevDayCash,
+    );
     if (openingShortfall) {
       toast.error(
         `Não é possível fechar: o troco inicial está ${BRL(openingShortfall.diff)} abaixo do permitido sem retirada registrada.`
