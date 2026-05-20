@@ -249,6 +249,7 @@ export default function AdminCaixa() {
     if (!register) return;
     const closing = closingAmount === "" ? totals.cashExpected : Number(closingAmount);
     const diff = closing - totals.cashExpected;
+    let registerAsWithdrawal = false;
     if (Math.abs(diff) >= 0.01) {
       const sign = diff > 0 ? "sobra" : "falta";
       const ok = confirm(
@@ -256,8 +257,32 @@ export default function AdminCaixa() {
         `Diferença: ${BRL(Math.abs(diff))} de ${sign}.\n\nDeseja fechar mesmo assim?`
       );
       if (!ok) return;
+      if (diff < 0) {
+        registerAsWithdrawal = confirm(
+          `Deseja registrar a falta de ${BRL(Math.abs(diff))} como uma retirada de caixa?\n\n` +
+          `Isso abate a diferença para que o caixa fique zerado.`
+        );
+      }
     }
     const { data: { user } } = await supabase.auth.getUser();
+
+    // Se confirmado, lança a falta como retirada antes de fechar
+    if (registerAsWithdrawal) {
+      const { error: wErr } = await (supabase as any).from("cash_withdrawals").insert({
+        register_id: register.id,
+        business_date: register.business_date,
+        amount: Math.abs(diff),
+        notes: "Diferença de fechamento (falta)",
+        created_by_email: user?.email || "desconhecido",
+      });
+      if (wErr) { toast.error("Erro ao registrar retirada: " + wErr.message); return; }
+    }
+
+    // Recalcula totals considerando a retirada adicional
+    const finalTotals = registerAsWithdrawal
+      ? { ...totals, withdrawals: (totals.withdrawals || 0) + Math.abs(diff), cashExpected: totals.cashExpected + diff }
+      : totals;
+
     const { error } = await (supabase as any)
       .from("cash_registers")
       .update({
@@ -265,16 +290,23 @@ export default function AdminCaixa() {
         closing_amount: closing,
         closed_by_email: user?.email || "desconhecido",
         notes: notes || null,
-        totals,
+        totals: finalTotals,
       })
       .eq("id", register.id);
     if (error) {
       toast.error("Erro ao fechar caixa: " + error.message);
       return;
     }
-    await logAdminAction({ action: "close", entity: "caixa", description: `Fechamento caixa ${date} - ${BRL(closing)} (esperado ${BRL(totals.cashExpected)}, dif ${BRL(diff)})` });
-    toast.success(Math.abs(diff) < 0.01 ? "Caixa fechado — valores conferem!" : `Caixa fechado com diferença de ${BRL(Math.abs(diff))}`);
+    await logAdminAction({ action: "close", entity: "caixa", description: `Fechamento caixa ${date} - ${BRL(closing)} (esperado ${BRL(totals.cashExpected)}, dif ${BRL(diff)})${registerAsWithdrawal ? " — falta lançada como retirada" : ""}` });
+    toast.success(
+      Math.abs(diff) < 0.01
+        ? "Caixa fechado — valores conferem!"
+        : registerAsWithdrawal
+          ? `Caixa fechado. Falta de ${BRL(Math.abs(diff))} lançada como retirada.`
+          : `Caixa fechado com diferença de ${BRL(Math.abs(diff))}`
+    );
     fetchData(date);
+  };
   };
 
   const handleReopen = async () => {
