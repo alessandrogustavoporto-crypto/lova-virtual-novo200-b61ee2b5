@@ -307,7 +307,6 @@ export default function AdminCaixa() {
     );
     fetchData(date);
   };
-  };
 
   const handleReopen = async () => {
     if (!register) return;
