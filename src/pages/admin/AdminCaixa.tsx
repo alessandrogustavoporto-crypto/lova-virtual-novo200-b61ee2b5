@@ -366,7 +366,7 @@ export default function AdminCaixa() {
               type="number" step="0.01" min="0"
               value={openingAmount}
               onChange={(e) => setOpeningAmount(e.target.value)}
-              disabled={isClosed || (isOpen && !isToday) || !!register}
+              disabled={isClosed}
             />
             {!register && (
               <p className="text-xs text-muted-foreground mt-1">Sugerido com base no fechamento do dia anterior.</p>
