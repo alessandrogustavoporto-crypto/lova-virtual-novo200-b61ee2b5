@@ -138,6 +138,9 @@ export default function AdminCaixa() {
     setRegister(reg);
     setOrders((ordRes.data as any) || []);
 
+    const prevCash = await computePrevDayCash(d);
+    setPrevDayCash(prevCash);
+
     if (reg) {
       const { data: wds } = await (supabase as any)
         .from("cash_withdrawals").select("*").eq("register_id", reg.id).order("created_at", { ascending: true });
@@ -147,8 +150,6 @@ export default function AdminCaixa() {
       setNotes(reg.notes || "");
     } else {
       setWithdrawals([]);
-      // Sugerir abertura = fechamento do dia anterior
-      const prevCash = await computePrevDayCash(d);
       setOpeningAmount(prevCash != null ? String(prevCash) : "0");
       setClosingAmount("");
       setNotes("");
