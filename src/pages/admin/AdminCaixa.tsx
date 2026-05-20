@@ -1,0 +1,359 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import { Printer, LockOpen, Lock, RefreshCw, Wallet } from "lucide-react";
+import { toast } from "sonner";
+import { logAdminAction } from "@/lib/adminLog";
+
+const BRL = (v: number | null | undefined) =>
+  Number(v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+const todayISO = () => {
+  const d = new Date();
+  const tz = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+};
+
+type Register = {
+  id: string;
+  business_date: string;
+  opening_amount: number;
+  closing_amount: number | null;
+  opened_at: string;
+  closed_at: string | null;
+  opened_by_email: string | null;
+  closed_by_email: string | null;
+  notes: string | null;
+  auto_closed: boolean;
+  totals: any;
+};
+
+type Order = {
+  id: string;
+  customer_name: string;
+  total: number;
+  discount: number | null;
+  payment_method: string | null;
+  status: string;
+  created_at: string;
+  source: string | null;
+};
+
+const PAYMENT_LABELS: Record<string, string> = {
+  dinheiro: "Dinheiro",
+  cartao_credito: "Cartão de Crédito",
+  credito: "Cartão de Crédito",
+  cartao_debito: "Cartão de Débito",
+  debito: "Cartão de Débito",
+  pix: "Pix",
+  boleto: "Boleto",
+  outros: "Outros",
+};
+
+const normalizePM = (pm: string | null | undefined) => {
+  const k = (pm || "outros").toLowerCase().trim().replace(/\s|-/g, "_");
+  if (k.includes("credito") || k.includes("crédito")) return "cartao_credito";
+  if (k.includes("debito") || k.includes("débito")) return "cartao_debito";
+  if (k.includes("dinheiro") || k === "cash") return "dinheiro";
+  if (k.includes("pix")) return "pix";
+  if (k.includes("boleto")) return "boleto";
+  return "outros";
+};
+
+export default function AdminCaixa() {
+  const [date, setDate] = useState<string>(todayISO());
+  const [register, setRegister] = useState<Register | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [openingAmount, setOpeningAmount] = useState("0");
+  const [closingAmount, setClosingAmount] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const fetchData = useCallback(async (d: string) => {
+    setLoading(true);
+    const start = `${d}T00:00:00`;
+    const end = `${d}T23:59:59.999`;
+
+    const [regRes, ordRes] = await Promise.all([
+      (supabase as any).from("cash_registers").select("*").eq("business_date", d).maybeSingle(),
+      supabase
+        .from("orders")
+        .select("id, customer_name, total, discount, payment_method, status, created_at, source")
+        .gte("created_at", start)
+        .lte("created_at", end)
+        .order("created_at", { ascending: true }),
+    ]);
+
+    setRegister(regRes.data || null);
+    setOrders((ordRes.data as any) || []);
+    setOpeningAmount(regRes.data ? String(regRes.data.opening_amount ?? 0) : "0");
+    setClosingAmount(regRes.data?.closing_amount != null ? String(regRes.data.closing_amount) : "");
+    setNotes(regRes.data?.notes || "");
+    setLoading(false);
+  }, []);
+
+  // Auto fechamento de caixas anteriores em aberto
+  const autoCloseOldRegisters = useCallback(async () => {
+    const today = todayISO();
+    const { data } = await (supabase as any)
+      .from("cash_registers")
+      .select("*")
+      .is("closed_at", null)
+      .lt("business_date", today);
+    if (!data || data.length === 0) return;
+    for (const r of data) {
+      const start = `${r.business_date}T00:00:00`;
+      const end = `${r.business_date}T23:59:59.999`;
+      const { data: ords } = await supabase
+        .from("orders")
+        .select("total, discount, payment_method, status")
+        .gte("created_at", start)
+        .lte("created_at", end);
+      const totals = computeTotals((ords as any) || [], Number(r.opening_amount || 0));
+      await (supabase as any)
+        .from("cash_registers")
+        .update({
+          closed_at: new Date().toISOString(),
+          closing_amount: totals.cashExpected,
+          auto_closed: true,
+          totals,
+          closed_by_email: "sistema (auto)",
+        })
+        .eq("id", r.id);
+    }
+  }, []);
+
+  useEffect(() => {
+    autoCloseOldRegisters().then(() => fetchData(date));
+  }, [autoCloseOldRegisters, fetchData, date]);
+
+  const validOrders = useMemo(
+    () => orders.filter((o) => o.status !== "cancelado"),
+    [orders]
+  );
+
+  const totals = useMemo(
+    () => computeTotals(validOrders, Number(openingAmount || 0)),
+    [validOrders, openingAmount]
+  );
+
+  const isToday = date === todayISO();
+  const isOpen = !!register && !register.closed_at;
+  const isClosed = !!register && !!register.closed_at;
+
+  const handleOpen = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    const payload = {
+      business_date: date,
+      opening_amount: Number(openingAmount || 0),
+      opened_by_email: user?.email || "desconhecido",
+      opened_at: new Date().toISOString(),
+      notes: notes || null,
+    };
+    const { error } = await (supabase as any).from("cash_registers").insert(payload);
+    if (error) {
+      toast.error("Erro ao abrir caixa: " + error.message);
+      return;
+    }
+    await logAdminAction({ action: "open", entity: "caixa", description: `Abertura caixa ${date} - ${BRL(payload.opening_amount)}` });
+    toast.success("Caixa aberto!");
+    fetchData(date);
+  };
+
+  const handleClose = async () => {
+    if (!register) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    const closing = closingAmount === "" ? totals.cashExpected : Number(closingAmount);
+    const { error } = await (supabase as any)
+      .from("cash_registers")
+      .update({
+        closed_at: new Date().toISOString(),
+        closing_amount: closing,
+        closed_by_email: user?.email || "desconhecido",
+        notes: notes || null,
+        totals,
+      })
+      .eq("id", register.id);
+    if (error) {
+      toast.error("Erro ao fechar caixa: " + error.message);
+      return;
+    }
+    await logAdminAction({ action: "close", entity: "caixa", description: `Fechamento caixa ${date} - ${BRL(closing)}` });
+    toast.success("Caixa fechado!");
+    fetchData(date);
+  };
+
+  const handleReopen = async () => {
+    if (!register) return;
+    const { error } = await (supabase as any)
+      .from("cash_registers")
+      .update({ closed_at: null, closing_amount: null, closed_by_email: null, auto_closed: false })
+      .eq("id", register.id);
+    if (error) { toast.error(error.message); return; }
+    await logAdminAction({ action: "reopen", entity: "caixa", description: `Reabertura caixa ${date}` });
+    toast.success("Caixa reaberto");
+    fetchData(date);
+  };
+
+  const handlePrint = () => window.print();
+
+  return (
+    <div className="space-y-6 print:space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <div>
+          <h1 className="text-2xl font-bold flex items-center gap-2"><Wallet className="h-6 w-6" /> Controle de Caixa</h1>
+          <p className="text-sm text-muted-foreground">Abra e feche o caixa diário, acompanhe entradas por forma de pagamento.</p>
+        </div>
+        <div className="flex items-end gap-2">
+          <div>
+            <Label htmlFor="data">Data</Label>
+            <Input id="data" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-44" />
+          </div>
+          <Button variant="outline" size="icon" onClick={() => fetchData(date)} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          </Button>
+          <Button variant="outline" onClick={handlePrint}><Printer className="h-4 w-4 mr-2" />Imprimir</Button>
+        </div>
+      </div>
+
+      {/* Status do caixa */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="text-lg">Caixa de {new Date(date + "T12:00:00").toLocaleDateString("pt-BR")}</CardTitle>
+            <div className="mt-1 flex items-center gap-2 text-sm">
+              {!register && <Badge variant="outline">Não aberto</Badge>}
+              {isOpen && <Badge className="bg-green-600">Aberto</Badge>}
+              {isClosed && <Badge variant="secondary">Fechado{register?.auto_closed ? " (auto)" : ""}</Badge>}
+              {register?.opened_by_email && <span className="text-muted-foreground">Aberto por {register.opened_by_email}</span>}
+              {register?.closed_by_email && <span className="text-muted-foreground">• Fechado por {register.closed_by_email}</span>}
+            </div>
+          </div>
+          <div className="flex gap-2 print:hidden">
+            {!register && isToday && (
+              <Button onClick={handleOpen}><LockOpen className="h-4 w-4 mr-2" />Abrir Caixa</Button>
+            )}
+            {isOpen && (
+              <Button onClick={handleClose} variant="default"><Lock className="h-4 w-4 mr-2" />Fechar Caixa</Button>
+            )}
+            {isClosed && (
+              <Button onClick={handleReopen} variant="outline"><LockOpen className="h-4 w-4 mr-2" />Reabrir</Button>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-3">
+          <div>
+            <Label>Troco inicial (R$)</Label>
+            <Input
+              type="number" step="0.01" min="0"
+              value={openingAmount}
+              onChange={(e) => setOpeningAmount(e.target.value)}
+              disabled={isClosed || (isOpen && !isToday)}
+            />
+          </div>
+          <div>
+            <Label>Valor de fechamento (R$)</Label>
+            <Input
+              type="number" step="0.01" min="0"
+              value={closingAmount}
+              placeholder={BRL(totals.cashExpected)}
+              onChange={(e) => setClosingAmount(e.target.value)}
+              disabled={!isOpen}
+            />
+          </div>
+          <div>
+            <Label>Observações</Label>
+            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} disabled={isClosed} />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Totais por forma de pagamento */}
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+        <SummaryCard label="Dinheiro" value={totals.byMethod.dinheiro} highlight />
+        <SummaryCard label="Cartão Crédito" value={totals.byMethod.cartao_credito} />
+        <SummaryCard label="Cartão Débito" value={totals.byMethod.cartao_debito} />
+        <SummaryCard label="Pix" value={totals.byMethod.pix} />
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-4">
+        <SummaryCard label="Troco inicial" value={Number(openingAmount || 0)} muted />
+        <SummaryCard label="Total de vendas" value={totals.totalSales} muted />
+        <SummaryCard label="Esperado em caixa (dinheiro)" value={totals.cashExpected} highlight />
+        <SummaryCard
+          label="Diferença"
+          value={isClosed && register?.closing_amount != null ? Number(register.closing_amount) - totals.cashExpected : 0}
+          muted
+        />
+      </div>
+
+      {/* Pedidos do dia */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Pedidos do dia ({validOrders.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Hora</TableHead>
+                <TableHead>Cliente</TableHead>
+                <TableHead>Origem</TableHead>
+                <TableHead>Pagamento</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Total</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {validOrders.length === 0 && (
+                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-6">Sem pedidos nesta data.</TableCell></TableRow>
+              )}
+              {validOrders.map((o) => (
+                <TableRow key={o.id}>
+                  <TableCell>{new Date(o.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</TableCell>
+                  <TableCell className="font-medium">{o.customer_name}</TableCell>
+                  <TableCell><Badge variant="outline">{o.source || "loja"}</Badge></TableCell>
+                  <TableCell>{PAYMENT_LABELS[normalizePM(o.payment_method)] || "—"}</TableCell>
+                  <TableCell><Badge variant="secondary">{o.status}</Badge></TableCell>
+                  <TableCell className="text-right">{BRL(o.total)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function SummaryCard({ label, value, highlight, muted }: { label: string; value: number; highlight?: boolean; muted?: boolean }) {
+  return (
+    <Card className={highlight ? "border-primary/50" : ""}>
+      <CardContent className="p-4">
+        <div className={`text-xs uppercase tracking-wide ${muted ? "text-muted-foreground" : "text-muted-foreground"}`}>{label}</div>
+        <div className={`mt-1 text-2xl font-bold ${highlight ? "text-primary" : ""}`}>{BRL(value)}</div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function computeTotals(orders: { total: number; payment_method: string | null; status: string }[], opening: number) {
+  const byMethod: Record<string, number> = {
+    dinheiro: 0, cartao_credito: 0, cartao_debito: 0, pix: 0, boleto: 0, outros: 0,
+  };
+  let totalSales = 0;
+  for (const o of orders) {
+    if (o.status === "cancelado") continue;
+    const k = normalizePM(o.payment_method);
+    byMethod[k] = (byMethod[k] || 0) + Number(o.total || 0);
+    totalSales += Number(o.total || 0);
+  }
+  const cashExpected = opening + byMethod.dinheiro;
+  return { byMethod, totalSales, cashExpected };
+}
