@@ -183,6 +183,21 @@ export default function AdminCaixa() {
           closed_by_email: "sistema (auto)",
         })
         .eq("id", r.id);
+
+      // Propaga o saldo em dinheiro para o caixa do dia seguinte (se já existir e ainda não fechado)
+      const nextDate = (() => {
+        const dt = new Date(r.business_date + "T12:00:00");
+        dt.setDate(dt.getDate() + 1);
+        return dt.toISOString().slice(0, 10);
+      })();
+      const { data: nextReg } = await (supabase as any)
+        .from("cash_registers").select("*").eq("business_date", nextDate).maybeSingle();
+      if (nextReg && !nextReg.closed_at) {
+        await (supabase as any)
+          .from("cash_registers")
+          .update({ opening_amount: totals.cashExpected })
+          .eq("id", nextReg.id);
+      }
     }
   }, []);
 
@@ -351,7 +366,17 @@ export default function AdminCaixa() {
               type="number" step="0.01" min="0"
               value={openingAmount}
               onChange={(e) => setOpeningAmount(e.target.value)}
-              disabled={isClosed || (isOpen && !isToday) || !!register}
+              onBlur={async () => {
+                if (isOpen && register && Number(openingAmount || 0) !== Number(register.opening_amount || 0)) {
+                  const { error } = await (supabase as any)
+                    .from("cash_registers")
+                    .update({ opening_amount: Number(openingAmount || 0) })
+                    .eq("id", register.id);
+                  if (error) toast.error(error.message);
+                  else { toast.success("Troco inicial atualizado"); fetchData(date); }
+                }
+              }}
+              disabled={isClosed}
             />
             {!register && (
               <p className="text-xs text-muted-foreground mt-1">Sugerido com base no fechamento do dia anterior.</p>
