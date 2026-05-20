@@ -92,6 +92,7 @@ export default function AdminCaixa() {
   const [openingAmount, setOpeningAmount] = useState("0");
   const [closingAmount, setClosingAmount] = useState("");
   const [notes, setNotes] = useState("");
+  const [prevDayCash, setPrevDayCash] = useState<number | null>(null);
 
   // Modal de retirada
   const [withdrawOpen, setWithdrawOpen] = useState(false);
