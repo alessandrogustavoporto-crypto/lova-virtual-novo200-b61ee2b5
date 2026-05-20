@@ -104,6 +104,7 @@ const App = () => (
                       <Route path="permissoes" element={<AdminPermissions />} />
                       <Route path="precos" element={<AdminPriceCheck />} />
                       <Route path="estoque" element={<AdminInventory />} />
+                      <Route path="caixa" element={<AdminCaixa />} />
                     </Route>
 
                     {/* PDV - acesso restrito a admin (validado dentro da página) */}
