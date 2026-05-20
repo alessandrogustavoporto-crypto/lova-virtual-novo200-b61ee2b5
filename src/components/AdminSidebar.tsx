@@ -16,6 +16,7 @@ import { useAdminAccess } from "@/lib/adminAccess";
 
 const items = [
   { title: "Banners", url: "/admin/banners", icon: ImageIcon, key: "banners" },
+  { title: "Caixa", url: "/admin/caixa", icon: Wallet, key: "caixa" },
   { title: "Categorias", url: "/admin/categorias", icon: Tags, key: "categorias" },
   { title: "Clientes", url: "/admin/clientes", icon: Users, key: "clientes" },
   { title: "Dashboard", url: "/admin", icon: BarChart3, key: "dashboard" },
