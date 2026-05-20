@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { Printer, LockOpen, Lock, RefreshCw, Wallet } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Printer, LockOpen, Lock, RefreshCw, Wallet, Minus, Trash2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { logAdminAction } from "@/lib/adminLog";
 
@@ -18,6 +19,12 @@ const todayISO = () => {
   const d = new Date();
   const tz = d.getTimezoneOffset() * 60000;
   return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+};
+
+const prevDateISO = (d: string) => {
+  const dt = new Date(d + "T12:00:00");
+  dt.setDate(dt.getDate() - 1);
+  return dt.toISOString().slice(0, 10);
 };
 
 type Register = {
@@ -32,6 +39,16 @@ type Register = {
   notes: string | null;
   auto_closed: boolean;
   totals: any;
+};
+
+type Withdrawal = {
+  id: string;
+  register_id: string;
+  business_date: string;
+  amount: number;
+  notes: string | null;
+  created_by_email: string | null;
+  created_at: string;
 };
 
 type Order = {
@@ -70,10 +87,36 @@ export default function AdminCaixa() {
   const [date, setDate] = useState<string>(todayISO());
   const [register, setRegister] = useState<Register | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [loading, setLoading] = useState(false);
   const [openingAmount, setOpeningAmount] = useState("0");
   const [closingAmount, setClosingAmount] = useState("");
   const [notes, setNotes] = useState("");
+
+  // Modal de retirada
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [withdrawNotes, setWithdrawNotes] = useState("");
+  const [savingWithdraw, setSavingWithdraw] = useState(false);
+
+  // Calcula caixa esperado em dinheiro do dia anterior (para sugerir abertura)
+  const computePrevDayCash = useCallback(async (d: string): Promise<number | null> => {
+    const prev = prevDateISO(d);
+    const { data: prevReg } = await (supabase as any)
+      .from("cash_registers").select("*").eq("business_date", prev).maybeSingle();
+    if (!prevReg) return null;
+    // Se já tem closing_amount registrado, usar ele
+    if (prevReg.closing_amount != null) return Number(prevReg.closing_amount);
+    // Senão calcular esperado
+    const start = `${prev}T00:00:00`;
+    const end = `${prev}T23:59:59.999`;
+    const [{ data: ords }, { data: wds }] = await Promise.all([
+      supabase.from("orders").select("total, payment_method, status").gte("created_at", start).lte("created_at", end),
+      (supabase as any).from("cash_withdrawals").select("amount").eq("register_id", prevReg.id),
+    ]);
+    const totals = computeTotals((ords as any) || [], Number(prevReg.opening_amount || 0), (wds || []).reduce((s: number, w: any) => s + Number(w.amount || 0), 0));
+    return totals.cashExpected;
+  }, []);
 
   const fetchData = useCallback(async (d: string) => {
     setLoading(true);
@@ -90,13 +133,27 @@ export default function AdminCaixa() {
         .order("created_at", { ascending: true }),
     ]);
 
-    setRegister(regRes.data || null);
+    const reg = regRes.data || null;
+    setRegister(reg);
     setOrders((ordRes.data as any) || []);
-    setOpeningAmount(regRes.data ? String(regRes.data.opening_amount ?? 0) : "0");
-    setClosingAmount(regRes.data?.closing_amount != null ? String(regRes.data.closing_amount) : "");
-    setNotes(regRes.data?.notes || "");
+
+    if (reg) {
+      const { data: wds } = await (supabase as any)
+        .from("cash_withdrawals").select("*").eq("register_id", reg.id).order("created_at", { ascending: true });
+      setWithdrawals((wds as any) || []);
+      setOpeningAmount(String(reg.opening_amount ?? 0));
+      setClosingAmount(reg.closing_amount != null ? String(reg.closing_amount) : "");
+      setNotes(reg.notes || "");
+    } else {
+      setWithdrawals([]);
+      // Sugerir abertura = fechamento do dia anterior
+      const prevCash = await computePrevDayCash(d);
+      setOpeningAmount(prevCash != null ? String(prevCash) : "0");
+      setClosingAmount("");
+      setNotes("");
+    }
     setLoading(false);
-  }, []);
+  }, [computePrevDayCash]);
 
   // Auto fechamento de caixas anteriores em aberto
   const autoCloseOldRegisters = useCallback(async () => {
@@ -110,12 +167,12 @@ export default function AdminCaixa() {
     for (const r of data) {
       const start = `${r.business_date}T00:00:00`;
       const end = `${r.business_date}T23:59:59.999`;
-      const { data: ords } = await supabase
-        .from("orders")
-        .select("total, discount, payment_method, status")
-        .gte("created_at", start)
-        .lte("created_at", end);
-      const totals = computeTotals((ords as any) || [], Number(r.opening_amount || 0));
+      const [{ data: ords }, { data: wds }] = await Promise.all([
+        supabase.from("orders").select("total, payment_method, status").gte("created_at", start).lte("created_at", end),
+        (supabase as any).from("cash_withdrawals").select("amount").eq("register_id", r.id),
+      ]);
+      const totalWd = (wds || []).reduce((s: number, w: any) => s + Number(w.amount || 0), 0);
+      const totals = computeTotals((ords as any) || [], Number(r.opening_amount || 0), totalWd);
       await (supabase as any)
         .from("cash_registers")
         .update({
@@ -138,9 +195,14 @@ export default function AdminCaixa() {
     [orders]
   );
 
+  const totalWithdrawals = useMemo(
+    () => withdrawals.reduce((s, w) => s + Number(w.amount || 0), 0),
+    [withdrawals]
+  );
+
   const totals = useMemo(
-    () => computeTotals(validOrders, Number(openingAmount || 0)),
-    [validOrders, openingAmount]
+    () => computeTotals(validOrders, Number(openingAmount || 0), totalWithdrawals),
+    [validOrders, openingAmount, totalWithdrawals]
   );
 
   const isToday = date === todayISO();
@@ -201,6 +263,38 @@ export default function AdminCaixa() {
     fetchData(date);
   };
 
+  const handleAddWithdrawal = async () => {
+    if (!register) { toast.error("Abra o caixa antes de fazer retiradas."); return; }
+    const amt = Number(withdrawAmount);
+    if (!amt || amt <= 0) { toast.error("Valor inválido."); return; }
+    setSavingWithdraw(true);
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error } = await (supabase as any).from("cash_withdrawals").insert({
+      register_id: register.id,
+      business_date: register.business_date,
+      amount: amt,
+      notes: withdrawNotes || null,
+      created_by_email: user?.email || "desconhecido",
+    });
+    setSavingWithdraw(false);
+    if (error) { toast.error("Erro ao registrar retirada: " + error.message); return; }
+    await logAdminAction({ action: "withdraw", entity: "caixa", description: `Retirada ${BRL(amt)} - ${withdrawNotes || "sem observação"}` });
+    toast.success("Retirada registrada!");
+    setWithdrawOpen(false);
+    setWithdrawAmount("");
+    setWithdrawNotes("");
+    fetchData(date);
+  };
+
+  const handleDeleteWithdrawal = async (id: string, amount: number) => {
+    if (!confirm("Excluir esta retirada?")) return;
+    const { error } = await (supabase as any).from("cash_withdrawals").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    await logAdminAction({ action: "delete", entity: "caixa", description: `Retirada removida ${BRL(amount)}` });
+    toast.success("Retirada excluída");
+    fetchData(date);
+  };
+
   const handlePrint = () => window.print();
 
   return (
@@ -208,7 +302,7 @@ export default function AdminCaixa() {
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2"><Wallet className="h-6 w-6" /> Controle de Caixa</h1>
-          <p className="text-sm text-muted-foreground">Abra e feche o caixa diário, acompanhe entradas por forma de pagamento.</p>
+          <p className="text-sm text-muted-foreground">Abra e feche o caixa diário, registre retiradas e acompanhe entradas por forma de pagamento.</p>
         </div>
         <div className="flex items-end gap-2">
           <div>
@@ -240,7 +334,10 @@ export default function AdminCaixa() {
               <Button onClick={handleOpen}><LockOpen className="h-4 w-4 mr-2" />Abrir Caixa</Button>
             )}
             {isOpen && (
-              <Button onClick={handleClose} variant="default"><Lock className="h-4 w-4 mr-2" />Fechar Caixa</Button>
+              <>
+                <Button onClick={() => setWithdrawOpen(true)} variant="outline"><Minus className="h-4 w-4 mr-2" />Retirada</Button>
+                <Button onClick={handleClose} variant="default"><Lock className="h-4 w-4 mr-2" />Fechar Caixa</Button>
+              </>
             )}
             {isClosed && (
               <Button onClick={handleReopen} variant="outline"><LockOpen className="h-4 w-4 mr-2" />Reabrir</Button>
@@ -254,8 +351,11 @@ export default function AdminCaixa() {
               type="number" step="0.01" min="0"
               value={openingAmount}
               onChange={(e) => setOpeningAmount(e.target.value)}
-              disabled={isClosed || (isOpen && !isToday)}
+              disabled={isClosed || (isOpen && !isToday) || !!register}
             />
+            {!register && (
+              <p className="text-xs text-muted-foreground mt-1">Sugerido com base no fechamento do dia anterior.</p>
+            )}
           </div>
           <div>
             <Label>Valor de fechamento (R$)</Label>
@@ -282,9 +382,10 @@ export default function AdminCaixa() {
         <SummaryCard label="Pix" value={totals.byMethod.pix} />
       </div>
 
-      <div className="grid gap-3 md:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-5">
         <SummaryCard label="Troco inicial" value={Number(openingAmount || 0)} muted />
         <SummaryCard label="Total de vendas" value={totals.totalSales} muted />
+        <SummaryCard label="Retiradas" value={totalWithdrawals} muted />
         <SummaryCard label="Esperado em caixa (dinheiro)" value={totals.cashExpected} highlight />
         <SummaryCard
           label="Diferença"
@@ -292,6 +393,51 @@ export default function AdminCaixa() {
           muted
         />
       </div>
+
+      {/* Retiradas */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-lg">Retiradas ({withdrawals.length}) — {BRL(totalWithdrawals)}</CardTitle>
+          {isOpen && (
+            <Button size="sm" onClick={() => setWithdrawOpen(true)} className="print:hidden">
+              <Plus className="h-4 w-4 mr-2" />Nova retirada
+            </Button>
+          )}
+        </CardHeader>
+        <CardContent className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Hora</TableHead>
+                <TableHead>Responsável</TableHead>
+                <TableHead>Observação</TableHead>
+                <TableHead className="text-right">Valor</TableHead>
+                <TableHead className="w-12 print:hidden"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {withdrawals.length === 0 && (
+                <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-6">Sem retiradas registradas.</TableCell></TableRow>
+              )}
+              {withdrawals.map((w) => (
+                <TableRow key={w.id}>
+                  <TableCell>{new Date(w.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</TableCell>
+                  <TableCell>{w.created_by_email || "—"}</TableCell>
+                  <TableCell>{w.notes || "—"}</TableCell>
+                  <TableCell className="text-right font-medium text-destructive">- {BRL(w.amount)}</TableCell>
+                  <TableCell className="print:hidden">
+                    {isOpen && (
+                      <Button size="icon" variant="ghost" onClick={() => handleDeleteWithdrawal(w.id, w.amount)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
       {/* Pedidos do dia */}
       <Card>
@@ -328,6 +474,41 @@ export default function AdminCaixa() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Modal de retirada */}
+      <Dialog open={withdrawOpen} onOpenChange={setWithdrawOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nova retirada de caixa</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Valor (R$)</Label>
+              <Input
+                type="number" step="0.01" min="0.01" autoFocus
+                value={withdrawAmount}
+                onChange={(e) => setWithdrawAmount(e.target.value)}
+                placeholder="0,00"
+              />
+            </div>
+            <div>
+              <Label>Observação</Label>
+              <Textarea
+                value={withdrawNotes}
+                onChange={(e) => setWithdrawNotes(e.target.value)}
+                placeholder="Ex.: pagamento de fornecedor, troco para banco, etc."
+                rows={3}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setWithdrawOpen(false)}>Cancelar</Button>
+            <Button onClick={handleAddWithdrawal} disabled={savingWithdraw}>
+              {savingWithdraw ? "Salvando..." : "Registrar retirada"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -343,7 +524,11 @@ function SummaryCard({ label, value, highlight, muted }: { label: string; value:
   );
 }
 
-function computeTotals(orders: { total: number; payment_method: string | null; status: string }[], opening: number) {
+function computeTotals(
+  orders: { total: number; payment_method: string | null; status: string }[],
+  opening: number,
+  withdrawals: number = 0,
+) {
   const byMethod: Record<string, number> = {
     dinheiro: 0, cartao_credito: 0, cartao_debito: 0, pix: 0, boleto: 0, outros: 0,
   };
@@ -354,6 +539,6 @@ function computeTotals(orders: { total: number; payment_method: string | null; s
     byMethod[k] = (byMethod[k] || 0) + Number(o.total || 0);
     totalSales += Number(o.total || 0);
   }
-  const cashExpected = opening + byMethod.dinheiro;
-  return { byMethod, totalSales, cashExpected };
+  const cashExpected = opening + byMethod.dinheiro - withdrawals;
+  return { byMethod, totalSales, cashExpected, withdrawals };
 }
