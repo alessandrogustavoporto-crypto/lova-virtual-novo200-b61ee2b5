@@ -228,9 +228,11 @@ export default function AdminCaixa() {
 
   const handleOpen = async () => {
     const { data: { user } } = await supabase.auth.getUser();
+    const latestPrevDayCash = await computePrevDayCash(date);
+    const resolvedOpeningAmount = latestPrevDayCash != null ? latestPrevDayCash : Number(openingAmount || 0);
     const payload = {
       business_date: date,
-      opening_amount: Number(openingAmount || 0),
+      opening_amount: resolvedOpeningAmount,
       opened_by_email: user?.email || "desconhecido",
       opened_at: new Date().toISOString(),
       notes: notes || null,
@@ -240,8 +242,10 @@ export default function AdminCaixa() {
       toast.error("Erro ao abrir caixa: " + error.message);
       return;
     }
+    setOpeningAmount(String(resolvedOpeningAmount));
+    setPrevDayCash(latestPrevDayCash);
     await logAdminAction({ action: "open", entity: "caixa", description: `Abertura caixa ${date} - ${BRL(payload.opening_amount)}` });
-    toast.success("Caixa aberto!");
+    toast.success(latestPrevDayCash != null ? `Caixa aberto com saldo anterior de ${BRL(latestPrevDayCash)}` : "Caixa aberto!");
     fetchData(date);
   };
 
@@ -387,7 +391,7 @@ export default function AdminCaixa() {
             </div>
           </div>
           <div className="flex gap-2 print:hidden">
-            {!register && isToday && (
+            {!register && (
               <Button onClick={handleOpen}><LockOpen className="h-4 w-4 mr-2" />Abrir Caixa</Button>
             )}
             {isOpen && (
@@ -421,7 +425,11 @@ export default function AdminCaixa() {
               disabled={isClosed}
             />
             {!register && (
-              <p className="text-xs text-muted-foreground mt-1">Sugerido com base no fechamento do dia anterior.</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {prevDayCash != null
+                  ? `Será aberto com o fechamento do dia anterior: ${BRL(prevDayCash)}.`
+                  : "Sem fechamento anterior encontrado; informe o troco inicial."}
+              </p>
             )}
             {isOpen && prevDayCash != null && Number(openingAmount || 0) !== prevDayCash && (
               <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs text-amber-900">
