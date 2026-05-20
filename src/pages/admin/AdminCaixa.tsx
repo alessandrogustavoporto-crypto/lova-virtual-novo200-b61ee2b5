@@ -121,7 +121,7 @@ export default function AdminCaixa() {
     const { data: prevReg } = await (supabase as any)
       .from("cash_registers").select("*").eq("business_date", prev).maybeSingle();
     // Se já tem closing_amount registrado, usar ele
-    if (prevReg.closing_amount != null) return Number(prevReg.closing_amount);
+    if (prevReg?.closing_amount != null) return Number(prevReg.closing_amount);
     // Senão calcular esperado
     const start = `${prev}T00:00:00`;
     const end = `${prev}T23:59:59.999`;
