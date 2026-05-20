@@ -331,17 +331,25 @@ export default function AdminCaixa() {
     const diff = closing - totals.cashExpected;
     let registerAsWithdrawal = false;
     if (Math.abs(diff) >= 0.01) {
-      const sign = diff > 0 ? "sobra" : "falta";
-      const ok = confirm(
-        `Atenção: o valor informado (${BRL(closing)}) não confere com o esperado em caixa (${BRL(totals.cashExpected)}).\n\n` +
-        `Diferença: ${BRL(Math.abs(diff))} de ${sign}.\n\nDeseja fechar mesmo assim?`
-      );
-      if (!ok) return;
       if (diff < 0) {
-        registerAsWithdrawal = confirm(
-          `Deseja registrar a falta de ${BRL(Math.abs(diff))} como uma retirada de caixa?\n\n` +
-          `Isso abate a diferença para que o caixa fique zerado.`
+        const ok = confirm(
+          `Erro no fechamento: o valor informado (${BRL(closing)}) é menor que o esperado em caixa (${BRL(totals.cashExpected)}).\n\n` +
+          `Falta: ${BRL(Math.abs(diff))}.\n\n` +
+          `Para fechar, essa falta precisa ser registrada como retirada.\n\n` +
+          `• OK = registra retirada e fecha\n` +
+          `• Cancelar = não fecha o caixa`
         );
+        if (!ok) {
+          toast.error("Fechamento cancelado. Registre a retirada ou informe o valor correto.");
+          return;
+        }
+        registerAsWithdrawal = true;
+      } else {
+        const ok = confirm(
+          `Atenção: o valor informado (${BRL(closing)}) é maior que o esperado em caixa (${BRL(totals.cashExpected)}).\n\n` +
+          `Sobra: ${BRL(diff)}. Deseja fechar mesmo assim?`
+        );
+        if (!ok) return;
       }
     }
     const { data: { user } } = await supabase.auth.getUser();
