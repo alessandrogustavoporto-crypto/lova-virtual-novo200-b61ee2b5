@@ -100,24 +100,41 @@ export default function AdminCaixa() {
   const [withdrawNotes, setWithdrawNotes] = useState("");
   const [savingWithdraw, setSavingWithdraw] = useState(false);
 
+  const fetchWithdrawalsByRegister = useCallback(async (registerId: string): Promise<Withdrawal[]> => {
+    const { data, error } = await (supabase as any)
+      .from("cash_withdrawals")
+      .select("*")
+      .eq("register_id", registerId)
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      console.warn("Falha ao buscar retiradas do caixa", error);
+      return [];
+    }
+
+    return (data as Withdrawal[]) || [];
+  }, []);
+
   // Calcula caixa esperado em dinheiro do dia anterior (para sugerir abertura)
   const computePrevDayCash = useCallback(async (d: string): Promise<number | null> => {
     const prev = prevDateISO(d);
     const { data: prevReg } = await (supabase as any)
       .from("cash_registers").select("*").eq("business_date", prev).maybeSingle();
-    if (!prevReg) return null;
     // Se já tem closing_amount registrado, usar ele
     if (prevReg.closing_amount != null) return Number(prevReg.closing_amount);
     // Senão calcular esperado
     const start = `${prev}T00:00:00`;
     const end = `${prev}T23:59:59.999`;
-    const [{ data: ords }, { data: wds }] = await Promise.all([
-      supabase.from("orders").select("total, payment_method, status").gte("created_at", start).lte("created_at", end),
-      (supabase as any).from("cash_withdrawals").select("amount").eq("register_id", prevReg.id),
-    ]);
-    const totals = computeTotals((ords as any) || [], Number(prevReg.opening_amount || 0), (wds || []).reduce((s: number, w: any) => s + Number(w.amount || 0), 0));
+    const { data: ords } = await supabase
+      .from("orders")
+      .select("total, payment_method, status")
+      .gte("created_at", start)
+      .lte("created_at", end);
+    const wds = prevReg?.id ? await fetchWithdrawalsByRegister(prevReg.id) : [];
+    if (!prevReg && (!ords || ords.length === 0)) return null;
+    const totals = computeTotals((ords as any) || [], Number(prevReg?.opening_amount || 0), wds.reduce((s, w) => s + Number(w.amount || 0), 0));
     return totals.cashExpected;
-  }, []);
+  }, [fetchWithdrawalsByRegister]);
 
   const fetchData = useCallback(async (d: string) => {
     setLoading(true);
@@ -142,9 +159,8 @@ export default function AdminCaixa() {
     setPrevDayCash(prevCash);
 
     if (reg) {
-      const { data: wds } = await (supabase as any)
-        .from("cash_withdrawals").select("*").eq("register_id", reg.id).order("created_at", { ascending: true });
-      setWithdrawals((wds as any) || []);
+      const wds = await fetchWithdrawalsByRegister(reg.id);
+      setWithdrawals(wds);
       setOpeningAmount(String(reg.opening_amount ?? 0));
       setClosingAmount(reg.closing_amount != null ? String(reg.closing_amount) : "");
       setNotes(reg.notes || "");
@@ -155,7 +171,7 @@ export default function AdminCaixa() {
       setNotes("");
     }
     setLoading(false);
-  }, [computePrevDayCash]);
+  }, [computePrevDayCash, fetchWithdrawalsByRegister]);
 
   // Auto fechamento de caixas anteriores em aberto
   const autoCloseOldRegisters = useCallback(async () => {
