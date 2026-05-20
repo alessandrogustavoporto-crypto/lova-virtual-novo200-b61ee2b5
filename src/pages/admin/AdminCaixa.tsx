@@ -366,6 +366,16 @@ export default function AdminCaixa() {
               type="number" step="0.01" min="0"
               value={openingAmount}
               onChange={(e) => setOpeningAmount(e.target.value)}
+              onBlur={async () => {
+                if (isOpen && register && Number(openingAmount || 0) !== Number(register.opening_amount || 0)) {
+                  const { error } = await (supabase as any)
+                    .from("cash_registers")
+                    .update({ opening_amount: Number(openingAmount || 0) })
+                    .eq("id", register.id);
+                  if (error) toast.error(error.message);
+                  else { toast.success("Troco inicial atualizado"); fetchData(date); }
+                }
+              }}
               disabled={isClosed}
             />
             {!register && (
