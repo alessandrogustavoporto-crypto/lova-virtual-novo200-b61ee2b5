@@ -465,14 +465,54 @@ export default function AdminCaixa() {
               value={openingAmount}
               onChange={(e) => setOpeningAmount(e.target.value)}
               onBlur={async () => {
-                if (isOpen && register && Number(openingAmount || 0) !== Number(register.opening_amount || 0)) {
-                  const { error } = await (supabase as any)
-                    .from("cash_registers")
-                    .update({ opening_amount: Number(openingAmount || 0) })
-                    .eq("id", register.id);
-                  if (error) toast.error(error.message);
-                  else { toast.success("Troco inicial atualizado"); fetchData(date); }
+                if (!(isOpen && register)) return;
+                const newOpening = Number(openingAmount || 0);
+                const currentOpening = Number(register.opening_amount || 0);
+                if (newOpening === currentOpening) return;
+
+                let withdrawalDiff = 0;
+                if (prevDayCash != null) {
+                  // Saldo já justificado por retiradas existentes
+                  const minAllowed = prevDayCash - totalWithdrawals;
+                  if (newOpening < minAllowed - 0.009) {
+                    const diff = minAllowed - newOpening;
+                    const ok = confirm(
+                      `O troco informado (${BRL(newOpening)}) é menor que o saldo justificado ` +
+                      `(fechamento anterior ${BRL(prevDayCash)} - retiradas ${BRL(totalWithdrawals)} = ${BRL(minAllowed)}).\n\n` +
+                      `Diferença não justificada: ${BRL(diff)}.\n\n` +
+                      `Deseja registrar essa diferença como uma RETIRADA de caixa?\n\n` +
+                      `• OK = registra a retirada e atualiza o troco\n` +
+                      `• Cancelar = mantém o valor anterior (${BRL(currentOpening)})`
+                    );
+                    if (!ok) {
+                      setOpeningAmount(String(currentOpening));
+                      return;
+                    }
+                    withdrawalDiff = diff;
+                  }
                 }
+
+                const { error } = await (supabase as any)
+                  .from("cash_registers")
+                  .update({ opening_amount: newOpening })
+                  .eq("id", register.id);
+                if (error) { toast.error(error.message); return; }
+
+                if (withdrawalDiff > 0) {
+                  const { data: { user } } = await supabase.auth.getUser();
+                  const { error: wErr } = await (supabase as any).from("cash_withdrawals").insert({
+                    register_id: register.id,
+                    business_date: register.business_date,
+                    amount: withdrawalDiff,
+                    notes: `Retirada para justificar troco menor que fechamento anterior (${BRL(prevDayCash || 0)})`,
+                    created_by_email: user?.email || "desconhecido",
+                  });
+                  if (wErr) { toast.error("Troco atualizado, mas falhou retirada: " + wErr.message); return; }
+                  toast.success(`Troco atualizado. Retirada de ${BRL(withdrawalDiff)} registrada.`);
+                } else {
+                  toast.success("Troco inicial atualizado");
+                }
+                fetchData(date);
               }}
               disabled={isClosed}
             />
