@@ -157,6 +157,92 @@ export type Database = {
           },
         ]
       }
+      cash_registers: {
+        Row: {
+          auto_closed: boolean
+          business_date: string
+          closed_at: string | null
+          closed_by_email: string | null
+          closing_amount: number | null
+          created_at: string
+          id: string
+          notes: string | null
+          opened_at: string
+          opened_by_email: string | null
+          opening_amount: number
+          totals: Json | null
+          updated_at: string
+        }
+        Insert: {
+          auto_closed?: boolean
+          business_date: string
+          closed_at?: string | null
+          closed_by_email?: string | null
+          closing_amount?: number | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          opened_at?: string
+          opened_by_email?: string | null
+          opening_amount?: number
+          totals?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          auto_closed?: boolean
+          business_date?: string
+          closed_at?: string | null
+          closed_by_email?: string | null
+          closing_amount?: number | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          opened_at?: string
+          opened_by_email?: string | null
+          opening_amount?: number
+          totals?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cash_withdrawals: {
+        Row: {
+          amount: number
+          business_date: string
+          created_at: string
+          created_by_email: string | null
+          id: string
+          notes: string | null
+          register_id: string
+        }
+        Insert: {
+          amount: number
+          business_date: string
+          created_at?: string
+          created_by_email?: string | null
+          id?: string
+          notes?: string | null
+          register_id: string
+        }
+        Update: {
+          amount?: number
+          business_date?: string
+          created_at?: string
+          created_by_email?: string | null
+          id?: string
+          notes?: string | null
+          register_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_withdrawals_register_id_fkey"
+            columns: ["register_id"]
+            isOneToOne: false
+            referencedRelation: "cash_registers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           active: boolean
