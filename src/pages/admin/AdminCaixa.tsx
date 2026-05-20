@@ -238,12 +238,16 @@ export default function AdminCaixa() {
     [validOrders, openingAmount, totalWithdrawals]
   );
 
-  const getOpeningShortfall = (opening = Number(openingAmount || 0), withdrawalsTotal = totalWithdrawals) => {
-    if (prevDayCash == null) return null;
-    const minOpening = Math.max(0, prevDayCash - withdrawalsTotal);
+  const getOpeningShortfall = (
+    opening = Number(openingAmount || 0),
+    withdrawalsTotal = totalWithdrawals,
+    previousCash = prevDayCash,
+  ) => {
+    if (previousCash == null) return null;
+    const minOpening = Math.max(0, previousCash - withdrawalsTotal);
     const diff = minOpening - opening;
     return diff > 0.009
-      ? { previousClosing: prevDayCash, withdrawalsTotal, minOpening, diff }
+      ? { previousClosing: previousCash, withdrawalsTotal, minOpening, diff }
       : null;
   };
 
