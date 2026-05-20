@@ -229,7 +229,40 @@ export default function AdminCaixa() {
   const handleOpen = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     const latestPrevDayCash = await computePrevDayCash(date);
-    const resolvedOpeningAmount = latestPrevDayCash != null ? latestPrevDayCash : Number(openingAmount || 0);
+    const userOpening = Number(openingAmount || 0);
+    let resolvedOpeningAmount = userOpening;
+    let withdrawalDiff = 0;
+
+    if (latestPrevDayCash != null) {
+      const diff = latestPrevDayCash - userOpening;
+      if (diff > 0.009) {
+        // Valor de abertura menor que fechamento anterior — exige retirada para justificar
+        const ok = confirm(
+          `Atenção: o troco informado (${BRL(userOpening)}) é menor que o fechamento do dia anterior (${BRL(latestPrevDayCash)}).\n\n` +
+          `Diferença: ${BRL(diff)}.\n\n` +
+          `Deseja registrar essa diferença como uma RETIRADA de caixa para justificar a redução?\n\n` +
+          `• OK = registra a retirada e abre o caixa com ${BRL(userOpening)}\n` +
+          `• Cancelar = não abre o caixa`
+        );
+        if (!ok) {
+          toast.error("Abertura cancelada. Informe um troco igual ou maior que o fechamento anterior, ou registre uma retirada.");
+          return;
+        }
+        withdrawalDiff = diff;
+        resolvedOpeningAmount = userOpening;
+      } else if (diff < -0.009) {
+        // Usuário quer abrir com mais que o saldo anterior (sobra) - apenas informar
+        const ok = confirm(
+          `O troco informado (${BRL(userOpening)}) é maior que o fechamento do dia anterior (${BRL(latestPrevDayCash)}).\n\n` +
+          `Diferença: ${BRL(Math.abs(diff))} a mais. Deseja continuar?`
+        );
+        if (!ok) return;
+        resolvedOpeningAmount = userOpening;
+      } else {
+        resolvedOpeningAmount = latestPrevDayCash;
+      }
+    }
+
     const payload = {
       business_date: date,
       opening_amount: resolvedOpeningAmount,
@@ -237,15 +270,34 @@ export default function AdminCaixa() {
       opened_at: new Date().toISOString(),
       notes: notes || null,
     };
-    const { error } = await (supabase as any).from("cash_registers").insert(payload);
+    const { data: inserted, error } = await (supabase as any)
+      .from("cash_registers").insert(payload).select().single();
     if (error) {
       toast.error("Erro ao abrir caixa: " + error.message);
       return;
     }
+
+    if (withdrawalDiff > 0 && inserted?.id) {
+      const { error: wErr } = await (supabase as any).from("cash_withdrawals").insert({
+        register_id: inserted.id,
+        business_date: date,
+        amount: withdrawalDiff,
+        notes: `Retirada na abertura (diferença em relação ao fechamento anterior de ${BRL(latestPrevDayCash || 0)})`,
+        created_by_email: user?.email || "desconhecido",
+      });
+      if (wErr) toast.error("Caixa aberto, mas falhou ao registrar retirada: " + wErr.message);
+    }
+
     setOpeningAmount(String(resolvedOpeningAmount));
     setPrevDayCash(latestPrevDayCash);
-    await logAdminAction({ action: "open", entity: "caixa", description: `Abertura caixa ${date} - ${BRL(payload.opening_amount)}` });
-    toast.success(latestPrevDayCash != null ? `Caixa aberto com saldo anterior de ${BRL(latestPrevDayCash)}` : "Caixa aberto!");
+    await logAdminAction({ action: "open", entity: "caixa", description: `Abertura caixa ${date} - ${BRL(payload.opening_amount)}${withdrawalDiff > 0 ? ` (retirada inicial ${BRL(withdrawalDiff)})` : ""}` });
+    toast.success(
+      withdrawalDiff > 0
+        ? `Caixa aberto com ${BRL(resolvedOpeningAmount)}. Retirada de ${BRL(withdrawalDiff)} registrada.`
+        : latestPrevDayCash != null
+          ? `Caixa aberto com saldo anterior de ${BRL(resolvedOpeningAmount)}`
+          : "Caixa aberto!"
+    );
     fetchData(date);
   };
 
