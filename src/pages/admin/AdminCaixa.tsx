@@ -92,6 +92,7 @@ export default function AdminCaixa() {
   const [openingAmount, setOpeningAmount] = useState("0");
   const [closingAmount, setClosingAmount] = useState("");
   const [notes, setNotes] = useState("");
+  const [prevDayCash, setPrevDayCash] = useState<number | null>(null);
 
   // Modal de retirada
   const [withdrawOpen, setWithdrawOpen] = useState(false);
@@ -137,6 +138,9 @@ export default function AdminCaixa() {
     setRegister(reg);
     setOrders((ordRes.data as any) || []);
 
+    const prevCash = await computePrevDayCash(d);
+    setPrevDayCash(prevCash);
+
     if (reg) {
       const { data: wds } = await (supabase as any)
         .from("cash_withdrawals").select("*").eq("register_id", reg.id).order("created_at", { ascending: true });
@@ -146,8 +150,6 @@ export default function AdminCaixa() {
       setNotes(reg.notes || "");
     } else {
       setWithdrawals([]);
-      // Sugerir abertura = fechamento do dia anterior
-      const prevCash = await computePrevDayCash(d);
       setOpeningAmount(prevCash != null ? String(prevCash) : "0");
       setClosingAmount("");
       setNotes("");
@@ -380,6 +382,24 @@ export default function AdminCaixa() {
             />
             {!register && (
               <p className="text-xs text-muted-foreground mt-1">Sugerido com base no fechamento do dia anterior.</p>
+            )}
+            {isOpen && prevDayCash != null && Number(openingAmount || 0) !== prevDayCash && (
+              <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs text-amber-900">
+                <span>Fechamento do dia anterior: <strong>{BRL(prevDayCash)}</strong></span>
+                <Button
+                  size="sm" variant="outline" className="h-7"
+                  onClick={async () => {
+                    if (!register) return;
+                    const { error } = await (supabase as any)
+                      .from("cash_registers")
+                      .update({ opening_amount: prevDayCash })
+                      .eq("id", register.id);
+                    if (error) { toast.error(error.message); return; }
+                    toast.success("Troco inicial sincronizado");
+                    fetchData(date);
+                  }}
+                >Usar este valor</Button>
+              </div>
             )}
           </div>
           <div>
