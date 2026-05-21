@@ -29,11 +29,13 @@ export default function AdminProducts() {
   const { products, deleteProduct, refresh } = useProducts();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [brandFilter, setBrandFilter] = useState<string>("all");
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
   const [categoryList, setCategoryList] = useState<{ key: string; label: string }[]>([]);
+  const [brandList, setBrandList] = useState<{ id: string; name: string }[]>([]);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -45,6 +47,9 @@ export default function AdminProducts() {
         setCategoryList(data);
       }
     });
+    supabase.from("brands").select("id, name").order("display_order").order("name").then(({ data }) => {
+      if (data) setBrandList(data as any);
+    });
   }, []);
 
   const filtered = products.filter((p) => {
@@ -55,14 +60,15 @@ export default function AdminProducts() {
       normalizeText(p.description ?? "").includes(q) ||
       normalizeText(((p as any).barcode ?? "").toString()).includes(q);
     const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
-    return matchesSearch && matchesCategory;
+    const matchesBrand = brandFilter === "all" || p.brand === brandFilter;
+    return matchesSearch && matchesCategory && matchesBrand;
   });
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  useEffect(() => { setPage(1); }, [search, categoryFilter]);
+  useEffect(() => { setPage(1); }, [search, categoryFilter, brandFilter]);
 
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
@@ -145,8 +151,19 @@ export default function AdminProducts() {
             ))}
           </SelectContent>
         </Select>
-        {categoryFilter !== "all" && (
-          <Button variant="ghost" size="sm" onClick={() => setCategoryFilter("all")}>
+        <Select value={brandFilter} onValueChange={setBrandFilter}>
+          <SelectTrigger className="w-56">
+            <SelectValue placeholder="Todas as marcas" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas as marcas</SelectItem>
+            {brandList.map((b) => (
+              <SelectItem key={b.id} value={b.name}>{b.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {(categoryFilter !== "all" || brandFilter !== "all") && (
+          <Button variant="ghost" size="sm" onClick={() => { setCategoryFilter("all"); setBrandFilter("all"); }}>
             Limpar
           </Button>
         )}
