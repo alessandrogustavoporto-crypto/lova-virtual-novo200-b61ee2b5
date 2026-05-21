@@ -102,6 +102,7 @@ export default function AdminBrands() {
               <TableHead className="py-1">Nome</TableHead>
               <TableHead className="py-1">Ordem</TableHead>
               <TableHead className="py-1">Status</TableHead>
+              <TableHead className="py-1 text-center">Qtd</TableHead>
               <TableHead className="py-1 text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
