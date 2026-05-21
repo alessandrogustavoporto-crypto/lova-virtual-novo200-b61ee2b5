@@ -151,8 +151,19 @@ export default function AdminProducts() {
             ))}
           </SelectContent>
         </Select>
-        {categoryFilter !== "all" && (
-          <Button variant="ghost" size="sm" onClick={() => setCategoryFilter("all")}>
+        <Select value={brandFilter} onValueChange={setBrandFilter}>
+          <SelectTrigger className="w-56">
+            <SelectValue placeholder="Todas as marcas" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas as marcas</SelectItem>
+            {brandList.map((b) => (
+              <SelectItem key={b.id} value={b.name}>{b.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {(categoryFilter !== "all" || brandFilter !== "all") && (
+          <Button variant="ghost" size="sm" onClick={() => { setCategoryFilter("all"); setBrandFilter("all"); }}>
             Limpar
           </Button>
         )}
