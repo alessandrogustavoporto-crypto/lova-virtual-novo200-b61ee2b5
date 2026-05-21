@@ -1,6 +1,7 @@
-import { createClient } from '@supabase/supabase-js';
-const sb = createClient('https://twmgmucyokzjufeuqcux.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3bWdtdWN5b2t6anVmZXVxY3V4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4OTQyNDEsImV4cCI6MjA5MjQ3MDI0MX0.yydQevAyuSODBgpwQ7TB0YCw0womsFDiGJPLMqTdKYM');
-const since = new Date(Date.now() - 30*60*1000).toISOString();
-const { data, count } = await sb.from('products').select('id,name,brand,dentalcremer_url', { count:'exact'}).gte('created_at', since).order('created_at',{ascending:false}).limit(150);
-console.log('count last 30min:', count);
-data?.slice(0,15).forEach(p=>console.log(' -', p.name, '|', p.brand, '|', p.dentalcremer_url));
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+const execFileP = promisify(execFile);
+async function fetchHtml(url){const{stdout}=await execFileP('curl',['-sL','--max-time','30','-A','Mozilla/5.0 Chrome/120',url],{maxBuffer:60*1024*1024});return stdout;}
+const html=await fetchHtml('https://www.dentalcremer.com.br/resina-z100tm-3m-solventum-dc10933.html');
+const re=/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi;
+let m;while((m=re.exec(html))){try{const j=JSON.parse(m[1].trim());if(j['@type']==='ProductGroup'){console.log('hasVariant isArr:',Array.isArray(j.hasVariant),'typeof:',typeof j.hasVariant);if(j.hasVariant){const arr=Array.isArray(j.hasVariant)?j.hasVariant:[j.hasVariant];console.log('count:',arr.length);for(const v of arr){const o=Array.isArray(v.offers)?v.offers[0]:v.offers;console.log('sku',v.sku,'avail:',o?.availability,'price:',o?.price);}}}}catch{}}
