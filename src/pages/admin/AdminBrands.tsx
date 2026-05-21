@@ -21,6 +21,7 @@ interface Brand {
   name: string;
   active: boolean;
   display_order: number;
+  product_count?: number;
 }
 
 export default function AdminBrands() {
@@ -32,8 +33,21 @@ export default function AdminBrands() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const load = async () => {
-    const { data } = await supabase.from("brands" as any).select("*").order("display_order").order("name");
-    if (data) setBrands(data as any);
+    const { data: brandsData } = await supabase.from("brands" as any).select("*").order("display_order").order("name");
+    const { data: productsData } = await supabase.from("products" as any).select("brand").not("brand", "is", null);
+    const countMap = new Map<string, number>();
+    if (productsData) {
+      for (const row of productsData as any[]) {
+        countMap.set(row.brand, (countMap.get(row.brand) ?? 0) + 1);
+      }
+    }
+    if (brandsData) {
+      const merged = (brandsData as any[]).map((b: any) => ({
+        ...b,
+        product_count: countMap.get(b.name) ?? 0,
+      }));
+      setBrands(merged as any);
+    }
   };
 
   useEffect(() => { load(); }, []);
@@ -88,6 +102,7 @@ export default function AdminBrands() {
               <TableHead className="py-1">Nome</TableHead>
               <TableHead className="py-1">Ordem</TableHead>
               <TableHead className="py-1">Status</TableHead>
+              <TableHead className="py-1 text-center">Qtd</TableHead>
               <TableHead className="py-1 text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
@@ -101,6 +116,7 @@ export default function AdminBrands() {
                     {b.active ? "Ativa" : "Inativa"}
                   </Badge>
                 </TableCell>
+                <TableCell className="py-1 text-center text-xs text-muted-foreground">{b.product_count ?? 0}</TableCell>
                 <TableCell className="py-1 text-right">
                   <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toggleActive(b)} title={b.active ? "Desativar" : "Ativar"}>
                     {b.active ? <Eye className="h-3.5 w-3.5 text-green-600" /> : <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />}
@@ -111,7 +127,7 @@ export default function AdminBrands() {
               </TableRow>
             ))}
             {brands.length === 0 && (
-              <TableRow><TableCell colSpan={4} className="text-center py-8 text-muted-foreground">Nenhuma marca cadastrada.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">Nenhuma marca cadastrada.</TableCell></TableRow>
             )}
           </TableBody>
         </Table>
