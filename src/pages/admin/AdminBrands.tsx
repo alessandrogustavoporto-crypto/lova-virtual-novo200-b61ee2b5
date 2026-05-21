@@ -33,8 +33,21 @@ export default function AdminBrands() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const load = async () => {
-    const { data } = await supabase.from("brands" as any).select("*").order("display_order").order("name");
-    if (data) setBrands(data as any);
+    const { data: brandsData } = await supabase.from("brands" as any).select("*").order("display_order").order("name");
+    const { data: countsData } = await supabase.from("products" as any).select("brand, count").not("brand", "is", null).group("brand");
+    const countMap = new Map<string, number>();
+    if (countsData) {
+      for (const row of countsData as any[]) {
+        countMap.set(row.brand, Number(row.count));
+      }
+    }
+    if (brandsData) {
+      const merged = (brandsData as any[]).map((b: any) => ({
+        ...b,
+        product_count: countMap.get(b.name) ?? 0,
+      }));
+      setBrands(merged as any);
+    }
   };
 
   useEffect(() => { load(); }, []);
