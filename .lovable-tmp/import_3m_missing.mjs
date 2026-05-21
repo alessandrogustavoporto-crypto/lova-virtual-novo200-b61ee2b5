@@ -44,7 +44,7 @@ async function processUrl(url){
   const name=(ld.name||'').trim();
   if(!name)return{url,skip:'no_name'};
   if(ld['@type']==='ProductGroup'){
-    const variants=Array.isArray(ld.hasVariant)?ld.hasVariant:[];
+    const variants=Array.isArray(ld.hasVariant)?ld.hasVariant:(ld.hasVariant?[ld.hasVariant]:[]);
     const inStock=variants.filter(v=>(offerOf(v)?.availability||'').toLowerCase().includes('instock'));
     if(inStock.length===0)return{url,skip:'out_of_stock'};
     const basePrice=Math.min(...inStock.map(v=>offerPrice(offerOf(v))||0).filter(Boolean));
