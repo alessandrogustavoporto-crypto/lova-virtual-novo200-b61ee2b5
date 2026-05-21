@@ -7,27 +7,37 @@ const UA='Mozilla/5.0 Chrome/120.0';
 
 async function fetchHtml(url){const{stdout}=await execFileP('curl',['-sL','--max-time','30','-A',UA,url],{maxBuffer:60*1024*1024});return stdout;}
 
+function extractSpConfig(html){
+  const key='"spConfig":';
+  const i=html.indexOf(key);
+  if(i<0) return null;
+  let j=html.indexOf('{', i);
+  if(j<0) return null;
+  let depth=0, inStr=false, esc=false, end=-1;
+  for(let k=j;k<html.length;k++){
+    const c=html[k];
+    if(inStr){ if(esc){esc=false;} else if(c==='\\') esc=true; else if(c==='"') inStr=false; }
+    else { if(c==='"') inStr=true; else if(c==='{') depth++; else if(c==='}'){depth--; if(depth===0){end=k+1;break;}} }
+  }
+  if(end<0) return null;
+  try { return JSON.parse(html.slice(j,end)); } catch { return null; }
+}
 function buildSkuToLabel(html){
-  // find spConfig JSON
-  const m = html.match(/"spConfig":\s*(\{[\s\S]*?\})\s*,\s*"template"/);
-  if (!m) return null;
-  let cfg;
-  try { cfg = JSON.parse(m[1]); } catch { return null; }
+  const cfg = extractSpConfig(html);
+  if(!cfg) return null;
   const attrs = cfg.attributes || {};
-  // map: childProductId -> [labels per attr]
   const prodLabels = {};
+  let skuMap = {};
   for (const aid of Object.keys(attrs)){
     const a = attrs[aid];
+    if (a.skus) skuMap = a.skus;
     for (const opt of (a.options||[])){
       for (const pid of (opt.products||[])){
         if (!prodLabels[pid]) prodLabels[pid]=[];
         prodLabels[pid].push(opt.label);
       }
     }
-    // collect sku map (same across attrs)
-    var skuMap = a.skus || skuMap || {};
   }
-  // skuMap: childProductId -> SKU string
   const skuToLabel = {};
   for (const pid of Object.keys(prodLabels)){
     const sku = skuMap?.[pid];
