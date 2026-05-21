@@ -21,6 +21,7 @@ interface Brand {
   name: string;
   active: boolean;
   display_order: number;
+  product_count?: number;
 }
 
 export default function AdminBrands() {
