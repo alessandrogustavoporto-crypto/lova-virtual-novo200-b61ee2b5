@@ -34,11 +34,11 @@ export default function AdminBrands() {
 
   const load = async () => {
     const { data: brandsData } = await supabase.from("brands" as any).select("*").order("display_order").order("name");
-    const { data: countsData } = await supabase.from("products" as any).select("brand, count").not("brand", "is", null).group("brand");
+    const { data: productsData } = await supabase.from("products" as any).select("brand").not("brand", "is", null);
     const countMap = new Map<string, number>();
-    if (countsData) {
-      for (const row of countsData as any[]) {
-        countMap.set(row.brand, Number(row.count));
+    if (productsData) {
+      for (const row of productsData as any[]) {
+        countMap.set(row.brand, (countMap.get(row.brand) ?? 0) + 1);
       }
     }
     if (brandsData) {
