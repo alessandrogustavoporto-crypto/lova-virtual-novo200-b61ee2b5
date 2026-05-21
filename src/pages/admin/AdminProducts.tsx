@@ -47,6 +47,9 @@ export default function AdminProducts() {
         setCategoryList(data);
       }
     });
+    supabase.from("brands").select("id, name").order("display_order").order("name").then(({ data }) => {
+      if (data) setBrandList(data as any);
+    });
   }, []);
 
   const filtered = products.filter((p) => {
