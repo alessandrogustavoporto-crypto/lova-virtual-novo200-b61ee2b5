@@ -116,6 +116,7 @@ export default function AdminBrands() {
                     {b.active ? "Ativa" : "Inativa"}
                   </Badge>
                 </TableCell>
+                <TableCell className="py-1 text-center text-xs text-muted-foreground">{b.product_count ?? 0}</TableCell>
                 <TableCell className="py-1 text-right">
                   <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toggleActive(b)} title={b.active ? "Desativar" : "Ativar"}>
                     {b.active ? <Eye className="h-3.5 w-3.5 text-green-600" /> : <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />}
