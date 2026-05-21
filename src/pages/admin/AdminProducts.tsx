@@ -29,11 +29,13 @@ export default function AdminProducts() {
   const { products, deleteProduct, refresh } = useProducts();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [brandFilter, setBrandFilter] = useState<string>("all");
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
   const [categoryList, setCategoryList] = useState<{ key: string; label: string }[]>([]);
+  const [brandList, setBrandList] = useState<{ id: string; name: string }[]>([]);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
