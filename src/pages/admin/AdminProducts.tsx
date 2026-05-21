@@ -68,7 +68,7 @@ export default function AdminProducts() {
   const currentPage = Math.min(page, totalPages);
   const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  useEffect(() => { setPage(1); }, [search, categoryFilter]);
+  useEffect(() => { setPage(1); }, [search, categoryFilter, brandFilter]);
 
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
