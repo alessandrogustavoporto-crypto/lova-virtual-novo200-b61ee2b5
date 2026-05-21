@@ -60,7 +60,8 @@ export default function AdminProducts() {
       normalizeText(p.description ?? "").includes(q) ||
       normalizeText(((p as any).barcode ?? "").toString()).includes(q);
     const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
-    return matchesSearch && matchesCategory;
+    const matchesBrand = brandFilter === "all" || p.brand === brandFilter;
+    return matchesSearch && matchesCategory && matchesBrand;
   });
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
