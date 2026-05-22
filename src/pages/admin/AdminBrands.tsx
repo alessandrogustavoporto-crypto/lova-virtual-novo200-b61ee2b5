@@ -34,21 +34,34 @@ export default function AdminBrands() {
 
   const load = async () => {
     const { data: brandsData } = await supabase.from("brands" as any).select("*").order("display_order").order("name");
-    const { data: productsData } = await supabase.from("products" as any).select("brand").not("brand", "is", null);
+    // Paginar para evitar o limite de 1000 linhas
+    const PAGE = 1000;
+    const allProducts: any[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await supabase
+        .from("products" as any)
+        .select("brand")
+        .not("brand", "is", null)
+        .range(from, from + PAGE - 1);
+      if (error || !data || data.length === 0) break;
+      allProducts.push(...data);
+      if (data.length < PAGE) break;
+    }
     const countMap = new Map<string, number>();
-    if (productsData) {
-      for (const row of productsData as any[]) {
-        countMap.set(row.brand, (countMap.get(row.brand) ?? 0) + 1);
-      }
+    for (const row of allProducts) {
+      const key = String(row.brand ?? "").trim().toLowerCase();
+      if (!key) continue;
+      countMap.set(key, (countMap.get(key) ?? 0) + 1);
     }
     if (brandsData) {
       const merged = (brandsData as any[]).map((b: any) => ({
         ...b,
-        product_count: countMap.get(b.name) ?? 0,
+        product_count: countMap.get(String(b.name ?? "").trim().toLowerCase()) ?? 0,
       }));
       setBrands(merged as any);
     }
   };
+
 
   useEffect(() => { load(); }, []);
 
