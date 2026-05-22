@@ -306,16 +306,17 @@ export default function AdminPriceCheck() {
           let match: { price: number; link: string; name: string } | undefined;
           let matchedBy: "url" | "name" | null = null;
           if (manualUrl) {
+            // URL manual é autoritativa: só aceita match por URL. Sem fallback por nome
+            // (evita casar com KIT ou produto similar de mesma marca).
             match = idxUrl[normUrl(manualUrl)];
             if (match) matchedBy = "url";
-          }
-          if (!match) {
+          } else {
             match = idxName[brandKey]?.[norm(p.name)];
             if (match) matchedBy = "name";
-          }
-          if (!match) {
-            match = findBestNameMatch(p.name, candidatesByBrand[brandKey] ?? []);
-            if (match) matchedBy = "name";
+            if (!match) {
+              match = findBestNameMatch(p.name, candidatesByBrand[brandKey] ?? []);
+              if (match) matchedBy = "name";
+            }
           }
           const myPrice = p.promoPrice ?? p.price;
           const theirPrice = match?.price ?? null;
