@@ -54,13 +54,14 @@ export default function AdminProducts() {
 
   const filtered = products.filter((p) => {
     const q = normalizeText(search);
+    const selectedBrand = normalizeText(brandFilter);
     const matchesSearch =
       normalizeText(p.name).includes(q) ||
       normalizeText(p.brand).includes(q) ||
       normalizeText(p.description ?? "").includes(q) ||
       normalizeText(((p as any).barcode ?? "").toString()).includes(q);
     const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
-    const matchesBrand = brandFilter === "all" || p.brand === brandFilter;
+    const matchesBrand = brandFilter === "all" || normalizeText(p.brand) === selectedBrand;
     return matchesSearch && matchesCategory && matchesBrand;
   });
 
