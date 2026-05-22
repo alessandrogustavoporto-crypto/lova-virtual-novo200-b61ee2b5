@@ -173,55 +173,10 @@ export default function AdminCaixa() {
     setLoading(false);
   }, [computePrevDayCash, fetchWithdrawalsByRegister]);
 
-  // Auto fechamento de caixas anteriores em aberto
-  const autoCloseOldRegisters = useCallback(async () => {
-    const today = todayISO();
-    const { data } = await (supabase as any)
-      .from("cash_registers")
-      .select("*")
-      .is("closed_at", null)
-      .lt("business_date", today);
-    if (!data || data.length === 0) return;
-    for (const r of data) {
-      const start = `${r.business_date}T00:00:00`;
-      const end = `${r.business_date}T23:59:59.999`;
-      const [{ data: ords }, { data: wds }] = await Promise.all([
-        supabase.from("orders").select("total, payment_method, status").gte("created_at", start).lte("created_at", end),
-        (supabase as any).from("cash_withdrawals").select("amount").eq("register_id", r.id),
-      ]);
-      const totalWd = (wds || []).reduce((s: number, w: any) => s + Number(w.amount || 0), 0);
-      const totals = computeTotals((ords as any) || [], Number(r.opening_amount || 0), totalWd);
-      await (supabase as any)
-        .from("cash_registers")
-        .update({
-          closed_at: new Date().toISOString(),
-          closing_amount: totals.cashExpected,
-          auto_closed: true,
-          totals,
-          closed_by_email: "sistema (auto)",
-        })
-        .eq("id", r.id);
-
-      // Propaga o saldo em dinheiro para o caixa do dia seguinte (se já existir e ainda não fechado)
-      const nextDate = (() => {
-        const dt = new Date(r.business_date + "T12:00:00");
-        dt.setDate(dt.getDate() + 1);
-        return dt.toISOString().slice(0, 10);
-      })();
-      const { data: nextReg } = await (supabase as any)
-        .from("cash_registers").select("*").eq("business_date", nextDate).maybeSingle();
-      if (nextReg && !nextReg.closed_at) {
-        await (supabase as any)
-          .from("cash_registers")
-          .update({ opening_amount: totals.cashExpected })
-          .eq("id", nextReg.id);
-      }
-    }
-  }, []);
-
+  // Fechamento automático de caixas anteriores roda em job agendado (edge function auto-close-registers às 00:05 BRT)
   useEffect(() => {
-    autoCloseOldRegisters().then(() => fetchData(date));
-  }, [autoCloseOldRegisters, fetchData, date]);
+    fetchData(date);
+  }, [fetchData, date]);
 
   const validOrders = useMemo(
     () => orders.filter((o) => o.status !== "cancelado"),
