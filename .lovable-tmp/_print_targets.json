@@ -1,0 +1,170 @@
+[
+  {
+    "id": "63abeb3b-5431-4472-b3e4-fd31612021f7",
+    "name": "Cureta Longa Nº4 - Golgran",
+    "price": 18.9,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/cureta-longa-n-4-golgran-155738.html",
+    "target": 87.9
+  },
+  {
+    "id": "c6b2e296-e424-4c3e-951f-efe4d3ead9e5",
+    "name": "Luva para Procedimento Látex Sem Pó - Safemax by Supermax",
+    "price": 29.99,
+    "has_variations": true,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/luva-para-procedimento-latex-sem-po-safemax-by-supermax.html",
+    "target": 129.99
+  },
+  {
+    "id": "647a731f-3559-4def-bcce-5c77443ef813",
+    "name": "Danificado - Bloco Cad/Cam Fiber Cad Post & Core Lab Fcz - Angelus",
+    "price": 121.5,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/danificado-bloco-cad-cam-fiber-cad-post-core-lab-fcz-angelus-148494.html",
+    "target": 485.99
+  },
+  {
+    "id": "64441b3e-8bc5-4a4c-9809-760ce80d7967",
+    "name": "Broca Roto T3 0,6 Uncoated - Prima Dental by Angelus",
+    "price": 106.63,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/broca-roto-t3-0-6-uncoated-prima-dental-by-angelus-102570.html",
+    "target": 319.9
+  },
+  {
+    "id": "eac24745-807e-409c-ab9e-501f0396f698",
+    "name": "Broca Roto T1 2,5 Uncoated - Prima Dental by Angelus",
+    "price": 106.63,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/broca-roto-t1-2-5-uncoated-prima-dental-by-angelus-102568.html",
+    "target": 319.9
+  },
+  {
+    "id": "64c9eee7-70b1-460a-94ac-331abb0acf70",
+    "name": "Ionômero de Vidro Para Cimentação 3M™ Multi-Cure™ Líquido - Solventum",
+    "price": 595.48,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/ionomero-de-vidro-para-cimentacao-multi-curetm-liquido-3m-solventum-438185.html",
+    "target": 1224.9
+  },
+  {
+    "id": "964ef30e-2f77-4ab9-9dc5-9b0bf32ce503",
+    "name": "Kit 1 Pistola Sistema Speed Autoclavável + 30 Pontas Sortidas - Angelus",
+    "price": 136.45,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/kit-1-pistola-sistema-speed-autoclavavel-30-pontas-sortidas-angelus-133265.html",
+    "target": 272.9
+  },
+  {
+    "id": "6a9b4d72-2c4f-4a14-bcc4-2bfb98becb82",
+    "name": "Cimento Endodôntico Bio C Repair 0,15g 05 Monodoses - Angelus",
+    "price": 127.45,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/cimento-endodontico-bio-c-repair-0-15g-05-monodoses-angelus-152361.html",
+    "target": 254.9
+  },
+  {
+    "id": "70761e51-8f98-4e53-8e5c-28bf841e36d9",
+    "name": "Cimento Endodôntico MTA Fillapex - Angelus",
+    "price": 146,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/cimento-endodontico-mta-fillapex-angelus-537802.html",
+    "target": 291.99
+  },
+  {
+    "id": "889fc540-371a-4c75-a150-9ebca47e8faa",
+    "name": "Cimento Endodôntico Bio-C Repair - Angelus",
+    "price": 141,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/cimento-endodontico-bio-c-repair-angelus-107997.html",
+    "target": 281.99
+  },
+  {
+    "id": "f78c93d9-20cb-4762-90b1-7066a20504c5",
+    "name": "Pino de Fibra de Vidro Exacto - Angelus",
+    "price": 135.5,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/pino-de-fibra-de-vidro-exacto-angelus-101458.html",
+    "target": 270.99
+  },
+  {
+    "id": "0d632330-6463-4588-ae18-4aa2190cdb6e",
+    "name": "Cimento Endodôntico Bio-C Sealer - Angelus",
+    "price": 125,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/cimento-endodontico-bio-c-sealer-angelus-200003.html",
+    "target": 249.99
+  },
+  {
+    "id": "d9bfc7e4-8049-48ee-8957-5cc6f267461a",
+    "name": "Lima Reciprocante R-Move - Angelus",
+    "price": 105,
+    "has_variations": true,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/lima-reciprocante-r-move-angelus-dc39633.html",
+    "target": 209.99
+  },
+  {
+    "id": "72e5bf46-6de6-45b3-a062-1b00a2d4547d",
+    "name": "Kit Lima Reciprocante Nexis R-Move - Angelus",
+    "price": 105,
+    "has_variations": true,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/kit-lima-reciprocante-nexis-r-move-angelus-dc39634.html",
+    "target": 209.99
+  },
+  {
+    "id": "dcd15f73-42ad-479f-aad2-b539176e24ca",
+    "name": "Cimento Reparador MTA Repair HP - Angelus",
+    "price": 100.5,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/cimento-reparador-mta-repair-hp-angelus-728309.html",
+    "target": 200.99
+  },
+  {
+    "id": "cb1dcee2-187f-466d-bc8b-b518887a7a1f",
+    "name": "Aplicador MTA - Angelus",
+    "price": 140,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/aplicador-mta-angelus-383959.html",
+    "target": 273.99
+  },
+  {
+    "id": "88f56692-4c98-430c-8e18-c473f31f8b4d",
+    "name": "Luva para Procedimento Látex com Pó - SSPlus",
+    "price": 28.99,
+    "has_variations": true,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/luva-para-procedimento-latex-com-po-ssplus-dc39269.html",
+    "target": 37.9
+  },
+  {
+    "id": "b75706fb-cae4-45a8-b675-a2d1432717db",
+    "name": "Protetor Labial Liplys - Lysanda",
+    "price": 14.54,
+    "has_variations": true,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/protetor-labial-liplys-lysanda-dc29606.html",
+    "target": 18.9
+  },
+  {
+    "id": "756eaed2-19a2-4e15-8577-00a0aea8ab2b",
+    "name": "Fixador - Lysanda",
+    "price": 19.9,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/fixador-lysanda-107599.html",
+    "target": 24.9
+  },
+  {
+    "id": "5700eef7-6490-4607-8d3d-1aaa6687086f",
+    "name": "Ionômero de Vidro Para Cimentação 3M™ Ketac™ Cem Easymix - Solventum",
+    "price": 523.79,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/ionomero-de-vidro-para-cimentacao-ketactm-cem-easymix-3m-solventum-267075.html",
+    "target": 644.99
+  },
+  {
+    "id": "812f54f8-56fe-4406-92e3-1495acb2497c",
+    "name": "Kit Ionômero de Vidro Restaurador Maxxion R Radiopaco A3 - FGM",
+    "price": 77.59,
+    "has_variations": false,
+    "dentalcremer_url": "https://www.dentalcremer.com.br/ionomero-de-vidro-restaurador-maxxion-radiopaco-a3-kit-fgm-118151.html",
+    "target": 91.9
+  }
+]
